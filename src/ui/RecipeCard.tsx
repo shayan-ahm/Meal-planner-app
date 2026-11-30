@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { track } from '../lib/analytics';
 import { info } from '../lib/logic';
 import { actions, inPlan, isFav, useStore } from '../lib/store';
 import type { Recipe } from '../lib/types';
@@ -32,7 +33,7 @@ export function RecipeCard({ r }: { r: Recipe }) {
         accessibilityLabel={fav ? `Remove ${r.n} from favourites` : `Add ${r.n} to favourites`}
         accessibilityState={{ selected: fav }}
         hitSlop={6}
-        onPress={() => { tap(); update(actions.toggleFav(r.id)); }}
+        onPress={() => { tap(); track('favourite_toggled', { recipe: r.id, on: !fav, from: 'card' }); update(actions.toggleFav(r.id)); }}
         style={[s.add, s.heart]}
       >
         <Ionicons name={fav ? 'heart' : 'heart-outline'} size={20} color={fav ? C.warn : C.ink} />
@@ -42,7 +43,11 @@ export function RecipeCard({ r }: { r: Recipe }) {
         accessibilityLabel={added ? `Remove ${r.n} from my meals` : `Add ${r.n} to my meals`}
         accessibilityState={{ selected: added }}
         hitSlop={6}
-        onPress={() => { tap(); update(added ? actions.removeMeal(r.id) : actions.addMeal(r.id, state.hh)); }}
+        onPress={() => {
+          tap();
+          track(added ? 'meal_removed' : 'meal_added', { recipe: r.id, from: 'card' });
+          update(added ? actions.removeMeal(r.id) : actions.addMeal(r.id, state.hh));
+        }}
         style={[s.add, added && s.addOn]}
       >
         <Text style={[s.addText, added && { color: '#fff', fontSize: 18 }]}>{added ? '✓' : '+'}</Text>

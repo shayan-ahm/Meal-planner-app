@@ -6,6 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { track } from '../../lib/analytics';
 import { info, ingredientLine, recipe, stepIngredients, stepMinutes } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
 import { Button, H3, Muted, T, tap } from '../../ui/kit';
@@ -53,15 +54,18 @@ export default function Cook() {
   const rating = i === total; // the screen after the last step
   const stars = state.reviews[r.id]?.stars || 0;
 
-  const startTimer = (mins: number) => { tap(); rang.current = false; const t = clock(); setNow(t); setTimerEnd(t + mins * 60000); };
+  const startTimer = (mins: number) => { tap(); track('timer_started', { recipe: r.id, minutes: mins }); rang.current = false; const t = clock(); setNow(t); setTimerEnd(t + mins * 60000); };
   const finish = () => {
     if (entry) update(actions.markCooked(r.id));
+    update(actions.countCook());
+    track('cook_finished', { recipe: r.id, in_plan: !!entry, servings: serv, steps: r.s.length, meals_cooked_total: (state.cooks || 0) + 1 });
     setI(total);
   };
 
   // Leave cook mode at any step. Falls back to My meals if there's no screen to go back to.
   const exit = () => {
     tap();
+    if (!rating) track('cook_exited_early', { recipe: r.id, step: i, of: r.s.length });
     setTimerEnd(null);
     try { player.pause(); } catch {}
     if (router.canGoBack()) router.back();
@@ -91,7 +95,7 @@ export default function Cook() {
         <Text style={s.stepText}>Enjoy your meal! How was it?</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} hitSlop={4} accessibilityLabel={`${n} stars`} onPress={() => { tap(); update(actions.rate(r.id, n)); }}>
+            <Pressable key={n} hitSlop={4} accessibilityLabel={`${n} stars`} onPress={() => { tap(); track('recipe_rated', { recipe: r.id, stars: n, from: 'cook' }); update(actions.rate(r.id, n)); }}>
               <Text style={[s.star, n <= stars && { color: C.star }]}>★</Text>
             </Pressable>
           ))}
@@ -99,7 +103,7 @@ export default function Cook() {
         <Button
           title={state.favs.includes(r.id) ? '♥  In your favourites' : '♡  Add to favourites'}
           kind="ghost"
-          onPress={() => update(actions.toggleFav(r.id))}
+          onPress={() => { track('favourite_toggled', { recipe: r.id, on: !state.favs.includes(r.id), from: 'cook' }); update(actions.toggleFav(r.id)); }}
         />
         <Muted>Favourites are easy to find again under “My favourites” in Recipes.</Muted>
         {entry && <Muted>Marked as cooked, so it’s off your grocery list.</Muted>}

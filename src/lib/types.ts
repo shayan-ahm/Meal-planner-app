@@ -67,5 +67,11 @@ export type AppState = {
   favs: string[];
   /** true once the first-time guide has been seen */
   intro?: boolean;
+  /** anonymous usage stats; off only when the person switches it off */
+  analytics?: boolean;
+  /** meals finished in cook mode, all time */
+  cooks?: number;
+  /** answer to the "which extra would you use?" card: an idea key, or 'no' */
+  premiumAsk?: string;
   prefs: Prefs;
 };

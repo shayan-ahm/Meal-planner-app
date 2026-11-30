@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CATEGORIES, CUISINES, RECIPES } from '../../data/recipes';
+import { track } from '../../lib/analytics';
 import { fits, info, matchCategory, prefRank, searchText } from '../../lib/logic';
 import { recipeSeed } from '../../lib/shuffle';
 import { useStore } from '../../lib/store';
@@ -65,7 +66,7 @@ export default function Recipes() {
         {cats.map(([k, e, l]) => {
           const on = cat === k;
           return (
-            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
+            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); if (!on) track('recipes_filtered', { category: k }); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
               <Text style={{ fontSize: 24 }}>{e}</Text>
               <Text style={[s.catText, on && { color: C.leafInk }]} numberOfLines={2}>{l}</Text>
             </Pressable>
@@ -73,7 +74,7 @@ export default function Recipes() {
         })}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 16 }} style={{ marginHorizontal: -16 }}>
-        {[['', 'Any cuisine'], ...CUISINES.map((c) => [c, c])].map(([k, l]) => <Chip key={k} label={l} on={cui === k} onPress={() => setCui(k)} />)}
+        {[['', 'Any cuisine'], ...CUISINES.map((c) => [c, c])].map(([k, l]) => <Chip key={k} label={l} on={cui === k} onPress={() => { if (k) track('recipes_filtered', { cuisine: k }); setCui(k); }} />)}
       </ScrollView>
       <View style={s.resHead}>
         <H2 style={{ flex: 1 }}>{title || 'All recipes'} <Text style={s.count}>{list.length}</Text></H2>

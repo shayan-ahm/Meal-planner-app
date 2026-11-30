@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID } from '../../data/recipes';
+import { track } from '../../lib/analytics';
 import { info, ingredientLine, recipe } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
 import { Button, H2, H3, Label, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
@@ -17,6 +18,7 @@ export default function RecipeScreen() {
   const [serv, setServ] = useState(entry?.s ?? state.hh);
   const [note, setNote] = useState('');
   const insets = useSafeAreaInsets();
+  useEffect(() => { if (r) track('recipe_viewed', { recipe: r.id, in_plan: !!entry }); }, [r?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!r) return <View style={{ padding: 24 }}><T>Recipe not found.</T></View>;
 
   const f = info(r);
@@ -31,7 +33,7 @@ export default function RecipeScreen() {
       <ScrollView contentContainerStyle={[s.main, { paddingBottom: 120 + insets.bottom }]} keyboardShouldPersistTaps="handled">
         <View style={s.head}>
           <H2 style={{ flex: 1 }}>{r.n}</H2>
-          <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={fav ? 'Remove from favourites' : 'Add to favourites'} onPress={() => { tap(); update(actions.toggleFav(r.id)); }} style={[s.fav, fav && s.favOn]}>
+          <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={fav ? 'Remove from favourites' : 'Add to favourites'} onPress={() => { tap(); track('favourite_toggled', { recipe: r.id, on: !fav, from: 'details' }); update(actions.toggleFav(r.id)); }} style={[s.fav, fav && s.favOn]}>
             <Ionicons name={fav ? 'heart' : 'heart-outline'} size={18} color={fav ? C.warn : C.ink} />
             <Text style={s.favText}>{fav ? 'Saved' : 'Favourite'}</Text>
           </Pressable>
@@ -84,7 +86,7 @@ export default function RecipeScreen() {
         <H3>Your rating</H3>
         <View style={{ flexDirection: 'row', gap: 4 }}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} hitSlop={4} accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`} onPress={() => { tap(); update(actions.rate(r.id, n === stars ? 0 : n)); }}>
+            <Pressable key={n} hitSlop={4} accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`} onPress={() => { tap(); track('recipe_rated', { recipe: r.id, stars: n === stars ? 0 : n, from: 'details' }); update(actions.rate(r.id, n === stars ? 0 : n)); }}>
               <Text style={[s.star, n <= stars && { color: C.star }]}>★</Text>
             </Pressable>
           ))}
@@ -96,9 +98,9 @@ export default function RecipeScreen() {
             placeholder="Add a note, like “less salt next time”"
             placeholderTextColor={C.muted}
             style={s.input}
-            onSubmitEditing={() => { if (note.trim()) { update(actions.addNote(r.id, note.trim())); setNote(''); } }}
+            onSubmitEditing={() => { if (note.trim()) { track('note_added', { recipe: r.id }); update(actions.addNote(r.id, note.trim())); setNote(''); } }}
           />
-          <Button title="Save" kind="ghost" onPress={() => { if (note.trim()) { update(actions.addNote(r.id, note.trim())); setNote(''); } }} />
+          <Button title="Save" kind="ghost" onPress={() => { if (note.trim()) { track('note_added', { recipe: r.id }); update(actions.addNote(r.id, note.trim())); setNote(''); } }} />
         </View>
         {rv?.notes.map((n) => (
           <View key={n.at} style={s.note}>
@@ -109,11 +111,11 @@ export default function RecipeScreen() {
       </ScrollView>
 
       <View style={[s.cta, { paddingBottom: 12 + insets.bottom }]}>
-        <Button title="Cook now" kind="ghost" style={{ flex: 1 }} onPress={() => router.replace(`/cook/${r.id}?s=${serv}`)} />
+        <Button title="Cook now" kind="ghost" style={{ flex: 1 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: !!entry }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
         {entry && entry.s === serv ? (
-          <Button title="Remove from my meals" kind="ghost" style={{ flex: 1.4 }} onPress={() => update(actions.removeMeal(r.id))} />
+          <Button title="Remove from my meals" kind="ghost" style={{ flex: 1.4 }} onPress={() => { track('meal_removed', { recipe: r.id, from: 'details' }); update(actions.removeMeal(r.id)); }} />
         ) : (
-          <Button title={entry ? 'Update servings' : 'Add to my meals'} style={{ flex: 1.4 }} onPress={() => { update(actions.addMeal(r.id, serv)); router.back(); }} />
+          <Button title={entry ? 'Update servings' : 'Add to my meals'} style={{ flex: 1.4 }} onPress={() => { track(entry ? 'servings_changed' : 'meal_added', { recipe: r.id, from: 'details', servings: serv }); update(actions.addMeal(r.id, serv)); router.back(); }} />
         )}
       </View>
     </View>

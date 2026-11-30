@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT } from '../data/recipes';
+import { track } from '../lib/analytics';
 import { defaultPrefs } from '../lib/logic';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../lib/types';
@@ -27,11 +28,17 @@ export default function Preferences() {
   const [hh, setHh] = useState(state.hh);
   const [applyAll, setApplyAll] = useState(false);
   const insets = useSafeAreaInsets();
+  const stats = state.analytics !== false;
   const set = (patch: Partial<Prefs>) => setP({ ...P, ...patch });
   const radio = <K extends keyof Prefs>(key: K, opts: [Prefs[K], string][]) =>
     opts.map(([v, l]) => <Chip key={String(v)} label={l} on={P[key] === v} onPress={() => set({ [key]: v } as Partial<Prefs>)} />);
 
   const save = () => {
+    // Only the kind of choices, never the allergy list itself.
+    track('preferences_saved', {
+      diet: P.diet, units: P.units, people: hh, avoid_count: P.avoid.length, goals_count: P.goals.length,
+      max_time: P.maxT, max_calories: P.maxCal, cuisines_count: P.cui.length,
+    });
     update((st) => ({ ...st, prefs: P, hh, plan: applyAll ? st.plan.map((p) => ({ ...p, s: hh })) : st.plan }));
     router.back();
   };
@@ -84,6 +91,22 @@ export default function Preferences() {
         <Section title="Favourite cuisines" hint="Shown first.">
           {CUISINES.map((c) => <Chip key={c} label={c} on={P.cui.includes(c)} onPress={() => set({ cui: toggle(P.cui, c) })} />)}
         </Section>
+        <View style={s.sec}>
+          <H3>Privacy</H3>
+          <View style={s.row}>
+            <Switch
+              value={stats}
+              onValueChange={(on) => {
+                // Record the switch-off itself, then stop. Saved right away (no need to press Save).
+                if (!on) track('analytics_turned_off');
+                update((st) => ({ ...st, analytics: on }));
+              }}
+              trackColor={{ true: C.leaf, false: C.line }}
+            />
+            <T style={{ flex: 1 }}>Share anonymous usage stats</T>
+          </View>
+          <Muted>Things like “cooked Chicken curry” or “opened the grocery list”, so we know what to improve. Never your name, email, notes or location.</Muted>
+        </View>
       </ScrollView>
       <View style={[s.bar, { paddingBottom: 12 + insets.bottom }]}>
         <Button title="Reset" kind="ghost" style={{ flex: 1 }} onPress={() => { setP(defaultPrefs()); setHh(2); }} />

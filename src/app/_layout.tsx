@@ -5,18 +5,33 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { setAnalyticsEnabled, startAnalytics } from '../lib/analytics';
 import { StoreProvider, useStore } from '../lib/store';
 import { C, F } from '../ui/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Root() {
-  const { ready } = useStore();
+  const { ready, state } = useStore();
   const [fontsLoaded, fontError] = useFonts({
     BricolageGrotesque_600SemiBold, BricolageGrotesque_800ExtraBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold,
   });
   const go = ready && (fontsLoaded || !!fontError);
   useEffect(() => { if (go) SplashScreen.hideAsync().catch(() => {}); }, [go]);
+  // Anonymous usage stats start once the saved state (including the on/off switch) is loaded.
+  const statsOn = state.analytics !== false;
+  useEffect(() => {
+    if (!ready) return;
+    startAnalytics(statsOn, {
+      meals_in_plan: state.plan.length,
+      meals_cooked_total: state.cooks || 0,
+      favourites: state.favs.length,
+      saved_plans: state.saved.length,
+    });
+    // Only the first load matters here; later switch changes are handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  useEffect(() => { if (ready) setAnalyticsEnabled(statsOn); }, [ready, statsOn]);
   if (!go) return null;
   return (
     <>
