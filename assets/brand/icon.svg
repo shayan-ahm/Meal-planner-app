@@ -1,20 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7FD8A0"/><stop offset="1" stop-color="#2FA85E"/>
-    </linearGradient>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#g)"/>
-  <!-- steam -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" opacity="0.95">
-    <path d="M402 300 q-30 -45 0 -90 q30 -45 0 -90"/>
-    <path d="M512 290 q-30 -45 0 -90 q30 -45 0 -90"/>
-    <path d="M622 300 q-30 -45 0 -90 q30 -45 0 -90"/>
-  </g>
-  <!-- bowl -->
-  <path d="M222 450 H802 C802 670 690 784 512 784 C334 784 222 670 222 450 Z" fill="#FFFFFF"/>
-  <rect x="190" y="418" width="644" height="56" rx="28" fill="#FFFFFF"/>
-  <rect x="392" y="770" width="240" height="58" rx="22" fill="#FFFFFF"/>
-  <!-- check -->
-  <path d="M398 590 L480 670 L640 515" fill="none" stroke="#1C8F4C" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Mealset icon: a green plate with a tick, fork and knife, on white -->
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34C474"/><stop offset="1" stop-color="#178643"/></linearGradient><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0B4A24" flood-opacity="0.18"/></filter></defs><rect width="1024" height="1024" fill="#FFFFFF"/><circle cx="512" cy="512" r="275" fill="url(#g)" filter="url(#s)"/><circle cx="512" cy="512" r="212" fill="#1C8F4C"/><path d="M418 520 L488 590 L612 462" fill="none" stroke="#FFFFFF" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/><g fill="#1C8F4C" filter="url(#s)">
+<rect x="118" y="255" width="28" height="170" rx="14"/><rect x="151" y="255" width="28" height="170" rx="14"/><rect x="184" y="255" width="28" height="170" rx="14"/>
+<path d="M118 400 H212 Q212 470 186 482 H144 Q118 470 118 400 Z"/>
+<rect x="139" y="460" width="52" height="310" rx="26"/>
+<path d="M836 255 Q906 300 902 520 Q900 545 876 545 H836 Z"/>
+<rect x="836" y="500" width="56" height="270" rx="28"/></g>
 </svg>
