@@ -130,6 +130,17 @@ export const toggleDiet = (P: Prefs, k: string): Prefs => {
   return PLAN_AVOIDS.has(k) ? { ...P, avoid: flip(P.avoid, k) } : { ...P, goals: flip(P.goals, k) };
 };
 
+/** Short words for what the person has set, for a one-line summary. Empty means nothing set. */
+export function prefSummary(P: Prefs, avoidNames: Record<string, string>): string[] {
+  const out: string[] = [];
+  for (const [k, l, e] of DIET_CHOICES) if (dietOn(P, k)) out.push(`${e} ${l}`);
+  for (const a of P.avoid) if (!PLAN_AVOIDS.has(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
+  if (P.maxT) out.push(`${P.maxT} min or less`);
+  if (P.maxCal) out.push(`Up to ${P.maxCal} kcal`);
+  if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
+  return out;
+}
+
 /** Does this recipe suit the person's preferences? */
 export function fits(r: Recipe, P: Prefs): boolean {
   const f = info(r);

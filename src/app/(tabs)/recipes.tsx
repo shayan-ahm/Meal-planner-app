@@ -1,14 +1,17 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { CATEGORIES, RECIPES } from '../../data/recipes';
-import { fits, matchCategory, prefRank, searchText } from '../../lib/logic';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { AVOID, CATEGORIES, RECIPES } from '../../data/recipes';
+import { fits, matchCategory, prefRank, prefSummary, searchText } from '../../lib/logic';
 import { recipeSeed } from '../../lib/shuffle';
 import { useStore } from '../../lib/store';
 import { Chip, H2, Muted, tap } from '../../ui/kit';
 import { RecipeCard } from '../../ui/RecipeCard';
 import { TopBar } from '../../ui/Screen';
 import { C, F } from '../../ui/theme';
+
+const AVOID_NAMES = Object.fromEntries(AVOID.map(([k, l]) => [k, l]));
 
 export default function Recipes() {
   const { state } = useStore();
@@ -28,6 +31,7 @@ export default function Recipes() {
   const [seed, setSeed] = useState(recipeSeed);
   useFocusEffect(useCallback(() => { setSeed(recipeSeed()); }, []));
   const hidden = RECIPES.filter((r) => !fits(r, P)).length;
+  const mine = useMemo(() => prefSummary(P, AVOID_NAMES), [P]);
   // How many recipes each shortcut has for this person. Empty shortcuts are hidden.
   const counts = useMemo(() => {
     const fav = (id: string) => state.favs.includes(id);
@@ -62,12 +66,21 @@ export default function Recipes() {
         clearButtonMode="while-editing"
         accessibilityLabel="Search recipes"
       />
-      {hidden > 0 && (
-        <View style={s.fitbar}>
-          <Muted style={{ flex: 1 }}>{all ? 'Showing all recipes.' : `Only recipes that fit your preferences (${hidden} hidden).`}</Muted>
-          <Chip label={all ? 'Only ones that fit me' : 'Show all'} onPress={() => setAll(!all)} />
-        </View>
-      )}
+      {/* A quiet line that shows the person's preferences and opens them. */}
+      <View style={s.fitbar}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Edit my preferences" onPress={() => { tap(); router.push('/preferences'); }} style={s.prefLine}>
+          <Ionicons name={mine.length ? 'options-outline' : 'sparkles-outline'} size={16} color={C.leaf} />
+          <Text style={s.prefText} numberOfLines={1}>
+            {mine.length ? <><Text style={s.prefLead}>For you: </Text>{mine.slice(0, 3).join(' · ')}{mine.length > 3 ? ` +${mine.length - 3}` : ''}</> : 'Set your diet and allergies'}
+          </Text>
+          <Ionicons name="chevron-forward" size={16} color={C.muted} />
+        </Pressable>
+        {hidden > 0 && (
+          <Pressable hitSlop={8} accessibilityRole="button" onPress={() => { tap(); setAll(!all); }}>
+            <Text style={s.showAll}>{all ? 'Only mine' : 'Show all'}</Text>
+          </Pressable>
+        )}
+      </View>
       {/* Shortcuts: two rows that scroll sideways, each with how many meals it has for you. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }} style={{ marginHorizontal: -16 }}>
         {cols.map((col) => (
@@ -79,7 +92,7 @@ export default function Recipes() {
                   <View style={[s.catEmoji, on && { backgroundColor: 'rgba(255,255,255,0.22)' }]}><Text style={{ fontSize: 20 }}>{e}</Text></View>
                   <View style={{ flexShrink: 1 }}>
                     <Text style={[s.catText, on && { color: C.leafInk }]} numberOfLines={1}>{l}</Text>
-                    <Text style={[s.catCount, on && { color: C.leafInk, opacity: 0.85 }]}>{counts[k] || 0} recipes</Text>
+                    <Text style={[s.catCount, on && { color: C.leafInk, opacity: 0.85 }]}>{counts[k] || 0} {counts[k] === 1 ? 'recipe' : 'recipes'}</Text>
                   </View>
                 </Pressable>
               );
@@ -121,7 +134,11 @@ export default function Recipes() {
 
 const s = StyleSheet.create({
   search: { borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 12, fontFamily: F.body, fontSize: 15, color: C.ink },
-  fitbar: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  fitbar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  prefLine: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: C.soft },
+  prefText: { flex: 1, fontFamily: F.medium, fontSize: 13, color: C.ink },
+  prefLead: { fontFamily: F.semibold, color: C.leaf },
+  showAll: { fontFamily: F.semibold, fontSize: 13, color: C.leaf },
   cat: { width: 164, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingLeft: 8, paddingRight: 10, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 14 },
   catOn: { backgroundColor: C.leaf, borderColor: C.leaf },
   catEmoji: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
