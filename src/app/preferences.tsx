@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT } from '../data/recipes';
-import { defaultPrefs } from '../lib/logic';
+import { DIETS, defaultPrefs, PLANS, planOn, togglePlan } from '../lib/logic';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, H3, Muted, Stepper, T } from '../ui/kit';
@@ -55,19 +55,17 @@ export default function Preferences() {
         <Section title="Units" hint="For meat, fish and produce weights.">
           {radio('units', [['metric', 'Metric (kg, g)'], ['imperial', 'Imperial (lb, oz)']])}
         </Section>
-        <Section title="Diet">
-          {radio('diet', [['any', 'Anything'], ['flexitarian', 'No red meat'], ['pescatarian', 'Pescatarian'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']])}
+        <Section title="Diet" hint="What do you eat?">
+          {radio('diet', DIETS)}
+        </Section>
+        <Section title="Eating plans" hint="Pick any you follow. Pick for me follows them too.">
+          {PLANS.map(([k, l]) => <Chip key={k} label={l} on={planOn(P, k)} onPress={() => setP(togglePlan(P, k))} />)}
         </Section>
         <Section title="Allergies" hint="Recipes with these are always hidden.">
           {AVOID.filter((x) => x[2] === 'a').map(([k, l]) => <Chip key={k} label={l} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />)}
         </Section>
         <Section title="Foods I don't eat">
           {AVOID.filter((x) => x[2] === 'd').map(([k, l]) => <Chip key={k} label={l} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />)}
-        </Section>
-        <Section title="Nutrition goals" hint="Per serving.">
-          {([['hp', 'High protein (30g+)'], ['loC', 'Low carb (25g or less)'], ['keto', 'Keto (15g carbs or less)'], ['loF', 'Low fat (15g or less)']] as const).map(([k, l]) => (
-            <Chip key={k} label={l} on={P.goals.includes(k)} onPress={() => set({ goals: toggle(P.goals, k) })} />
-          ))}
         </Section>
         <Section title="Calories per serving">
           {radio('maxCal', [0, 400, 500, 600, 750].map((v) => [v, v ? `Up to ${v}` : 'Any'] as [number, string]))}

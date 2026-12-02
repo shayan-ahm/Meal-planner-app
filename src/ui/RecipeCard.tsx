@@ -14,7 +14,7 @@ export function RecipeCard({ r }: { r: Recipe }) {
   const added = inPlan(state, r);
   const stars = state.reviews[r.id]?.stars || 0;
   const fav = isFav(state, r.id);
-  const tags = [f.type !== 'Meal' ? f.type : '', f.labels.find((l) => l === 'Vegan' || l === 'Vegetarian') || '', f.hp ? 'High protein' : '']
+  const tags = [f.type !== 'Meal' ? f.type : '', f.labels.find((l) => l === 'Vegan' || l === 'Vegetarian') || '', f.keto ? 'Keto' : '', f.hp ? 'High protein' : '']
     .filter(Boolean).slice(0, 2);
   return (
     <View style={s.wrap}>
