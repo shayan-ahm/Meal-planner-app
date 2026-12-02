@@ -45,6 +45,10 @@
     "scheme": "mealset",
     "owner": "shayan.ahm",
     "extra": {
+      "analytics": {
+        "posthogKey": "",
+        "posthogHost": "https://us.i.posthog.com"
+      },
       "eas": {
         "projectId": "ba66c499-e267-4de7-8c88-e1cef7e77eda"
       }

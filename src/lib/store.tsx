@@ -8,7 +8,7 @@ import type { AppState, PlanEntry, Recipe } from './types';
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
 
 export const defaults = (): AppState => ({
-  v: 1, hh: 2, plan: [], checks: {}, have: {}, extras: [], reviews: {}, saved: [], pickN: 2, favs: [], intro: false, prefs: defaultPrefs(),
+  v: 1, hh: 2, plan: [], checks: {}, have: {}, extras: [], reviews: {}, saved: [], pickN: 2, favs: [], intro: false, analytics: true, cooks: 0, prefs: defaultPrefs(),
 });
 
 function normalize(raw: unknown): AppState {
@@ -79,6 +79,8 @@ export const actions = {
   markCooked: (id: string) => (s: AppState): AppState => ({
     ...s, plan: s.plan.map((p) => (p.r === id ? { ...p, cooked: true } : p)),
   }),
+  /** Counts every meal finished in cook mode, planned or not. */
+  countCook: () => (s: AppState): AppState => ({ ...s, cooks: (s.cooks || 0) + 1 }),
   setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan }),
   /** Empties the plan and the ticks on the list, ready for next week. */
   clearPlan: () => (s: AppState): AppState => ({ ...s, plan: [], checks: {}, extras: s.extras.filter((x) => !x.done) }),

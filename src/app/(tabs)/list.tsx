@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { track } from '../../lib/analytics';
 import { listAsText, listModel, qtyText, subsFor, type ListRow } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
@@ -23,18 +24,24 @@ export default function GroceryList() {
   const m = listModel(state);
   const units = state.prefs.units;
   const empty = !m.aisles.length && !m.staples.length && !state.extras.length;
+  const itemCount = m.aisles.reduce((a, x) => a + x.rows.length, 0);
+  useFocusEffect(useCallback(() => {
+    track('grocery_list_viewed', { items: itemCount, meals: state.plan.length, extras: state.extras.length });
+  }, [])); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addExtra = () => {
     const t = extra.trim();
     if (!t) return;
     update(actions.addExtra(t));
+    track('grocery_item_added');
     setExtra('');
   };
 
   const share = async () => {
     const text = listAsText(state);
     try {
-      await Share.share({ message: text });
+      const res = await Share.share({ message: text });
+      track('grocery_list_shared', { done: res.action === Share.sharedAction, meals: state.plan.length });
     } catch {
       await Clipboard.setStringAsync(text);
       Alert.alert('Copied', 'Your list is copied. Paste it anywhere.');
@@ -87,7 +94,7 @@ export default function GroceryList() {
               You’ll have <Text style={s.b}>{qtyText(m.leftoverTip.row.g, m.leftoverTip.row.left, units)} {m.leftoverTip.row.g.name.split(',')[0].toLowerCase()}</Text> left over.{' '}
               <Text style={s.b}>{m.leftoverTip.recipe.n}</Text> uses it up.
             </Text>
-            <Button title="Add it" kind="link" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => update(actions.addMeal(m.leftoverTip!.recipe.id, state.hh))} />
+            <Button title="Add it" kind="link" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => { track('meal_added', { recipe: m.leftoverTip!.recipe.id, from: 'leftover_tip' }); update(actions.addMeal(m.leftoverTip!.recipe.id, state.hh)); }} />
           </View>
         )}
 

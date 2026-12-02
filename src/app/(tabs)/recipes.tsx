@@ -4,6 +4,7 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AVOID, CATEGORIES, RECIPES } from '../../data/recipes';
 import { fits, matchCategory, prefRank, prefSummary, searchText } from '../../lib/logic';
+import { track } from '../../lib/analytics';
 import { recipeSeed } from '../../lib/shuffle';
 import { useStore } from '../../lib/store';
 import { Chip, H2, Muted, tap } from '../../ui/kit';
@@ -88,7 +89,7 @@ export default function Recipes() {
             {col.map(([k, e, l]) => {
               const on = cat === k;
               return (
-                <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
+                <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); if (!on) track('recipes_filtered', { category: k }); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
                   <View style={[s.catEmoji, on && { backgroundColor: 'rgba(255,255,255,0.22)' }]}><Text style={{ fontSize: 20 }}>{e}</Text></View>
                   <View style={{ flexShrink: 1 }}>
                     <Text style={[s.catText, on && { color: C.leafInk }]} numberOfLines={1}>{l}</Text>
