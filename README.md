@@ -41,5 +41,5 @@ Checks: `npx tsc --noEmit` and `npx expo lint`.
 ## Later
 
 - Accounts and sync between devices (the store is the one place to add it).
-- Free plus Premium subscription. Nothing is locked yet.
+- Free plus Premium subscription. Nothing is locked yet. Anonymous usage stats and a one-time "which extra would you use?" card help decide what Premium should be: see [docs/analytics.md](docs/analytics.md).
 - Timer alerts when the app is in the background, adding your own recipes, App Store release with EAS Build.

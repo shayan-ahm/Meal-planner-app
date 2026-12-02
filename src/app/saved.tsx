@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { track } from '../lib/analytics';
 import { recipe } from '../lib/logic';
 import { actions, useStore } from '../lib/store';
 import { Button, H3, Muted, Photo } from '../ui/kit';
@@ -9,7 +10,7 @@ export default function SavedPlans() {
   const { state, update } = useStore();
 
   const use = (id: string, name: string) => {
-    const go = () => { update(actions.loadSaved(id)); router.back(); };
+    const go = () => { track('saved_plan_used', { meals: state.saved.find((x) => x.id === id)?.plan.length || 0 }); update(actions.loadSaved(id)); router.back(); };
     if (!state.plan.length) return go();
     Alert.alert(`Use “${name}”?`, 'This replaces the meals in your current plan.', [
       { text: 'Cancel', style: 'cancel' },

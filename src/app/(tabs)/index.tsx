@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { track } from '../../lib/analytics';
 import { info, pickForMe, recipe, shoppingCount } from '../../lib/logic';
+import { PREMIUM_IDEAS, shouldAskPremium } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import { Button, H2, Muted, Photo, Stepper, servingsLabel, tap } from '../../ui/kit';
@@ -17,7 +19,12 @@ export default function MyMeals() {
   const macros = plan.map((e) => info(recipe(e.r)!).macro).filter(Boolean) as { kcal: number; prot: number }[];
   // First launch: show the short guide once.
   useEffect(() => { if (!state.intro) router.push('/welcome'); }, [state.intro]);
-  const pick = () => { tap(); update((st) => actions.setPlan(pickForMe(st, st.pickN))(st)); };
+  const pick = () => {
+    tap();
+    const next = pickForMe(state, state.pickN);
+    track('pick_for_me_used', { count: state.pickN, meals_before: state.plan.length, meals_after: next.length });
+    update((st) => actions.setPlan(pickForMe(st, st.pickN))(st));
+  };
   // Small note: how many people the meals are for (servings can differ per meal).
   const serv = plan.map((e) => e.s);
   const lo = Math.min(...serv), hi = Math.max(...serv);
@@ -29,13 +36,14 @@ export default function MyMeals() {
     if (Platform.OS !== 'ios') {
       // Android has no text prompt built in, so save with a dated name.
       update(actions.savePlan(suggested));
+      track('plan_saved', { meals: plan.length });
       Alert.alert('Plan saved', `Saved as "${suggested}".`);
       return;
     }
     Alert.prompt(
       'Save this plan',
       'Give it a name so you can reuse it another week.',
-      (name) => { if (name?.trim()) update(actions.savePlan(name.trim())); },
+      (name) => { if (name?.trim()) { update(actions.savePlan(name.trim())); track('plan_saved', { meals: plan.length }); } },
       'plain-text',
       suggested,
     );
@@ -44,7 +52,10 @@ export default function MyMeals() {
   const clearAll = () =>
     Alert.alert('Clear all meals?', 'Your grocery list will be emptied too. Saved plans are kept.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Clear', style: 'destructive', onPress: () => update(actions.clearPlan()) },
+      { text: 'Clear', style: 'destructive', onPress: () => {
+        track('plan_cleared', { meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
+        update(actions.clearPlan());
+      } },
     ]);
 
   return (
@@ -76,7 +87,7 @@ export default function MyMeals() {
                   <Text style={[s.name, e.cooked && { color: C.muted }]}>{r.n}</Text>
                   <Muted>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                 </Pressable>
-                <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); update(actions.removeMeal(r.id)); }}>
+                <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
                   <Text style={s.x}>×</Text>
                 </Pressable>
               </View>
@@ -84,7 +95,7 @@ export default function MyMeals() {
                 <Pressable
                   accessibilityRole="button"
                   style={({ pressed }) => [s.cook, e.cooked && s.cookDone, pressed && { opacity: 0.85 }]}
-                  onPress={() => { tap(); router.push(`/cook/${r.id}`); }}
+                  onPress={() => { tap(); track('cook_started', { recipe: r.id, from: 'my_meals', again: !!e.cooked }); router.push(`/cook/${r.id}`); }}
                 >
                   <Ionicons name="flame" size={16} color={e.cooked ? C.leaf : C.leafInk} />
                   <Text style={[s.cookText, e.cooked && { color: C.leaf }]}>{e.cooked ? 'Cook again' : 'Start cooking'}</Text>
@@ -122,6 +133,8 @@ export default function MyMeals() {
         </View>
         {macros.length > 0 && <Muted style={{ textAlign: 'center' }}>Average per serving: {avg('kcal')} kcal · {avg('prot')}g protein</Muted>}
 
+        <ShapeMealset />
+
         <View style={s.links}>
           {state.favs.length > 0 && <Button title={`♥ My favourites (${state.favs.length})`} kind="link" onPress={() => router.navigate('/recipes?cat=fav')} />}
           {plan.length > 0 && <Button title="Save this plan" kind="link" onPress={savePlan} />}
@@ -133,7 +146,37 @@ export default function MyMeals() {
   );
 }
 
+/**
+ * Asked once, after someone has cooked a couple of meals: which extra would they use most?
+ * Answers go to analytics so we know what a future Premium should include. No prices, nothing locked.
+ */
+function ShapeMealset() {
+  const { state, update } = useStore();
+  const [thanks, setThanks] = useState(false);
+  const ask = shouldAskPremium(state);
+  // Remember whether we showed it, so "seen but ignored" can be told apart from "never asked".
+  useEffect(() => { if (ask) track('premium_question_shown', { meals_cooked_total: state.cooks || 0 }); }, [ask, state.cooks]);
+  if (thanks) return <View style={s.shape}><Muted style={{ textAlign: 'center' }}>Thanks! That helps us decide what to build next.</Muted></View>;
+  if (!ask) return null;
+  const answer = (key: string) => {
+    track('premium_interest', { choice: key, meals_cooked_total: state.cooks || 0 });
+    update((st) => ({ ...st, premiumAsk: key }));
+    setThanks(key !== 'no');
+  };
+  return (
+    <View style={s.shape}>
+      <Text style={s.emptyTitle}>Help shape Mealset</Text>
+      <Muted>We’re thinking about a few extras. Which one would you use most?</Muted>
+      <View style={{ gap: 6 }}>
+        {PREMIUM_IDEAS.map((x) => <Button key={x.key} title={x.label} kind="ghost" onPress={() => answer(x.key)} />)}
+      </View>
+      <Button title="None of these" kind="link" onPress={() => answer('no')} />
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  shape: { gap: 8, padding: 14, backgroundColor: C.surface, borderRadius: 14, marginTop: 4 },
   main: { padding: 16, gap: 12, paddingBottom: 40 },
   empty: { gap: 12, padding: 16, backgroundColor: C.surface, borderRadius: 14 },
   emptyTitle: { fontFamily: F.display, fontSize: 17, color: C.ink },

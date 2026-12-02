@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DIET_CHOICES, dietOn, toggleDiet } from '../lib/logic';
+import { track } from '../lib/analytics';
 import { useStore } from '../lib/store';
 import { Button, Chip, tap } from '../ui/kit';
 import { C, F } from '../ui/theme';
@@ -47,6 +48,7 @@ export default function Welcome() {
   const st = STEPS[i];
   const last = i === STEPS.length - 1;
   const done = () => {
+    track('intro_finished', { skipped: !last, step: i + 1 });
     update((s) => ({ ...s, intro: true }));
     if (router.canGoBack()) router.back();
     else router.replace('/');
