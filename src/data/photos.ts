@@ -88,4 +88,9 @@ export const PHOTOS: Record<string, number> = {
   beef_larb: require('../../assets/recipes/beef_larb.jpg'),
   butter_salmon_beans: require('../../assets/recipes/butter_salmon_beans.jpg'),
   pesto_chicken_zoodles: require('../../assets/recipes/pesto_chicken_zoodles.jpg'),
+  sesame_shrimp_broccoli: require('../../assets/recipes/sesame_shrimp_broccoli.jpg'),
+  steak_mushrooms_spinach: require('../../assets/recipes/steak_mushrooms_spinach.jpg'),
+  veggie_frittata: require('../../assets/recipes/veggie_frittata.jpg'),
+  lemon_chicken_cauli: require('../../assets/recipes/lemon_chicken_cauli.jpg'),
+  lentil_bolognese: require('../../assets/recipes/lentil_bolognese.jpg'),
 };
