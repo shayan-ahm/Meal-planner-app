@@ -1,12 +1,13 @@
-// First-time guide: three short screens that show how the app works, in order.
+// First-time guide: three short screens that show how the app works, then an optional diet choice.
 // Also reachable later from "How it works" on My meals.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DIET_CHOICES, dietOn, toggleDiet } from '../lib/logic';
 import { useStore } from '../lib/store';
-import { Button, tap } from '../ui/kit';
+import { Button, Chip, tap } from '../ui/kit';
 import { C, F } from '../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -29,11 +30,19 @@ const STEPS: { icon: IconName; title: string; text: string; hint: string }[] = [
     text: 'Tap “Cook” on a meal for big, one-at-a-time steps with built-in timers. Your screen stays on while you cook.',
     hint: 'You can tap Exit at any time to leave cooking mode.',
   },
+  {
+    icon: 'leaf',
+    title: 'Any diet?',
+    text: 'Tell us how you eat and we’ll only show and pick recipes that fit.',
+    hint: 'Pick any that apply, or skip. Change it any time in Preferences.',
+  },
 ];
+const DIET_STEP = 3;
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
-  const { update } = useStore();
+  const { state, update } = useStore();
+  const P = state.prefs;
   const [i, setI] = useState(0);
   const st = STEPS[i];
   const last = i === STEPS.length - 1;
@@ -56,9 +65,16 @@ export default function Welcome() {
 
       <View style={s.center}>
         <Text style={s.kicker}>Step {i + 1} of {STEPS.length}</Text>
-        <View style={s.badge}><Ionicons name={st.icon} size={56} color={C.leaf} /></View>
+        {i !== DIET_STEP && <View style={s.badge}><Ionicons name={st.icon} size={56} color={C.leaf} /></View>}
         <Text style={s.title}>{st.title}</Text>
         <Text style={s.text}>{st.text}</Text>
+        {i === DIET_STEP && (
+          <View style={[s.chips, { alignSelf: 'stretch' }]}>
+            {DIET_CHOICES.map(([k, l, e]) => (
+              <Chip key={k} label={`${e} ${l}`} on={dietOn(P, k)} onPress={() => update((x) => ({ ...x, prefs: toggleDiet(x.prefs, k) }))} />
+            ))}
+          </View>
+        )}
         <Text style={s.hint}>{st.hint}</Text>
       </View>
 
@@ -100,4 +116,5 @@ const s = StyleSheet.create({
   flowNum: { fontFamily: F.semibold, fontSize: 13, color: C.muted },
   flowLabel: { fontFamily: F.body, fontSize: 12, color: C.muted, textAlign: 'center' },
   nav: { flexDirection: 'row', gap: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
 });

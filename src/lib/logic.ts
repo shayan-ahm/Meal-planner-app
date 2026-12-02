@@ -87,11 +87,13 @@ export function info(r: Recipe): Info {
   if (hp) labels.push('High protein');
   if (loC) labels.push('Low carb');
   if (loF) labels.push('Low fat');
+  const keto = !!macro && macro.carb <= 15;
+  if (keto) labels.push('Keto');
   if (loCal) labels.push('Under 500 kcal');
 
   const ab = ABOUT[r.id] || ['', ''];
   const out: Info = {
-    avoids, veg, vegan, pesc, hp, loC, loF, loCal, keto: !!macro && macro.carb <= 15, macro, labels, protein,
+    avoids, veg, vegan, pesc, hp, loC, loF, loCal, keto, macro, labels, protein,
     type: TYPE[r.m] || 'Meal',
     meals: md.meals || [MEAL_NAME[r.m]],
     eq: md.eq || ['Stovetop'],
@@ -107,6 +109,37 @@ export const defaultPrefs = (): Prefs => ({
   units: 'metric', diet: 'any', avoid: [], eq: ['Stovetop', 'Oven', 'Air fryer', 'Microwave'],
   maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0,
 });
+
+/**
+ * One "Diet" list. Vegetarian, vegan, pescatarian and no red meat are one-at-a-time
+ * (tapping one swaps the other off). The rest can be combined: gluten-free and
+ * dairy-free use the allergy list, the others are nutrition goals.
+ */
+export const DIET_CHOICES: [string, string, string][] = [
+  ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'], ['pescatarian', 'Pescatarian', '🐟'], ['flexitarian', 'No red meat', '🍗'],
+  ['keto', 'Keto', '🥓'], ['loC', 'Low carb', '🥑'], ['hp', 'High protein', '💪'], ['loF', 'Low fat', '🍃'],
+  ['gluten', 'Gluten-free', '🌾'], ['dairy', 'Dairy-free', '🥥'], ['med', 'Mediterranean', '🫒'],
+];
+const MAIN_DIETS = new Set(['vegetarian', 'vegan', 'pescatarian', 'flexitarian']);
+const PLAN_AVOIDS = new Set(['gluten', 'dairy']);
+const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+export const dietOn = (P: Prefs, k: string) =>
+  MAIN_DIETS.has(k) ? P.diet === k : (PLAN_AVOIDS.has(k) ? P.avoid : P.goals).includes(k);
+export const toggleDiet = (P: Prefs, k: string): Prefs => {
+  if (MAIN_DIETS.has(k)) return { ...P, diet: P.diet === k ? 'any' : (k as Prefs['diet']) };
+  return PLAN_AVOIDS.has(k) ? { ...P, avoid: flip(P.avoid, k) } : { ...P, goals: flip(P.goals, k) };
+};
+
+/** Short words for what the person has set, for a one-line summary. Empty means nothing set. */
+export function prefSummary(P: Prefs, avoidNames: Record<string, string>): string[] {
+  const out: string[] = [];
+  for (const [k, l, e] of DIET_CHOICES) if (dietOn(P, k)) out.push(`${e} ${l}`);
+  for (const a of P.avoid) if (!PLAN_AVOIDS.has(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
+  if (P.maxT) out.push(`${P.maxT} min or less`);
+  if (P.maxCal) out.push(`Up to ${P.maxCal} kcal`);
+  if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
+  return out;
+}
 
 /** Does this recipe suit the person's preferences? */
 export function fits(r: Recipe, P: Prefs): boolean {
@@ -125,6 +158,7 @@ export function fits(r: Recipe, P: Prefs): boolean {
   if (g.includes('loC') && !f.loC) return false;
   if (g.includes('loF') && !f.loF) return false;
   if (g.includes('keto') && !f.keto) return false;
+  if (g.includes('med') && f.cui !== 'Mediterranean') return false;
   if (P.maxCal && (!f.macro || f.macro.kcal > P.maxCal)) return false;
   return true;
 }
@@ -164,6 +198,9 @@ export function matchCategory(r: Recipe, k: string, fav: (id: string) => boolean
     case 'loC': return f.loC;
     case 'loF': return f.loF;
     case 'loCal': return f.loCal;
+    case 'keto': return f.keto;
+    case 'gf': return !f.avoids.has('gluten');
+    case 'df': return !f.avoids.has('dairy');
     case 'Breakfast': case 'Snack': return f.type === k;
     case 'fav': return fav(r.id);
     case 'Air fryer': case 'Oven': case 'No cooking': return f.eq.includes(k);
