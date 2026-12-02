@@ -110,24 +110,25 @@ export const defaultPrefs = (): Prefs => ({
   maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0,
 });
 
-/** Main diet choice, one at a time. */
-export const DIETS: [Prefs['diet'], string][] = [
-  ['any', 'Anything'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan'], ['pescatarian', 'Pescatarian'], ['flexitarian', 'No red meat'],
-];
-
 /**
- * Popular eating plans people can add on top of their diet. Gluten-free and dairy-free
- * use the allergy list, the rest are nutrition goals, so everything stays in one place.
+ * One "Diet" list. Vegetarian, vegan, pescatarian and no red meat are one-at-a-time
+ * (tapping one swaps the other off). The rest can be combined: gluten-free and
+ * dairy-free use the allergy list, the others are nutrition goals.
  */
-export const PLANS: [string, string][] = [
-  ['keto', 'Keto'], ['loC', 'Low carb'], ['hp', 'High protein'], ['loF', 'Low fat'],
-  ['gluten', 'Gluten-free'], ['dairy', 'Dairy-free'], ['med', 'Mediterranean'],
+export const DIET_CHOICES: [string, string, string][] = [
+  ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'], ['pescatarian', 'Pescatarian', '🐟'], ['flexitarian', 'No red meat', '🍗'],
+  ['keto', 'Keto', '🥓'], ['loC', 'Low carb', '🥑'], ['hp', 'High protein', '💪'], ['loF', 'Low fat', '🍃'],
+  ['gluten', 'Gluten-free', '🌾'], ['dairy', 'Dairy-free', '🥥'], ['med', 'Mediterranean', '🫒'],
 ];
+const MAIN_DIETS = new Set(['vegetarian', 'vegan', 'pescatarian', 'flexitarian']);
 const PLAN_AVOIDS = new Set(['gluten', 'dairy']);
 const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-export const planOn = (P: Prefs, k: string) => (PLAN_AVOIDS.has(k) ? P.avoid : P.goals).includes(k);
-export const togglePlan = (P: Prefs, k: string): Prefs =>
-  PLAN_AVOIDS.has(k) ? { ...P, avoid: flip(P.avoid, k) } : { ...P, goals: flip(P.goals, k) };
+export const dietOn = (P: Prefs, k: string) =>
+  MAIN_DIETS.has(k) ? P.diet === k : (PLAN_AVOIDS.has(k) ? P.avoid : P.goals).includes(k);
+export const toggleDiet = (P: Prefs, k: string): Prefs => {
+  if (MAIN_DIETS.has(k)) return { ...P, diet: P.diet === k ? 'any' : (k as Prefs['diet']) };
+  return PLAN_AVOIDS.has(k) ? { ...P, avoid: flip(P.avoid, k) } : { ...P, goals: flip(P.goals, k) };
+};
 
 /** Does this recipe suit the person's preferences? */
 export function fits(r: Recipe, P: Prefs): boolean {

@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DIETS, PLANS, planOn, togglePlan } from '../lib/logic';
+import { DIET_CHOICES, dietOn, toggleDiet } from '../lib/logic';
 import { useStore } from '../lib/store';
 import { Button, Chip, tap } from '../ui/kit';
 import { C, F } from '../ui/theme';
@@ -34,7 +34,7 @@ const STEPS: { icon: IconName; title: string; text: string; hint: string }[] = [
     icon: 'leaf',
     title: 'Any diet?',
     text: 'Tell us how you eat and we’ll only show and pick recipes that fit.',
-    hint: 'Optional. Change it any time in Preferences.',
+    hint: 'Pick any that apply, or skip. Change it any time in Preferences.',
   },
 ];
 const DIET_STEP = 3;
@@ -69,17 +69,10 @@ export default function Welcome() {
         <Text style={s.title}>{st.title}</Text>
         <Text style={s.text}>{st.text}</Text>
         {i === DIET_STEP && (
-          <View style={{ gap: 14, alignSelf: 'stretch' }}>
-            <View style={s.chips}>
-              {DIETS.map(([k, l]) => (
-                <Chip key={k} label={l} on={P.diet === k} onPress={() => update((x) => ({ ...x, prefs: { ...x.prefs, diet: k } }))} />
-              ))}
-            </View>
-            <View style={s.chips}>
-              {PLANS.map(([k, l]) => (
-                <Chip key={k} label={l} on={planOn(P, k)} onPress={() => update((x) => ({ ...x, prefs: togglePlan(x.prefs, k) }))} />
-              ))}
-            </View>
+          <View style={[s.chips, { alignSelf: 'stretch' }]}>
+            {DIET_CHOICES.map(([k, l, e]) => (
+              <Chip key={k} label={`${e} ${l}`} on={dietOn(P, k)} onPress={() => update((x) => ({ ...x, prefs: toggleDiet(x.prefs, k) }))} />
+            ))}
           </View>
         )}
         <Text style={s.hint}>{st.hint}</Text>
