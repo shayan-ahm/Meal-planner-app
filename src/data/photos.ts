@@ -102,4 +102,7 @@ export const PHOTOS: Record<string, number> = {
   tofu_poke: require('../../assets/recipes/tofu_poke.jpg'),
   tempeh_tacos: require('../../assets/recipes/tempeh_tacos.jpg'),
   lentil_shepherds_pie: require('../../assets/recipes/lentil_shepherds_pie.jpg'),
+  chickpea_shawarma_bowls: require('../../assets/recipes/chickpea_shawarma_bowls.jpg'),
+  tofu_tikka: require('../../assets/recipes/tofu_tikka.jpg'),
+  tofu_lettuce_wraps: require('../../assets/recipes/tofu_lettuce_wraps.jpg'),
 };
