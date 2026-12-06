@@ -80,15 +80,25 @@ export default function MyMeals() {
   const allCooked = plan.length > 0 && plan.every((e) => e.cooked);
   const [renewOpen, setRenewOpen] = useState(false);
   const showRenew = allCooked || renewOpen;
-  const renew = (how: 'pick' | 'choose') => {
+  // Right after starting over, a bar at the top offers Undo, in case it was a slip.
+  const [undo, setUndo] = useState<{ t: string; prev: typeof state } | null>(null);
+  const renew = (how: 'pick' | 'choose' | 'clear') => {
     tap();
-    track('new_set_started', { how, meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
+    track(how === 'clear' ? 'plan_cleared' : 'new_set_started', { how, meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
     const fresh = how === 'pick' ? pickForMe({ ...state, plan: [] }, state.pickN, Math.random, plan.map((e) => e.r)) : [];
     swapped.current = {};
+    setUndo({ t: how === 'pick' ? 'New meals picked. Old ones are in Past meals.' : 'Meals cleared. They’re in Past meals.', prev: state });
     update(actions.newSet(fresh));
     setRenewOpen(false);
-    setNote('Your last meals are saved in Past meals.');
+    setNote('');
     if (how === 'choose') router.navigate('/recipes');
+  };
+  const undoRenew = () => {
+    if (!undo) return;
+    tap();
+    const p = undo.prev;
+    update((st) => ({ ...st, plan: p.plan, checks: p.checks, extras: p.extras, past: p.past }));
+    setUndo(null);
   };
 
   return (
@@ -100,13 +110,28 @@ export default function MyMeals() {
             <H2>{plan.length ? `My meals (${plan.length})` : 'My meals'}</H2>
             {plan.length > 0 && <Text style={s.forPeople}>{forPeople}</Text>}
           </View>
-          {plan.length > 0 && !showRenew && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Start a new set of meals" onPress={() => { tap(); setRenewOpen(true); }} style={({ pressed }) => [s.newSet, pressed && { opacity: 0.7 }]}>
-              <Ionicons name="refresh" size={16} color={C.leaf} />
+        </View>
+
+        {!!undo && (
+          <View style={s.undo}>
+            <Text style={s.undoText}>{undo.t}</Text>
+            <Pressable hitSlop={8} accessibilityRole="button" onPress={undoRenew}><Text style={s.undoBtn}>Undo</Text></Pressable>
+            <Pressable hitSlop={8} accessibilityLabel="Dismiss" onPress={() => setUndo(null)}><Ionicons name="close" size={18} color={C.muted} /></Pressable>
+          </View>
+        )}
+
+        {plan.length > 0 && !showRenew && (
+          <View style={s.actions}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Start a new set of meals" onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} style={({ pressed }) => [s.newSet, pressed && { opacity: 0.8 }]}>
+              <Ionicons name="refresh" size={18} color={C.leafInk} />
               <Text style={s.newSetText}>New set</Text>
             </Pressable>
-          )}
-        </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear all meals" onPress={() => renew('clear')} style={({ pressed }) => [s.clear, pressed && { opacity: 0.7 }]}>
+              <Ionicons name="trash-outline" size={18} color={C.ink} />
+              <Text style={s.clearText}>Clear all</Text>
+            </Pressable>
+          </View>
+        )}
 
         {showRenew && (
           <View style={s.renew}>
@@ -114,6 +139,7 @@ export default function MyMeals() {
             <Muted>Your current meals move to Past meals.</Muted>
             <Button title={`Pick ${state.pickN} new meals for me`} big onPress={() => renew('pick')} />
             <Button title="I’ll choose them myself" kind="ghost" onPress={() => renew('choose')} />
+            <Button title="Just clear them" kind="ghost" onPress={() => renew('clear')} />
             {!allCooked && <Button title="Keep my meals" kind="link" onPress={() => setRenewOpen(false)} />}
           </View>
         )}
@@ -245,12 +271,18 @@ const s = StyleSheet.create({
   addBtnSoft: { backgroundColor: C.leafSoft },
   addBtnText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  newSet: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 8, paddingHorizontal: 14 },
-  newSetText: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
+  actions: { flexDirection: 'row', gap: 10 },
+  newSet: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 12, paddingVertical: 12 },
+  newSetText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
+  clear: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingVertical: 12 },
+  clearText: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
+  undo: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, ...shadow },
+  undoText: { flex: 1, fontFamily: F.body, fontSize: 14, color: C.ink },
+  undoBtn: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
   renew: { gap: 10, padding: 14, backgroundColor: C.leafSoft, borderRadius: 14 },
   slot: { backgroundColor: C.surface, borderRadius: 14, padding: 12, gap: 10, ...shadow },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  thumb: { width: 96, height: 96, borderRadius: 12 },
+  thumb: { width: 112, height: 112, borderRadius: 12 },
   name: { fontFamily: F.display, fontSize: 17, lineHeight: 21, color: C.ink },
   swap: { alignItems: 'center', paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 11, color: C.leaf },
