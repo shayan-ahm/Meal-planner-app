@@ -49,6 +49,9 @@ export type Review = { stars: number; notes: { t: string; at: number }[] };
 /** A plan the person saved to reuse later. */
 export type SavedPlan = { id: string; name: string; at: number; plan: PlanEntry[] };
 
+/** A finished set of meals, kept so people can look back and cook favourites again. */
+export type PastSet = { at: number; meals: PlanEntry[] };
+
 export type AppState = {
   v: 1;
   /** people in the household, the default number of servings */
@@ -61,6 +64,8 @@ export type AppState = {
   extras: Extra[];
   reviews: Record<string, Review>;
   saved: SavedPlan[];
+  /** earlier sets of meals, newest first */
+  past?: PastSet[];
   /** how many meals "Pick for me" adds at a time */
   pickN: number;
   /** recipe ids the person hearted */

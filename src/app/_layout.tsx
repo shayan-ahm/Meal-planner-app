@@ -51,6 +51,7 @@ function Root() {
         <Stack.Screen name="preferences" options={{ presentation: 'modal', title: 'Preferences' }} />
         <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="saved" options={{ presentation: 'modal', title: 'Saved plans' }} />
+        <Stack.Screen name="past" options={{ presentation: 'modal', title: 'Past meals' }} />
       </Stack>
     </>
   );

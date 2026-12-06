@@ -3,7 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { defaultPrefs } from './logic';
-import type { AppState, PlanEntry, Recipe } from './types';
+import type { AppState, PastSet, PlanEntry, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
 
@@ -22,6 +22,7 @@ function normalize(raw: unknown): AppState {
     plan: Array.isArray(s.plan) ? s.plan : [],
     extras: Array.isArray(s.extras) ? s.extras : [],
     saved: Array.isArray(s.saved) ? s.saved : [],
+    past: Array.isArray(s.past) ? s.past : [],
     checks: s.checks || {},
     have: s.have || {},
     reviews: s.reviews || {},
@@ -83,7 +84,11 @@ export const actions = {
   countCook: () => (s: AppState): AppState => ({ ...s, cooks: (s.cooks || 0) + 1 }),
   setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan }),
   /** Empties the plan and the ticks on the list, ready for next week. */
-  clearPlan: () => (s: AppState): AppState => ({ ...s, plan: [], checks: {}, extras: s.extras.filter((x) => !x.done) }),
+  clearPlan: () => (s: AppState): AppState => actions.newSet([])(s),
+  /** Starts a fresh set of meals: the old set goes into Past meals, and the list starts over. */
+  newSet: (plan: PlanEntry[]) => (s: AppState): AppState => ({
+    ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
+  }),
   toggleCheck: (id: string) => (s: AppState): AppState => ({ ...s, checks: { ...s.checks, [id]: !s.checks[id] } }),
   uncheckAll: () => (s: AppState): AppState => ({ ...s, checks: {}, extras: s.extras.map((x) => ({ ...x, done: false })) }),
   /** For pantry staples: toggle "I'm out, add it to the list". */
@@ -118,6 +123,13 @@ export const actions = {
   },
   deleteSaved: (id: string) => (s: AppState): AppState => ({ ...s, saved: s.saved.filter((x) => x.id !== id) }),
 };
+
+/** Past sets, with the current one added on top (most recent 30 kept). */
+function archive(s: AppState): PastSet[] {
+  const past = s.past || [];
+  if (!s.plan.length) return past;
+  return [{ at: Date.now(), meals: s.plan.map((p) => ({ r: p.r, s: p.s, cooked: p.cooked })) }, ...past].slice(0, 30);
+}
 
 export const isFav = (s: AppState, id: string) => s.favs.includes(id);
 export const inPlan = (s: AppState, r: Recipe | string) => s.plan.some((p) => p.r === (typeof r === 'string' ? r : r.id));

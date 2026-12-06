@@ -76,23 +76,47 @@ export default function MyMeals() {
     );
   };
 
-  const clearAll = () =>
-    Alert.alert('Clear all meals?', 'Your grocery list will be emptied too. Saved plans are kept.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Clear', style: 'destructive', onPress: () => {
-        track('plan_cleared', { meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
-        update(actions.clearPlan());
-      } },
-    ]);
+  // Starting over: one tap for a fresh set. The old meals go to Past meals, nothing is lost.
+  const allCooked = plan.length > 0 && plan.every((e) => e.cooked);
+  const [renewOpen, setRenewOpen] = useState(false);
+  const showRenew = allCooked || renewOpen;
+  const renew = (how: 'pick' | 'choose') => {
+    tap();
+    track('new_set_started', { how, meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
+    const fresh = how === 'pick' ? pickForMe({ ...state, plan: [] }, state.pickN, Math.random, plan.map((e) => e.r)) : [];
+    swapped.current = {};
+    update(actions.newSet(fresh));
+    setRenewOpen(false);
+    setNote('Your last meals are saved in Past meals.');
+    if (how === 'choose') router.navigate('/recipes');
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <TopBar />
       <ScrollView contentContainerStyle={s.main}>
-        <View style={{ gap: 2 }}>
-          <H2>{plan.length ? `My meals (${plan.length})` : 'My meals'}</H2>
-          {plan.length > 0 && <Text style={s.forPeople}>{forPeople}</Text>}
+        <View style={s.head}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <H2>{plan.length ? `My meals (${plan.length})` : 'My meals'}</H2>
+            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}</Text>}
+          </View>
+          {plan.length > 0 && !showRenew && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Start a new set of meals" onPress={() => { tap(); setRenewOpen(true); }} style={({ pressed }) => [s.newSet, pressed && { opacity: 0.7 }]}>
+              <Ionicons name="refresh" size={16} color={C.leaf} />
+              <Text style={s.newSetText}>New set</Text>
+            </Pressable>
+          )}
         </View>
+
+        {showRenew && (
+          <View style={s.renew}>
+            <Text style={s.emptyTitle}>{allCooked ? 'All cooked! Ready for new meals?' : 'Start a new set of meals?'}</Text>
+            <Muted>Your current meals move to Past meals.</Muted>
+            <Button title={`Pick ${state.pickN} new meals for me`} big onPress={() => renew('pick')} />
+            <Button title="I’ll choose them myself" kind="ghost" onPress={() => renew('choose')} />
+            {!allCooked && <Button title="Keep my meals" kind="link" onPress={() => setRenewOpen(false)} />}
+          </View>
+        )}
 
         {!plan.length && (
           <View style={s.empty}>
@@ -173,7 +197,7 @@ export default function MyMeals() {
           {state.favs.length > 0 && <Button title={`♥ My favourites (${state.favs.length})`} kind="link" onPress={() => router.navigate('/recipes?cat=fav')} />}
           {plan.length > 0 && <Button title="Save this plan" kind="link" onPress={savePlan} />}
           {state.saved.length > 0 && <Button title={`Saved plans (${state.saved.length})`} kind="link" onPress={() => router.push('/saved')} />}
-          {plan.length > 0 && <Button title="Clear all meals" kind="link" onPress={clearAll} />}
+          {(state.past?.length || 0) > 0 && <Button title="Past meals" kind="link" onPress={() => router.push('/past')} />}
         </View>
       </ScrollView>
     </View>
@@ -220,9 +244,13 @@ const s = StyleSheet.create({
   addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 12, paddingVertical: 14 },
   addBtnSoft: { backgroundColor: C.leafSoft },
   addBtnText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  newSet: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 8, paddingHorizontal: 14 },
+  newSetText: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
+  renew: { gap: 10, padding: 14, backgroundColor: C.leafSoft, borderRadius: 14 },
   slot: { backgroundColor: C.surface, borderRadius: 14, padding: 12, gap: 10, ...shadow },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  thumb: { width: '100%', aspectRatio: 16 / 10, borderRadius: 12 },
+  thumb: { width: '100%', aspectRatio: 2.1, borderRadius: 12 },
   name: { fontFamily: F.display, fontSize: 17, lineHeight: 21, color: C.ink },
   swap: { alignItems: 'center', paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 11, color: C.leaf },

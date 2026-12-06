@@ -373,10 +373,10 @@ export function listAsText(S: AppState): string {
  * in the plan counts against a recipe, so you don't get three chicken dinners. Sharing
  * ingredients with the plan is a smaller bonus that keeps the grocery list short.
  */
-export function pickForMe(S: AppState, count: number, rand: () => number = Math.random): PlanEntry[] {
+export function pickForMe(S: AppState, count: number, rand: () => number = Math.random, avoid: string[] = []): PlanEntry[] {
   const plan = S.plan.slice();
   for (let k = 0; k < count; k++) {
-    const id = pickOne(S, plan, new Set(), rand);
+    const id = pickOne(S, plan, new Set(avoid), rand);
     if (!id) break;
     plan.push({ r: id, s: S.hh });
   }
