@@ -107,4 +107,9 @@ export const PHOTOS: Record<string, number> = {
   tofu_lettuce_wraps: require('../../assets/recipes/tofu_lettuce_wraps.jpg'),
   vegan_chili_mac: require('../../assets/recipes/vegan_chili_mac.jpg'),
   cauli_chickpea_traybake: require('../../assets/recipes/cauli_chickpea_traybake.jpg'),
+  halloumi_traybake: require('../../assets/recipes/halloumi_traybake.jpg'),
+  tofu_coconut_curry_keto: require('../../assets/recipes/tofu_coconut_curry_keto.jpg'),
+  eggplant_chickpea_stew: require('../../assets/recipes/eggplant_chickpea_stew.jpg'),
+  huevos_bowls: require('../../assets/recipes/huevos_bowls.jpg'),
+  baked_feta_pasta: require('../../assets/recipes/baked_feta_pasta.jpg'),
 };
