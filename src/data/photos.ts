@@ -97,4 +97,9 @@ export const PHOTOS: Record<string, number> = {
   chickpea_sweet_potato_stew: require('../../assets/recipes/chickpea_sweet_potato_stew.jpg'),
   coconut_dal: require('../../assets/recipes/coconut_dal.jpg'),
   stuffed_peppers: require('../../assets/recipes/stuffed_peppers.jpg'),
+  tempeh_broccoli: require('../../assets/recipes/tempeh_broccoli.jpg'),
+  edamame_noodles: require('../../assets/recipes/edamame_noodles.jpg'),
+  tofu_poke: require('../../assets/recipes/tofu_poke.jpg'),
+  tempeh_tacos: require('../../assets/recipes/tempeh_tacos.jpg'),
+  lentil_shepherds_pie: require('../../assets/recipes/lentil_shepherds_pie.jpg'),
 };
