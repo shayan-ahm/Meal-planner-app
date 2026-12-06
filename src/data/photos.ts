@@ -122,4 +122,7 @@ export const PHOTOS: Record<string, number> = {
   creamy_garlic_chicken: require('../../assets/recipes/creamy_garlic_chicken.jpg'),
   zoodle_alfredo: require('../../assets/recipes/zoodle_alfredo.jpg'),
   pesto_salmon_zucchini: require('../../assets/recipes/pesto_salmon_zucchini.jpg'),
+  garlic_shrimp_zucchini: require('../../assets/recipes/garlic_shrimp_zucchini.jpg'),
+  egg_roll_bowl: require('../../assets/recipes/egg_roll_bowl.jpg'),
+  pork_mushroom_cream: require('../../assets/recipes/pork_mushroom_cream.jpg'),
 };
