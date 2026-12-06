@@ -16,7 +16,7 @@ const STEPS: { icon: IconName; title: string; text: string; hint: string }[] = [
   {
     icon: 'restaurant',
     title: 'Pick a few meals',
-    text: 'Choose the meals you want to cook this week from Recipes, or tap “Pick for me” and we’ll choose a varied mix.',
+    text: 'Choose the meals you want to cook this week from Recipes, or tap “Pick for me” and we’ll choose a varied mix. Don’t like one? Tap “Swap”.',
     hint: 'No days or meal slots. Just a short list of meals.',
   },
   {

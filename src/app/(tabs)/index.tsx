@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { info, pickForMe, recipe, shoppingCount } from '../../lib/logic';
+import { info, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
 import { PREMIUM_IDEAS, shouldAskPremium } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
@@ -19,11 +19,38 @@ export default function MyMeals() {
   const macros = plan.map((e) => info(recipe(e.r)!).macro).filter(Boolean) as { kcal: number; prot: number }[];
   // First launch: show the short guide once.
   useEffect(() => { if (!state.intro) router.push('/welcome'); }, [state.intro]);
+  // A short note under the buttons when picking or swapping couldn't find enough meals.
+  // Kept with the preferences it was about, so it disappears once they change.
+  const [noteFor, setNoteFor] = useState<{ t: string; prefs: typeof state.prefs } | null>(null);
+  const note = noteFor && noteFor.prefs === state.prefs ? noteFor.t : '';
+  const setNote = (t: string) => setNoteFor(t ? { t, prefs: state.prefs } : null);
   const pick = () => {
     tap();
     const next = pickForMe(state, state.pickN);
+    const added = next.length - state.plan.length;
     track('pick_for_me_used', { count: state.pickN, meals_before: state.plan.length, meals_after: next.length });
-    update((st) => actions.setPlan(pickForMe(st, st.pickN))(st));
+    update(actions.setPlan(next));
+    setNote(
+      added >= state.pickN ? ''
+        : added === 0 ? 'No more meals fit your preferences. Loosen them in Preferences to see more.'
+        : `Only ${added} more ${added === 1 ? 'meal fits' : 'meals fit'} your preferences, so we added ${added === 1 ? 'that one' : 'those'}.`,
+    );
+  };
+  // Meals already swapped away from each slot, so tapping Swap again keeps giving new ideas.
+  const swapped = useRef<Record<string, string[]>>({});
+  const swap = (id: string) => {
+    tap();
+    const skip = swapped.current[id] || [];
+    let next = swapMeal(state, id, skip);
+    let seen = [...skip, id];
+    // Seen every option once? Start the cycle again rather than getting stuck.
+    if (!next && skip.length) { next = swapMeal(state, id, []); seen = [id]; }
+    if (!next) { setNote('No other meals fit your preferences to swap in.'); return; }
+    const newId = next.find((e, k) => e.r !== state.plan[k]?.r)?.r;
+    if (newId) swapped.current[newId] = seen;
+    track('meal_swapped', { from: id, to: newId });
+    setNote('');
+    update(actions.setPlan(next));
   };
   // Small note: how many people the meals are for (servings can differ per meal).
   const serv = plan.map((e) => e.s);
@@ -87,6 +114,12 @@ export default function MyMeals() {
                   <Text style={[s.name, e.cooked && { color: C.muted }]}>{r.n}</Text>
                   <Muted>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                 </Pressable>
+                {!e.cooked && (
+                  <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={`Swap ${r.n} for another meal`} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
+                    <Ionicons name="swap-horizontal" size={18} color={C.leaf} />
+                    <Text style={s.swapText}>Swap</Text>
+                  </Pressable>
+                )}
                 <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
                   <Text style={s.x}>×</Text>
                 </Pressable>
@@ -127,10 +160,11 @@ export default function MyMeals() {
             style={({ pressed }) => [s.pickBtn, pressed && { opacity: 0.7 }]}
           >
             <Ionicons name="shuffle" size={18} color={C.leaf} />
-            <Text style={s.pickBtnText}>{plan.length ? `Pick ${state.pickN} more for me` : `Or pick ${state.pickN} for me`}</Text>
+            <Text style={s.pickBtnText}>{plan.length ? 'Pick more for me' : 'Pick for me'}</Text>
           </Pressable>
           <Stepper value={state.pickN} label={String(state.pickN)} min={1} max={7} compact onChange={(v) => update((st) => ({ ...st, pickN: v }))} />
         </View>
+        {!!note && <Muted style={{ textAlign: 'center', color: C.ink }}>{note}</Muted>}
         {macros.length > 0 && <Muted style={{ textAlign: 'center' }}>Average per serving: {avg('kcal')} kcal · {avg('prot')}g protein</Muted>}
 
         <ShapeMealset />
@@ -190,6 +224,8 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   thumb: { width: 64, height: 64, borderRadius: 12 },
   name: { fontFamily: F.display, fontSize: 17, lineHeight: 21, color: C.ink },
+  swap: { alignItems: 'center', paddingHorizontal: 4 },
+  swapText: { fontFamily: F.semibold, fontSize: 11, color: C.leaf },
   x: { fontSize: 24, color: C.muted, paddingHorizontal: 4 },
   cook: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 99, paddingVertical: 9, paddingHorizontal: 16 },
   cookDone: { backgroundColor: C.leafSoft },

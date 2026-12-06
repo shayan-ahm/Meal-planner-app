@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { listAsText, listModel, qtyText, subsFor, type ListRow } from '../../lib/logic';
+import { buyText, listAsText, listModel, qtyText, subsFor, type ListRow } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import { Button, Chip, H2, Label, Muted, tap } from '../../ui/kit';
@@ -63,7 +63,7 @@ export default function GroceryList() {
         <View style={{ flex: 1 }}>
           <View style={s.nm}>
             <Text style={[s.name, done && s.struck]}>{r.g.name}</Text>
-            <Text style={s.q}>{qtyText(r.g, r.q, units)}</Text>
+            <Text style={s.q}>{buyText(r.g, r.q, units)}</Text>
           </View>
           {!!sub && <Text style={s.sub}>Or: {sub}</Text>}
         </View>
@@ -131,7 +131,7 @@ export default function GroceryList() {
                   {out && <Check on={got} />}
                   <View style={{ flex: 1 }}>
                     <Text style={[s.name, got && s.struck]}>{r.g.name}</Text>
-                    <Text style={s.q}>{qtyText(r.g, r.q, units)}</Text>
+                    <Text style={s.q}>{buyText(r.g, r.q, units)}</Text>
                   </View>
                   <Chip label={out ? 'On list' : "I'm out"} on={out} onPress={() => update(actions.toggleOut(r.id))} />
                 </Pressable>
