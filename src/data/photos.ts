@@ -105,4 +105,6 @@ export const PHOTOS: Record<string, number> = {
   chickpea_shawarma_bowls: require('../../assets/recipes/chickpea_shawarma_bowls.jpg'),
   tofu_tikka: require('../../assets/recipes/tofu_tikka.jpg'),
   tofu_lettuce_wraps: require('../../assets/recipes/tofu_lettuce_wraps.jpg'),
+  vegan_chili_mac: require('../../assets/recipes/vegan_chili_mac.jpg'),
+  cauli_chickpea_traybake: require('../../assets/recipes/cauli_chickpea_traybake.jpg'),
 };
