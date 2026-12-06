@@ -130,10 +130,10 @@ export default function MyMeals() {
           const m = info(r).macro;
           return (
             <View key={e.r} style={s.slot}>
-              <Pressable onPress={() => router.push(`/recipe/${r.id}`)} accessibilityLabel={`Open ${r.n}`}>
-                <Photo r={r} style={[s.thumb, e.cooked && { opacity: 0.6 }]} />
-              </Pressable>
               <View style={s.row}>
+                <Pressable onPress={() => router.push(`/recipe/${r.id}`)} accessibilityLabel={`Open ${r.n}`}>
+                  <Photo r={r} style={[s.thumb, e.cooked && { opacity: 0.6 }]} />
+                </Pressable>
                 <Pressable style={{ flex: 1 }} onPress={() => router.push(`/recipe/${r.id}`)}>
                   <Text style={[s.name, e.cooked && { color: C.muted }]}>{r.n}</Text>
                   <Muted>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
@@ -250,7 +250,7 @@ const s = StyleSheet.create({
   renew: { gap: 10, padding: 14, backgroundColor: C.leafSoft, borderRadius: 14 },
   slot: { backgroundColor: C.surface, borderRadius: 14, padding: 12, gap: 10, ...shadow },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  thumb: { width: '100%', aspectRatio: 2.1, borderRadius: 12 },
+  thumb: { width: 96, height: 96, borderRadius: 12 },
   name: { fontFamily: F.display, fontSize: 17, lineHeight: 21, color: C.ink },
   swap: { alignItems: 'center', paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 11, color: C.leaf },
