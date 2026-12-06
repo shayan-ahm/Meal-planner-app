@@ -112,4 +112,9 @@ export const PHOTOS: Record<string, number> = {
   eggplant_chickpea_stew: require('../../assets/recipes/eggplant_chickpea_stew.jpg'),
   huevos_bowls: require('../../assets/recipes/huevos_bowls.jpg'),
   baked_feta_pasta: require('../../assets/recipes/baked_feta_pasta.jpg'),
+  cauli_mac: require('../../assets/recipes/cauli_mac.jpg'),
+  halloumi_quinoa_salad: require('../../assets/recipes/halloumi_quinoa_salad.jpg'),
+  mushroom_rice: require('../../assets/recipes/mushroom_rice.jpg'),
+  egg_noodle_stirfry: require('../../assets/recipes/egg_noodle_stirfry.jpg'),
+  broccoli_cheddar_soup: require('../../assets/recipes/broccoli_cheddar_soup.jpg'),
 };
