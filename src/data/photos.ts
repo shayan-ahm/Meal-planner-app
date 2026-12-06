@@ -117,4 +117,9 @@ export const PHOTOS: Record<string, number> = {
   mushroom_rice: require('../../assets/recipes/mushroom_rice.jpg'),
   egg_noodle_stirfry: require('../../assets/recipes/egg_noodle_stirfry.jpg'),
   broccoli_cheddar_soup: require('../../assets/recipes/broccoli_cheddar_soup.jpg'),
+  halloumi_greek_salad: require('../../assets/recipes/halloumi_greek_salad.jpg'),
+  burger_salad: require('../../assets/recipes/burger_salad.jpg'),
+  creamy_garlic_chicken: require('../../assets/recipes/creamy_garlic_chicken.jpg'),
+  zoodle_alfredo: require('../../assets/recipes/zoodle_alfredo.jpg'),
+  pesto_salmon_zucchini: require('../../assets/recipes/pesto_salmon_zucchini.jpg'),
 };
