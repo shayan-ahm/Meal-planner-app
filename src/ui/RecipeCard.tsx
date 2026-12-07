@@ -4,7 +4,7 @@ import { track } from '../lib/analytics';
 import { info } from '../lib/logic';
 import { actions, inPlan, useStore } from '../lib/store';
 import type { Recipe } from '../lib/types';
-import { Photo, Tag, tap } from './kit';
+import { Heart, Photo, Tag, tap } from './kit';
 import { C, F, shadow } from './theme';
 
 /** Grid card with a one-tap "+" to add the meal to the plan. */
@@ -20,12 +20,13 @@ export function RecipeCard({ r }: { r: Recipe }) {
       <Pressable accessibilityRole="button" accessibilityLabel={`Open ${r.n}`} onPress={() => router.push(`/recipe/${r.id}`)} style={s.card}>
         <Photo r={r} style={s.photo} />
         <View style={s.body}>
-          <Text style={s.title} numberOfLines={2}>{state.favs.includes(r.id) ? <Text style={{ color: C.warn }}>♥ </Text> : null}{r.n}</Text>
+          <Text style={s.title} numberOfLines={2}>{r.n}</Text>
           <Text style={s.facts}>{r.t} min{f.macro ? ` · ${f.macro.kcal} kcal` : ''}</Text>
           {stars > 0 && <Text style={s.stars}>{'★'.repeat(stars)}<Text style={{ color: C.line }}>{'★'.repeat(5 - stars)}</Text></Text>}
           {tags.length > 0 && <View style={s.tags}>{tags.map((t) => <Tag key={t} label={t} alt={t === 'High protein'} />)}</View>}
         </View>
       </Pressable>
+      <Heart id={r.id} from="card" style={[s.add, s.heart]} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={added ? `Remove ${r.n} from my meals` : `Add ${r.n} to my meals`}
@@ -58,5 +59,6 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3,
   },
   addOn: { backgroundColor: C.leaf },
+  heart: { right: undefined, left: 8 },
   addText: { color: C.leaf, fontSize: 24, lineHeight: 26, fontFamily: F.semibold },
 });

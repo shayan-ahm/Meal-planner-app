@@ -3,11 +3,11 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { info, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
+import { fits, info, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
 import { PREMIUM_IDEAS, shouldAskPremium } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
-import { Button, H2, Muted, Photo, Stepper, tap } from '../../ui/kit';
+import { Button, H2, Heart, Muted, Photo, Stepper, tap } from '../../ui/kit';
 import { TopBar } from '../../ui/Screen';
 import { C, F, shadow } from '../../ui/theme';
 
@@ -90,12 +90,16 @@ export default function MyMeals() {
     return () => clearTimeout(id);
   }, [undoFor]);
   useFocusEffect(useCallback(() => () => setUndo(null), [setUndo]));
-  const renew = (how: 'pick' | 'choose' | 'clear') => {
+  // Favourites that fit the person's preferences, for "Pick from my favourites".
+  const favPool = state.favs.filter((id) => { const r = recipe(id); return r && fits(r, state.prefs); });
+  const renew = (how: 'pick' | 'favs' | 'choose' | 'clear') => {
     tap();
     track(how === 'clear' ? 'plan_cleared' : 'new_set_started', { how, meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
-    const fresh = how === 'pick' ? pickForMe({ ...state, plan: [] }, state.pickN, Math.random, plan.map((e) => e.r)) : [];
+    const fresh = how === 'pick' ? pickForMe({ ...state, plan: [] }, state.pickN, Math.random, plan.map((e) => e.r))
+      : how === 'favs' ? [...favPool].sort(() => Math.random() - 0.5).slice(0, state.pickN).map((r) => ({ r, s: state.hh }))
+      : [];
     swapped.current = {};
-    setUndo({ t: how === 'pick' ? 'New meals picked. Old ones are in Past meals.' : 'Meals cleared. They’re in Past meals.', prev: state, plan: fresh });
+    setUndo({ t: how === 'pick' || how === 'favs' ? 'New meals picked. Old ones are in Past meals.' : 'Meals cleared. They’re in Past meals.', prev: state, plan: fresh });
     update(actions.newSet(fresh));
     setRenewOpen(false);
     setNote('');
@@ -145,6 +149,7 @@ export default function MyMeals() {
               <Button title={`Pick ${state.pickN} new meals for me`} style={{ flex: 1 }} onPress={() => renew('pick')} />
               <PickCount />
             </View>
+            {favPool.length > 0 && <Button title={`♥  Pick from my favourites (${favPool.length})`} kind="ghost" onPress={() => renew('favs')} />}
             <Button title="I’ll choose them myself" kind="ghost" onPress={() => renew('choose')} />
             <Button title="Just clear them" kind="ghost" onPress={() => renew('clear')} />
             {!allCooked && <Button title="Keep my meals" kind="link" onPress={() => setRenewOpen(false)} />}
@@ -185,6 +190,7 @@ export default function MyMeals() {
                 <View style={s.bottom}>
                   <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, v))} />
                   <View style={{ flex: 1 }} />
+                  <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
                   {!e.cooked && (
                     <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={`Swap ${r.n} for another meal`} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
                       <Ionicons name="swap-horizontal" size={16} color={C.leaf} />

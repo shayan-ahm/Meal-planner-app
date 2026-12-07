@@ -25,9 +25,9 @@ export default function Recipes() {
   }, [params.cat]));
   const [all, setAll] = useState(false);
   const P = state.prefs;
-  const hasFavs = state.favs.length > 0;
   // "My favourites" goes first once there are any.
-  const cats = useMemo(() => (hasFavs ? [...CATEGORIES.filter(([k]) => k === 'fav'), ...CATEGORIES.filter(([k]) => k !== 'fav')] : CATEGORIES.filter(([k]) => k !== 'fav')), [hasFavs]);
+  // "My favourites" always comes first, so people can find their saved meals in one tap.
+  const cats = useMemo(() => [...CATEGORIES.filter(([k]) => k === 'fav'), ...CATEGORIES.filter(([k]) => k !== 'fav')], []);
   // New random order every time the Recipes tab opens, so people see variety.
   const [seed, setSeed] = useState(recipeSeed);
   useFocusEffect(useCallback(() => { setSeed(recipeSeed()); }, []));
@@ -39,7 +39,7 @@ export default function Recipes() {
     const pool = RECIPES.filter((r) => all || fits(r, P));
     return Object.fromEntries(cats.map(([k]) => [k, pool.filter((r) => matchCategory(r, k, fav)).length]));
   }, [cats, all, P, state.favs]);
-  const shown = cats.filter(([k]) => counts[k] > 0 || k === cat);
+  const shown = cats.filter(([k]) => counts[k] > 0 || k === cat || k === 'fav');
 
   const list = useMemo(() => {
     const fav = (id: string) => state.favs.includes(id);
@@ -111,7 +111,9 @@ export default function Recipes() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
-        ListEmptyComponent={<Muted>No recipes match. Try another category{hidden && !all ? ' or tap Show all' : ''}.</Muted>}
+        ListEmptyComponent={cat === 'fav' && !q
+          ? <View style={s.favEmpty}><Text style={{ fontSize: 28 }}>♡</Text><Text style={s.favEmptyTitle}>No favourites yet</Text><Muted style={{ textAlign: 'center' }}>Tap the heart on any recipe to keep it here.</Muted></View>
+          : <Muted>No recipes match. Try another category{hidden && !all ? ' or tap Show all' : ''}.</Muted>}
         renderItem={({ item, index }) => (
           <>
             <RecipeCard r={item} />
@@ -133,6 +135,8 @@ const s = StyleSheet.create({
   cat: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 14, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 99 },
   catOn: { backgroundColor: C.leaf, borderColor: C.leaf },
   catText: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
+  favEmpty: { alignItems: 'center', gap: 4, paddingVertical: 32 },
+  favEmptyTitle: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
   resHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   count: { fontFamily: F.body, fontSize: 13, color: C.muted },
 });

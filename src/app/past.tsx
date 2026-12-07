@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
 import { recipe } from '../lib/logic';
 import { actions, inPlan, useStore } from '../lib/store';
-import { Muted, Photo, tap } from '../ui/kit';
+import { Heart, Muted, Photo, tap } from '../ui/kit';
 import { C, F, shadow } from '../ui/theme';
 
 /** Earlier sets of meals, newest first. Tap a meal to open it, or + to add it to My meals. */
@@ -37,6 +37,7 @@ export default function PastMeals() {
                         <Muted>{e.cooked ? '✓ Cooked' : 'Not cooked'}</Muted>
                       </View>
                     </Pressable>
+                    <Heart id={r.id} from="past_meals" size={22} />
                     <Pressable
                       hitSlop={8}
                       accessibilityRole="button"
