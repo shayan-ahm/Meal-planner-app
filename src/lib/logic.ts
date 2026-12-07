@@ -111,7 +111,7 @@ export function info(r: Recipe): Info {
 
 export const defaultPrefs = (): Prefs => ({
   units: 'metric', diet: 'any', avoid: [], eq: ['Stovetop', 'Oven', 'Air fryer', 'Microwave'],
-  maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0, minProt: 0, maxCarb: 0, maxFat: 0, minFib: 0, maxSug: 0, dailyCal: 0, mealsDay: 3,
+  maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0, minProt: 0, maxCarb: 0, maxFat: 0, minFib: 0, maxSug: 0,
 });
 
 /**
@@ -123,23 +123,28 @@ export const DIET_CHOICES: [string, string, string][] = [
 ];
 export const dietOn = (P: Prefs, k: string) => P.diet === k;
 export const toggleDiet = (P: Prefs, k: string): Prefs => ({ ...P, diet: k as Prefs['diet'] });
-export type NutKey = 'minProt' | 'maxCarb' | 'maxFat' | 'minFib' | 'maxSug';
+export type NutKey = 'maxCal' | 'minProt' | 'maxCarb' | 'maxFat' | 'minFib' | 'maxSug';
 /**
- * Nutrition as plain words. "Any" (0) means no limit; each other step is a per-serving limit.
- * [field, name, unit, at least?, steps as [label, grams]]
+ * Nutrition sliders, all per serving. 0 in prefs = Any (no limit). Added sugar "none" is stored as -1.
+ * min/max/step: slider range; start: value used when "Any" is switched off;
+ * words: [upper bound, word] from low to high, the last one catches the rest.
  */
-export const NUTRITION_LEVELS: [NutKey, string, string, boolean, [string, number][]][] = [
-  ['minProt', 'Protein', 'g', true, [['Some', 25], ['High', 35], ['Very high', 45]]],
-  ['maxCarb', 'Carbs', 'g', false, [['Lower', 50], ['Low', 30], ['Keto', 15]]],
-  ['maxFat', 'Fat', 'g', false, [['Lower', 25], ['Low', 15], ['Very low', 10]]],
-  ['minFib', 'Fiber', 'g', true, [['Some', 5], ['High', 8], ['Very high', 12]]],
-  ['maxSug', 'Added sugar', 'g', false, [['Low', 4], ['None', -1]]],
+export type NutSlider = { k: NutKey; name: string; unit: string; least: boolean; min: number; max: number; step: number; start: number; words: [number, string][] };
+export const NUTRITION_SLIDERS: NutSlider[] = [
+  { k: 'maxCal', name: 'Calories', unit: ' kcal', least: false, min: 300, max: 900, step: 50, start: 650, words: [[450, 'Light'], [700, 'Balanced'], [9999, 'Hearty']] },
+  { k: 'minProt', name: 'Protein', unit: 'g', least: true, min: 10, max: 50, step: 5, start: 30, words: [[19, 'Some'], [29, 'Balanced'], [39, 'High'], [999, 'Very high']] },
+  { k: 'maxCarb', name: 'Carbs', unit: 'g', least: false, min: 10, max: 100, step: 5, start: 60, words: [[20, 'Keto'], [35, 'Low'], [65, 'Balanced'], [999, 'High']] },
+  { k: 'maxFat', name: 'Fat', unit: 'g', least: false, min: 10, max: 50, step: 5, start: 30, words: [[15, 'Low'], [30, 'Balanced'], [999, 'High']] },
+  { k: 'minFib', name: 'Fiber', unit: 'g', least: true, min: 2, max: 15, step: 1, start: 8, words: [[4, 'Some'], [7, 'Balanced'], [11, 'High'], [999, 'Very high']] },
+  { k: 'maxSug', name: 'Added sugar', unit: 'g', least: false, min: 0, max: 15, step: 1, start: 4, words: [[0, 'None'], [4, 'Low'], [8, 'Moderate'], [999, 'High']] },
 ];
-export const DAILY_CAL = [1500, 1800, 2000, 2500];
-/** Calories allowed per meal from a daily goal: a fair share of the day (snacks leave a little room), plus 10%. */
-export const mealCal = (P: Prefs) => (P.dailyCal ? Math.round((P.dailyCal * (P.mealsDay === 2 ? 0.45 : 0.3) * 1.1) / 10) * 10 : 0);
-/** Snap a number to the nearest allowed step (used when older saves had other numbers). */
-export const snap = (v: number, steps: number[]) => (v ? steps.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : 0);
+/** Slider value <-> stored value (sugar 0 is stored as -1 so it isn't "Any"). */
+export const nutGet = (P: Prefs, n: NutSlider) => (P[n.k] < 0 ? 0 : P[n.k]);
+export const nutSet = (n: NutSlider, v: number) => (n.k === 'maxSug' && v === 0 ? -1 : v);
+export const nutWord = (n: NutSlider, v: number) => n.words.find(([hi]) => v <= hi)![1];
+export const nutText = (n: NutSlider, v: number) => `${n.least ? 'At least' : 'Up to'} ${v}${n.unit}`;
+/** Snap a number into a slider's range and step (used for older saves). */
+export const snapTo = (n: NutSlider, v: number) => (v === 0 ? 0 : v < 0 ? -1 : Math.min(n.max, Math.max(n.min, Math.round(v / n.step) * n.step)));
 /** Leave-out items that the chosen diet already rules out, so they aren't offered twice. */
 export const COVERED_BY_DIET: Record<string, string[]> = {
   pescatarian: ['beef', 'pork'],
@@ -154,11 +159,7 @@ export function prefSummary(P: Prefs, avoidNames: Record<string, string>): strin
   const covered = COVERED_BY_DIET[P.diet] || [];
   for (const a of P.avoid) if (!covered.includes(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
   if (P.maxT) out.push(`${P.maxT} min or less`);
-  if (P.dailyCal) out.push(`Up to ${mealCal(P)} kcal`);
-  for (const [k, name, , , steps] of NUTRITION_LEVELS) {
-    const st = steps.find((x) => x[1] === P[k]);
-    if (st) out.push(st[0] === 'Keto' ? 'Keto' : st[0] === 'None' ? `No ${name.toLowerCase()}` : `${st[0]} ${name.toLowerCase()}`);
-  }
+  for (const n of NUTRITION_SLIDERS) if (P[n.k]) out.push(`${nutWord(n, nutGet(P, n))} ${n.name.toLowerCase()}`);
   if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
   return out;
 }
@@ -174,7 +175,7 @@ export function fits(r: Recipe, P: Prefs): boolean {
   if (!f.eq.every((e) => e === 'No cooking' || P.eq.includes(e))) return false;
   if (P.maxT && r.t > P.maxT) return false;
   const m = f.macro;
-  const cal = mealCal(P);
+  const cal = P.maxCal;
   if ((cal || P.minProt || P.maxCarb || P.maxFat || P.minFib || P.maxSug) && !m) return false;
   if (m) {
     if (cal && m.kcal > cal) return false;

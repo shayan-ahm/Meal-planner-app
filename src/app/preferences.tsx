@@ -6,11 +6,12 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
-import { COVERED_BY_DIET, defaultPrefs, DAILY_CAL, fits, mealCal, NUTRITION_LEVELS } from '../lib/logic';
+import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, Stepper, T, tap } from '../ui/kit';
 import { DietPicker } from '../ui/DietPicker';
+import { Slider } from '../ui/Slider';
 import { C, F, shadow } from '../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -121,29 +122,25 @@ export default function Preferences() {
           <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
         </Card>
 
-        <Card icon="nutrition" title="Nutrition" hint="Per serving. Leave on Any if you don’t mind.">
-          <View style={s.levelHead}>
-            <Sub>Daily calories</Sub>
-          </View>
-          <Segments value={P.dailyCal} onChange={(v) => set({ dailyCal: v })} options={[[0, 'Any'], ...DAILY_CAL.map((n): [number, string] => [n, n.toLocaleString('en-US')])]} />
-          {P.dailyCal > 0 && (
-            <View style={{ gap: 6 }}>
-              <View style={s.levelHead}>
-                <Sub>Main meals a day</Sub>
-                <Text style={s.note}>Up to {mealCal(P)} kcal a serving</Text>
-              </View>
-              <Segments value={P.mealsDay} onChange={(v) => set({ mealsDay: v })} options={[[2, '2'], [3, '3']]} />
-            </View>
-          )}
-          {NUTRITION_LEVELS.map(([k, name, unit, least, steps]) => {
-            const st = steps.find((x) => x[1] === P[k]);
+        <Card icon="nutrition" title="Nutrition" hint="Per serving. Slide to set a limit, or tick Any for none.">
+          {NUTRITION_SLIDERS.map((n) => {
+            const any = !P[n.k];
+            const v = any ? n.start : nutGet(P, n);
             return (
-              <View key={k} style={{ gap: 6 }}>
+              <View key={n.k} style={s.nutRow}>
                 <View style={s.levelHead}>
-                  <Sub>{name}</Sub>
-                  {!!st && <Text style={s.note}>{st[1] < 0 ? 'No sweeteners or sweet sauces' : least ? `${st[1]}${unit} or more a serving` : `${st[1]}${unit} or less a serving`}</Text>}
+                  <Text style={s.nutName}>{n.name}</Text>
+                  {any ? <Text style={s.nutOff}>No limit</Text> : (
+                    <Text style={s.nutVal}><Text style={s.nutWord}>{nutWord(n, v)}</Text>  {nutText(n, v)}</Text>
+                  )}
+                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: any }} hitSlop={8} style={s.anyBox}
+                    onPress={() => { tap(); set({ [n.k]: any ? nutSet(n, n.start) : 0 }); }}>
+                    <Ionicons name={any ? 'checkbox' : 'square-outline'} size={20} color={any ? C.leaf : C.muted} />
+                    <Text style={s.anyText}>Any</Text>
+                  </Pressable>
                 </View>
-                <Segments value={P[k]} onChange={(v) => set({ [k]: v })} options={[[0, 'Any'], ...steps.map(([l, v]): [number, string] => [v, l])]} />
+                <Slider label={n.name} value={v} min={n.min} max={n.max} step={n.step} disabled={any}
+                  onChange={(x) => set({ [n.k]: nutSet(n, x) })} />
               </View>
             );
           })}
@@ -201,7 +198,14 @@ const s = StyleSheet.create({
   segText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
   segTextOn: { color: C.leafInk, fontFamily: F.semibold },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 8, paddingHorizontal: 16, paddingTop: 10, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line },
+  nutRow: { gap: 2 },
+  nutName: { flex: 1, fontFamily: F.semibold, fontSize: 15, color: C.ink },
+  nutOff: { fontFamily: F.body, fontSize: 13, color: C.muted },
+  nutVal: { fontFamily: F.body, fontSize: 13, color: C.ink },
+  nutWord: { fontFamily: F.semibold, color: C.leaf },
+  anyBox: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12 },
+  anyText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
   note: { fontFamily: F.body, fontSize: 12, color: C.leaf },
-  levelHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  levelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   count: { fontFamily: F.medium, fontSize: 13, color: C.muted, textAlign: 'center' },
 });

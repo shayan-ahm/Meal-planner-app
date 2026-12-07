@@ -2,7 +2,7 @@
 // Later, accounts and sync can be added here without touching the screens.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DAILY_CAL, defaultPrefs, NUTRITION_LEVELS, snap, type NutKey } from './logic';
+import { defaultPrefs, NUTRITION_SLIDERS, snapTo } from './logic';
 import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
@@ -36,10 +36,9 @@ function normalize(raw: unknown): AppState {
 /** "No red meat" used to be a diet. It is now just beef and pork in the leave-out list. */
 /** Old goal chips become the new nutrition limits; keto becomes a diet; Mediterranean is only a cuisine. */
 function migratePrefs(p: Prefs): Prefs {
-  // Older numbers snap to the new steps; an old per-meal calorie cap becomes a daily goal.
-  const steps = (k: NutKey) => NUTRITION_LEVELS.find((x) => x[0] === k)![4].map((x) => x[1]);
-  p = { ...p, minProt: snap(p.minProt, steps('minProt')), maxCarb: snap(p.maxCarb, steps('maxCarb')), maxFat: snap(p.maxFat, steps('maxFat')) };
-  if (p.maxCal && !p.dailyCal) p = { ...p, dailyCal: snap(p.maxCal / 0.33, DAILY_CAL), maxCal: 0 };
+  // An old daily calorie goal becomes calories per serving; older numbers snap into the slider ranges.
+  if (p.dailyCal) p = { ...p, maxCal: Math.round((p.dailyCal * (p.mealsDay === 2 ? 0.45 : 0.3) * 1.1) / 50) * 50, dailyCal: 0 };
+  for (const n of NUTRITION_SLIDERS) p = { ...p, [n.k]: snapTo(n, p[n.k] || 0) };
   const g = p.goals || [];
   if (g.length) {
     p = { ...p, goals: [] };
