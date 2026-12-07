@@ -1,13 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
 import { info, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
 import { PREMIUM_IDEAS, shouldAskPremium } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
-import { Button, H2, Muted, Photo, Stepper, servingsLabel, tap } from '../../ui/kit';
+import { Button, H2, Muted, Photo, Stepper, tap } from '../../ui/kit';
 import { TopBar } from '../../ui/Screen';
 import { C, F, shadow } from '../../ui/theme';
 
@@ -81,13 +81,21 @@ export default function MyMeals() {
   const [renewOpen, setRenewOpen] = useState(false);
   const showRenew = allCooked || renewOpen;
   // Right after starting over, a bar at the top offers Undo, in case it was a slip.
-  const [undo, setUndo] = useState<{ t: string; prev: typeof state } | null>(null);
+  const [undoFor, setUndo] = useState<{ t: string; prev: typeof state; plan: typeof state.plan } | null>(null);
+  // Only while the plan is exactly what Clear / New set made: any other change hides it.
+  const undo = undoFor && undoFor.plan === state.plan ? undoFor : null;
+  useEffect(() => {
+    if (!undoFor) return;
+    const id = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(id);
+  }, [undoFor]);
+  useFocusEffect(useCallback(() => () => setUndo(null), [setUndo]));
   const renew = (how: 'pick' | 'choose' | 'clear') => {
     tap();
     track(how === 'clear' ? 'plan_cleared' : 'new_set_started', { how, meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
     const fresh = how === 'pick' ? pickForMe({ ...state, plan: [] }, state.pickN, Math.random, plan.map((e) => e.r)) : [];
     swapped.current = {};
-    setUndo({ t: how === 'pick' ? 'New meals picked. Old ones are in Past meals.' : 'Meals cleared. They’re in Past meals.', prev: state });
+    setUndo({ t: how === 'pick' ? 'New meals picked. Old ones are in Past meals.' : 'Meals cleared. They’re in Past meals.', prev: state, plan: fresh });
     update(actions.newSet(fresh));
     setRenewOpen(false);
     setNote('');
@@ -108,7 +116,7 @@ export default function MyMeals() {
         <View style={s.head}>
           <View style={{ flex: 1, gap: 2 }}>
             <H2>{plan.length ? `My meals (${plan.length})` : 'My meals'}</H2>
-            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}</Text>}
+            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length ? ` · about ${avg('kcal')} kcal, ${avg('prot')}g protein each` : ''}</Text>}
           </View>
         </View>
 
@@ -123,11 +131,11 @@ export default function MyMeals() {
         {plan.length > 0 && !showRenew && (
           <View style={s.actions}>
             <Pressable accessibilityRole="button" accessibilityLabel="Start a new set of meals" onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} style={({ pressed }) => [s.newSet, pressed && { opacity: 0.8 }]}>
-              <Ionicons name="refresh" size={18} color={C.leafInk} />
+              <Ionicons name="refresh" size={18} color={C.leaf} />
               <Text style={s.newSetText}>New set</Text>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Clear all meals" onPress={() => renew('clear')} style={({ pressed }) => [s.clear, pressed && { opacity: 0.7 }]}>
-              <Ionicons name="trash-outline" size={18} color={C.ink} />
+              <Ionicons name="trash-outline" size={18} color={C.muted} />
               <Text style={s.clearText}>Clear all</Text>
             </Pressable>
           </View>
@@ -151,40 +159,44 @@ export default function MyMeals() {
           </View>
         )}
 
-        {plan.map((e) => {
+        {[...plan].sort((a, b) => Number(!!a.cooked) - Number(!!b.cooked)).map((e) => {
           const r = recipe(e.r)!;
           const m = info(r).macro;
+          const open = () => router.push(`/recipe/${r.id}`);
           return (
-            <View key={e.r} style={s.slot}>
-              <View style={s.row}>
-                <Pressable onPress={() => router.push(`/recipe/${r.id}`)} accessibilityLabel={`Open ${r.n}`}>
-                  <Photo r={r} style={[s.thumb, e.cooked && { opacity: 0.6 }]} />
-                </Pressable>
-                <Pressable style={{ flex: 1 }} onPress={() => router.push(`/recipe/${r.id}`)}>
-                  <Text style={[s.name, e.cooked && { color: C.muted }]}>{r.n}</Text>
-                  <Muted>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
-                </Pressable>
-                {!e.cooked && (
-                  <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={`Swap ${r.n} for another meal`} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
-                    <Ionicons name="swap-horizontal" size={18} color={C.leaf} />
-                    <Text style={s.swapText}>Swap</Text>
+            <View key={e.r} style={[s.slot, e.cooked && { opacity: 0.7 }]}>
+              <Pressable onPress={open} accessibilityLabel={`Open ${r.n}`}>
+                <Photo r={r} style={s.thumb} />
+              </Pressable>
+              <View style={s.body}>
+                <View style={s.top}>
+                  <Pressable style={{ flex: 1 }} onPress={open}>
+                    <Text style={s.name} numberOfLines={3}>{r.n}</Text>
+                    <Muted>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                   </Pressable>
-                )}
-                <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
-                  <Text style={s.x}>×</Text>
-                </Pressable>
-              </View>
-              <View style={s.row}>
-                <Pressable
-                  accessibilityRole="button"
-                  style={({ pressed }) => [s.cook, e.cooked && s.cookDone, pressed && { opacity: 0.85 }]}
-                  onPress={() => { tap(); track('cook_started', { recipe: r.id, from: 'my_meals', again: !!e.cooked }); router.push(`/cook/${r.id}`); }}
-                >
-                  <Ionicons name="flame" size={16} color={e.cooked ? C.leaf : C.leafInk} />
-                  <Text style={[s.cookText, e.cooked && { color: C.leaf }]}>{e.cooked ? 'Cook again' : 'Start cooking'}</Text>
-                </Pressable>
-                <View style={{ flex: 1 }} />
-                <Stepper value={e.s} label={servingsLabel(e.s)} onChange={(v) => update(actions.setServings(r.id, v))} />
+                  {!e.cooked && (
+                    <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={`Swap ${r.n} for another meal`} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
+                      <Ionicons name="swap-horizontal" size={18} color={C.leaf} />
+                      <Text style={s.swapText}>Swap</Text>
+                    </Pressable>
+                  )}
+                  <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
+                    <Ionicons name="close" size={20} color={C.muted} />
+                  </Pressable>
+                </View>
+                <View style={s.bottom}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${e.cooked ? 'Cook again' : 'Start cooking'}: ${r.n}`}
+                    style={({ pressed }) => [s.cook, pressed && { opacity: 0.8 }]}
+                    onPress={() => { tap(); track('cook_started', { recipe: r.id, from: 'my_meals', again: !!e.cooked }); router.push(`/cook/${r.id}`); }}
+                  >
+                    <Ionicons name="flame" size={14} color={C.leafInk} />
+                    <Text style={s.cookText}>Cook</Text>
+                  </Pressable>
+                  <View style={{ flex: 1 }} />
+                  <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, v))} />
+                </View>
               </View>
             </View>
           );
@@ -215,7 +227,6 @@ export default function MyMeals() {
           <Stepper value={state.pickN} label={String(state.pickN)} min={1} max={7} compact onChange={(v) => update((st) => ({ ...st, pickN: v }))} />
         </View>
         {!!note && <Muted style={{ textAlign: 'center', color: C.ink }}>{note}</Muted>}
-        {macros.length > 0 && <Muted style={{ textAlign: 'center' }}>Average per serving: {avg('kcal')} kcal · {avg('prot')}g protein</Muted>}
 
         <ShapeMealset />
 
@@ -272,24 +283,25 @@ const s = StyleSheet.create({
   addBtnText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   actions: { flexDirection: 'row', gap: 10 },
-  newSet: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 12, paddingVertical: 12 },
-  newSetText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
-  clear: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingVertical: 12 },
-  clearText: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
+  newSet: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: C.leafSoft, borderRadius: 12, paddingVertical: 10 },
+  newSetText: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
+  clear: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingVertical: 10 },
+  clearText: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
   undo: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, ...shadow },
   undoText: { flex: 1, fontFamily: F.body, fontSize: 14, color: C.ink },
   undoBtn: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
   renew: { gap: 10, padding: 14, backgroundColor: C.leafSoft, borderRadius: 14 },
-  slot: { backgroundColor: C.surface, borderRadius: 14, padding: 12, gap: 10, ...shadow },
+  slot: { flexDirection: 'row', gap: 12, backgroundColor: C.surface, borderRadius: 14, padding: 10, ...shadow },
+  body: { flex: 1, gap: 8, justifyContent: 'space-between' },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  bottom: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  thumb: { width: 112, height: 112, borderRadius: 12 },
-  name: { fontFamily: F.display, fontSize: 17, lineHeight: 21, color: C.ink },
-  swap: { alignItems: 'center', paddingHorizontal: 4 },
+  thumb: { width: 104, height: 104, borderRadius: 10 },
+  name: { fontFamily: F.display, fontSize: 16, lineHeight: 20, color: C.ink },
+  swap: { alignItems: 'center', paddingHorizontal: 2 },
   swapText: { fontFamily: F.semibold, fontSize: 11, color: C.leaf },
-  x: { fontSize: 24, color: C.muted, paddingHorizontal: 4 },
-  cook: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 99, paddingVertical: 9, paddingHorizontal: 16 },
-  cookDone: { backgroundColor: C.leafSoft },
-  cookText: { fontFamily: F.semibold, fontSize: 15, color: C.leafInk },
+  cook: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.leaf, borderRadius: 99, paddingVertical: 7, paddingHorizontal: 12 },
+  cookText: { fontFamily: F.semibold, fontSize: 14, color: C.leafInk },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
 });
