@@ -135,4 +135,9 @@ export const PHOTOS: Record<string, number> = {
   sweet_sour_pork: require('../../assets/recipes/sweet_sour_pork.jpg'),
   turkey_zucchini_boats: require('../../assets/recipes/turkey_zucchini_boats.jpg'),
   pork_noodle_soup: require('../../assets/recipes/pork_noodle_soup.jpg'),
+  kuku_sabzi: require('../../assets/recipes/kuku_sabzi.jpg'),
+  kabab_koobideh: require('../../assets/recipes/kabab_koobideh.jpg'),
+  adasi: require('../../assets/recipes/adasi.jpg'),
+  khoresh_bademjan: require('../../assets/recipes/khoresh_bademjan.jpg'),
+  joojeh_kabab: require('../../assets/recipes/joojeh_kabab.jpg'),
 };
