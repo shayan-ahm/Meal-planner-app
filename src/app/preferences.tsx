@@ -78,15 +78,6 @@ export default function Preferences() {
     router.back();
   };
   const covered = COVERED_BY_DIET[P.diet] || [];
-  // Nutrition stays one tidy line for people who don't care; it opens for those who do.
-  const nutSummary = [
-    ...(P.dailyCal ? [`${P.dailyCal.toLocaleString('en-US')} kcal a day`] : []),
-    ...NUTRITION_LEVELS.flatMap(([k, name, , , steps]) => {
-      const st = steps.find((x) => x[1] === P[k]);
-      return st ? [st[0] === 'Keto' ? 'Keto' : st[0] === 'None' ? `No ${name.toLowerCase()}` : `${st[0]} ${name.toLowerCase()}`] : [];
-    }),
-  ];
-  const [nutOpen, setNutOpen] = useState(nutSummary.length > 0);
   const avoidChip = ([k, l]: [string, string, string]) => (
     <Chip key={k} label={`${AVOID_ICON[k] || ''} ${l}`.trim()} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />
   );
@@ -117,13 +108,20 @@ export default function Preferences() {
           <DietPicker prefs={P} onChange={setP} />
         </Card>
 
-        <Card icon="nutrition" title="Nutrition" hint={nutOpen ? 'Normal means no limit. Change only what matters to you.' : undefined}>
-          {!nutOpen ? (
-            <Pressable accessibilityRole="button" onPress={() => { tap(); setNutOpen(true); }} style={s.nutClosed}>
-              <Text style={s.nutClosedText} numberOfLines={2}>{nutSummary.length ? nutSummary.join(' · ') : 'Normal. Any meal is fine.'}</Text>
-              <Text style={s.reset}>Adjust</Text>
-            </Pressable>
-          ) : (<>
+        <Card icon="close-circle" title="Leave out" hint="Allergies and foods you don’t eat. Meals with these are always hidden.">
+          <Chips>{LEAVE_OUT.filter((k) => !covered.includes(k)).map((k) => avoidChip(AVOID.find((x) => x[0] === k)!))}</Chips>
+        </Card>
+
+        <Card icon="timer" title="Quick and easy">
+          <Sub>Time to cook</Sub>
+          <Segments value={P.maxT} onChange={(v) => set({ maxT: v })} options={[[0, 'Any'], [20, '20 min'], [30, '30 min'], [45, '45 min']]} />
+          <Sub>Ingredients to buy</Sub>
+          <Segments value={P.maxIng} onChange={(v) => set({ maxIng: v })} options={[[0, 'Any'], [5, '5 or fewer'], [7, '7 or fewer']]} />
+          <Sub>My kitchen has</Sub>
+          <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
+        </Card>
+
+        <Card icon="nutrition" title="Nutrition" hint="Normal means no limit. Change only what matters to you.">
           <View style={s.levelHead}>
             <Sub>Daily calories</Sub>
             {!P.dailyCal && <Text style={[s.note, { color: C.muted }]}>Not sure? Leave it on Any</Text>}
@@ -150,20 +148,6 @@ export default function Preferences() {
               </View>
             );
           })}
-          </>)}
-        </Card>
-
-        <Card icon="close-circle" title="Leave out" hint="Allergies and foods you don’t eat. Meals with these are always hidden.">
-          <Chips>{LEAVE_OUT.filter((k) => !covered.includes(k)).map((k) => avoidChip(AVOID.find((x) => x[0] === k)!))}</Chips>
-        </Card>
-
-        <Card icon="timer" title="Quick and easy">
-          <Sub>Time to cook</Sub>
-          <Segments value={P.maxT} onChange={(v) => set({ maxT: v })} options={[[0, 'Any'], [20, '20 min'], [30, '30 min'], [45, '45 min']]} />
-          <Sub>Ingredients to buy</Sub>
-          <Segments value={P.maxIng} onChange={(v) => set({ maxIng: v })} options={[[0, 'Any'], [5, '5 or fewer'], [7, '7 or fewer']]} />
-          <Sub>My kitchen has</Sub>
-          <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
         </Card>
 
         <Card icon="earth" title="Favourite cuisines" hint="Shown first. You still see the rest.">
@@ -212,14 +196,12 @@ const s = StyleSheet.create({
   sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted, marginBottom: -4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  seg: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 12, padding: 3, borderWidth: 1, borderColor: C.line },
-  segItem: { flex: 1, paddingVertical: 9, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center' },
+  seg: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 10, padding: 2, borderWidth: 1, borderColor: C.line },
+  segItem: { flex: 1, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center' },
   segOn: { backgroundColor: C.leaf },
   segText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
   segTextOn: { color: C.leafInk, fontFamily: F.semibold },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 8, paddingHorizontal: 16, paddingTop: 10, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line },
-  nutClosed: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
-  nutClosedText: { flex: 1, fontFamily: F.medium, fontSize: 14, color: C.ink },
   note: { fontFamily: F.body, fontSize: 12, color: C.leaf },
   levelHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   count: { fontFamily: F.medium, fontSize: 13, color: C.muted, textAlign: 'center' },
