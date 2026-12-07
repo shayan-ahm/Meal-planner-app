@@ -12,6 +12,7 @@ import { RecipeCard } from '../../ui/RecipeCard';
 import { TopBar } from '../../ui/Screen';
 import { C, F } from '../../ui/theme';
 
+const IN_SETTINGS = ['hp', 'loCal', 'vegan', 'keto', 'loC', 'gf', 'df'];
 const AVOID_NAMES = Object.fromEntries(AVOID.map(([k, l]) => [k, l]));
 
 export default function Recipes() {
@@ -27,7 +28,9 @@ export default function Recipes() {
   const [all, setAll] = useState(false);
   const P = state.prefs;
   // "My favourites" comes first, and only once there is at least one.
-  const cats = useMemo((): [string, string, string][] => [...CATEGORIES.filter(([k]) => k === 'fav'), ['have', '🧺', 'Use what I have'], ...CATEGORIES.filter(([k]) => k !== 'fav')], []);
+  // The chips are for "what do I feel like": kinds of meals. Diet and nutrition (vegan, keto,
+  // high protein, gluten-free...) live in Settings, so they aren't repeated here.
+  const cats = useMemo((): [string, string, string][] => [...CATEGORIES.filter(([k]) => k === 'fav'), ['have', '🧺', 'Use what I have'], ...CATEGORIES.filter(([k]) => k !== 'fav' && !IN_SETTINGS.includes(k))], []);
   // New random order every time the Recipes tab opens, so people see variety.
   const [seed, setSeed] = useState(recipeSeed);
   useFocusEffect(useCallback(() => { setSeed(recipeSeed()); }, []));
@@ -37,9 +40,10 @@ export default function Recipes() {
   const counts = useMemo(() => {
     const fav = (id: string) => state.favs.includes(id);
     const pool = RECIPES.filter((r) => all || fits(r, P));
-    return Object.fromEntries(cats.map(([k]) => [k, pool.filter((r) => matchCategory(r, k, fav)).length]));
+    return { ...Object.fromEntries(cats.map(([k]) => [k, pool.filter((r) => matchCategory(r, k, fav)).length])), all: pool.length } as Record<string, number>;
   }, [cats, all, P, state.favs]);
-  const shown = cats.filter(([k]) => (k === 'fav' ? state.favs.length > 0 : k === 'have' || counts[k] > 0) || k === cat);
+  // Shortcuts with no recipes are hidden, and so are ones that would show everything (Veggie for a vegetarian).
+  const shown = cats.filter(([k]) => (k === 'fav' ? state.favs.length > 0 : k === 'have' || (counts[k] > 0 && counts[k] < counts.all)) || k === cat);
 
   const list = useMemo(() => {
     const fav = (id: string) => state.favs.includes(id);
@@ -76,10 +80,10 @@ export default function Recipes() {
       />
       {/* A quiet line that shows the person's preferences and opens them (only once they have some). */}
       {(mine.length > 0 || hidden > 0) && <View style={s.fitbar}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Edit my preferences" onPress={() => { tap(); router.push('/preferences'); }} style={s.prefLine}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Edit my settings" onPress={() => { tap(); router.push('/preferences'); }} style={s.prefLine}>
           <Ionicons name={mine.length ? 'options-outline' : 'sparkles-outline'} size={16} color={C.leaf} />
           <Text style={s.prefText} numberOfLines={1}>
-            {mine.length ? <><Text style={s.prefLead}>For you: </Text>{mine.slice(0, 3).join(' · ')}{mine.length > 3 ? ` +${mine.length - 3}` : ''}</> : 'Set your diet and allergies'}
+            {mine.length ? <><Text style={s.prefLead}>Settings: </Text>{mine.slice(0, 3).join(' · ')}{mine.length > 3 ? ` +${mine.length - 3}` : ''}</> : 'Set your diet and allergies'}
           </Text>
           <Ionicons name="chevron-forward" size={16} color={C.muted} />
         </Pressable>

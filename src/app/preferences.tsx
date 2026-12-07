@@ -1,4 +1,4 @@
-// Preferences: a few friendly cards. Everything is optional; recipes and "Pick for me" follow it.
+// Settings (file kept as preferences): a few friendly cards. Everything is optional; recipes and "Pick for me" follow it.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -98,7 +98,7 @@ export default function Preferences() {
     <View style={{ flex: 1, backgroundColor: C.surface }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 110 + insets.bottom }}>
         <View style={s.intro}>
-          <Text style={s.introText}>Tell us a little about you. We’ll only show and pick meals that fit. Everything is optional.</Text>
+          <Text style={s.introText}>These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.</Text>
           <Pressable hitSlop={10} accessibilityRole="button" onPress={() => { tap(); setP(defaultPrefs()); setHh(2); }}>
             <Text style={s.reset}>Reset</Text>
           </Pressable>
@@ -114,19 +114,6 @@ export default function Preferences() {
               <T style={{ flex: 1, fontSize: 14 }}>Also update the meals already in my list</T>
             </View>
           )}
-        </Card>
-
-        <Card icon="calendar" title="Plan my week" hint={week.on ? 'Meals you haven’t cooked stay. We add new ones up to this number and remind you to shop.' : 'We pick new meals for you every Sunday and remind you to shop.'}>
-          <View style={s.row}>
-            <Switch value={week.on} onValueChange={(on) => setWeek(on)} trackColor={{ true: C.leaf, false: C.line }} />
-            <T style={{ flex: 1, fontSize: 14 }}>New meals every Sunday</T>
-          </View>
-          {week.on && (
-            <View style={s.row}>
-              <Stepper value={week.n} min={1} max={10} label={`${week.n} meals a week`} onChange={(n) => setWeek(true, n)} />
-            </View>
-          )}
-          {week.on && noReminder && <Text style={s.note}>Reminders are off for Mealset in your iPhone Settings, so we’ll just plan your meals.</Text>}
         </Card>
 
         <Card icon="leaf" title="Diet" hint="Pick one. Keto can go with any of them.">
@@ -172,6 +159,19 @@ export default function Preferences() {
 
         <Card icon="earth" title="Favourite cuisines" hint="Shown first. You still see the rest.">
           <Chips>{CUISINES.map((c) => <Chip key={c} label={c} on={P.cui.includes(c)} onPress={() => set({ cui: toggle(P.cui, c) })} />)}</Chips>
+        </Card>
+
+        <Card icon="calendar" title="Plan my week" hint={week.on ? 'Meals you haven’t cooked stay. We add new ones up to this number and remind you to shop.' : 'We pick new meals for you every Sunday and remind you to shop.'}>
+          <View style={s.row}>
+            <Switch value={week.on} onValueChange={(on) => setWeek(on)} trackColor={{ true: C.leaf, false: C.line }} />
+            <T style={{ flex: 1, fontSize: 14 }}>New meals every Sunday</T>
+          </View>
+          {week.on && (
+            <View style={s.row}>
+              <Stepper value={week.n} min={1} max={10} label={`${week.n} meals a week`} onChange={(n) => setWeek(true, n)} />
+            </View>
+          )}
+          {week.on && noReminder && <Text style={s.note}>Reminders are off for Mealset in your iPhone Settings, so we’ll just plan your meals.</Text>}
         </Card>
 
         <Card icon="scale" title="Units" hint="For meat, fish and produce weights.">

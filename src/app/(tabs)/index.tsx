@@ -33,7 +33,7 @@ export default function MyMeals() {
     update(actions.setPlan(next));
     setNote(
       added >= state.pickN ? ''
-        : added === 0 ? 'No more meals fit your preferences. Loosen them in Preferences to see more.'
+        : added === 0 ? 'No more meals fit your preferences. Loosen them in Settings to see more.'
         : `Only ${added} more ${added === 1 ? 'meal fits' : 'meals fit'} your preferences, so we added ${added === 1 ? 'that one' : 'those'}.`,
     );
   };
