@@ -3,14 +3,14 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AVOID, CATEGORIES, RECIPES } from '../../data/recipes';
-import { fits, HAVE_GROUPS, haveCount, matchCategory, prefRank, prefSummary, searchText, shortName, usesWhatIHave } from '../../lib/logic';
+import { fits, HAVE_GROUPS, listModel, haveCount, matchCategory, prefRank, prefSummary, searchText, shortName, usesWhatIHave } from '../../lib/logic';
 import { track } from '../../lib/analytics';
 import { recipeSeed } from '../../lib/shuffle';
 import { useStore } from '../../lib/store';
 import { Button, Chip, H2, Muted, tap } from '../../ui/kit';
 import { RecipeCard } from '../../ui/RecipeCard';
 import { TopBar } from '../../ui/Screen';
-import { C, F } from '../../ui/theme';
+import { C, F, shadow } from '../../ui/theme';
 
 const IN_SETTINGS = ['hp', 'loCal', 'vegan', 'keto', 'loC', 'gf', 'df'];
 const AVOID_NAMES = Object.fromEntries(AVOID.map(([k, l]) => [k, l]));
@@ -27,6 +27,8 @@ export default function Recipes() {
   }, [params.cat]));
   const [all, setAll] = useState(false);
   const P = state.prefs;
+  const chosen = state.plan.length;
+  const toGet = chosen ? listModel(state).toGet : 0;
   // "My favourites" comes first, and only once there is at least one.
   // The chips are for "what do I feel like": kinds of meals. Diet and nutrition (vegan, keto,
   // high protein, gluten-free...) live in Settings, so they aren't repeated here.
@@ -144,7 +146,7 @@ export default function Recipes() {
         keyExtractor={(r) => r.id}
         numColumns={2}
         columnWrapperStyle={{ gap: 10 }}
-        contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: chosen ? 96 : 40 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
@@ -158,11 +160,35 @@ export default function Recipes() {
           </>
         )}
       />
+      {/* Once meals are chosen, the next steps are one tap away. */}
+      {chosen > 0 && (
+        <View style={s.next}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`My meals, ${chosen} chosen`} hitSlop={6} onPress={() => { tap(); track('next_step_tapped', { to: 'my_meals', meals: chosen }); router.navigate('/'); }} style={({ pressed }) => [s.nextMeals, pressed && { opacity: 0.6 }]}>
+            <View style={s.nextBadge}><Text style={s.nextBadgeText}>{chosen}</Text></View>
+            <View>
+              <Text style={s.nextMealsText}>{chosen === 1 ? 'meal' : 'meals'} chosen</Text>
+              <Text style={s.nextMealsLink}>See my meals ›</Text>
+            </View>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Go shopping, ${toGet} to buy`} onPress={() => { tap(); track('next_step_tapped', { to: 'list', meals: chosen }); router.navigate('/list'); }} style={({ pressed }) => [s.nextShop, pressed && { opacity: 0.8 }]}>
+            <Ionicons name="cart-outline" size={18} color={C.leafInk} />
+            <Text style={s.nextShopText}>{toGet ? `Shop · ${toGet} items` : 'Grocery list'}</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  next: { position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.surface, borderRadius: 16, padding: 8, paddingLeft: 12, ...shadow, shadowOpacity: 0.12, elevation: 6 },
+  nextMeals: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  nextBadge: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center' },
+  nextBadgeText: { fontFamily: F.semibold, fontSize: 13, color: C.leaf },
+  nextMealsText: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
+  nextMealsLink: { fontFamily: F.semibold, fontSize: 12, color: C.leaf },
+  nextShop: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 16 },
+  nextShopText: { fontFamily: F.semibold, fontSize: 15, color: C.leafInk },
   search: { borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 12, fontFamily: F.body, fontSize: 15, color: C.ink },
   fitbar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   prefLine: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: C.soft },
