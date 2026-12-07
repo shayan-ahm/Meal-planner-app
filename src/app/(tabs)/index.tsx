@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { fits, info, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
+import { fits, info, listModel, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
 import { PREMIUM_IDEAS, shouldAskPremium } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
@@ -149,6 +149,8 @@ export default function MyMeals() {
           </View>
         </View>
 
+        <Steps />
+
         {!!undo && (
           <View style={s.undo}>
             <Text style={s.undoText}>{undo.t}</Text>
@@ -269,6 +271,48 @@ function Tool({ icon, label, onPress, muted }: { icon: keyof typeof Ionicons.gly
   );
 }
 
+/**
+ * Where you are: Choose → Shop → Cook. One slim row; each step is a shortcut.
+ * A step is done when: meals are chosen / nothing left to buy / every meal is cooked.
+ */
+function Steps() {
+  const { state } = useStore();
+  const plan = state.plan.filter((e) => recipe(e.r));
+  const toGet = plan.length ? listModel(state).toGet : 0;
+  const cooked = plan.filter((e) => e.cooked).length;
+  const next = plan.find((e) => !e.cooked);
+  const steps: { key: string; label: string; sub: string; done: boolean; go: () => void }[] = [
+    { key: 'choose', label: 'Choose', sub: plan.length ? `${plan.length} ${plan.length === 1 ? 'meal' : 'meals'}` : 'Pick meals', done: plan.length > 0, go: () => router.navigate('/recipes') },
+    { key: 'shop', label: 'Shop', sub: !plan.length ? 'Grocery list' : toGet ? `${toGet} to buy` : 'All bought', done: plan.length > 0 && toGet === 0, go: () => router.navigate('/list') },
+    { key: 'cook', label: 'Cook', sub: plan.length ? `${cooked} of ${plan.length} cooked` : 'Step by step', done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes')) },
+  ];
+  const current = steps.findIndex((x) => !x.done);
+  return (
+    <View style={s.steps} accessibilityRole="summary">
+      {steps.map((x, i) => {
+        const now = i === current;
+        return (
+          <View key={x.key} style={s.stepWrap}>
+            {i > 0 && <View style={[s.stepLine, (x.done || now) && { backgroundColor: C.leaf }]} />}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${x.label}: ${x.sub}${x.done ? ', done' : now ? ', next step' : ''}`}
+              onPress={() => { tap(); track('step_tapped', { step: x.key, done: x.done }); x.go(); }}
+              style={({ pressed }) => [s.step, pressed && { opacity: 0.6 }]}
+            >
+              <View style={[s.dot, x.done && s.dotDone, now && s.dotNow]}>
+                {x.done ? <Ionicons name="checkmark" size={14} color={C.leafInk} /> : <Text style={[s.dotNum, now && { color: C.leaf }]}>{i + 1}</Text>}
+              </View>
+              <Text style={[s.stepLabel, (x.done || now) && { color: C.ink }]}>{x.label}</Text>
+              <Text style={s.stepSub} numberOfLines={1}>{x.sub}</Text>
+            </Pressable>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 /** How many meals "Pick for me" adds. */
 function PickCount() {
   const { state, update } = useStore();
@@ -324,6 +368,16 @@ const s = StyleSheet.create({
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   thumb: { width: 104, height: 104, borderRadius: 10 },
   name: { fontFamily: F.display, fontSize: 16, lineHeight: 20, color: C.ink },
+  steps: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 4, ...shadow },
+  stepWrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-start' },
+  stepLine: { position: 'absolute', left: '-50%', right: '50%', marginLeft: 18, marginRight: 18, top: 11, height: 2, borderRadius: 1, backgroundColor: C.line },
+  step: { flex: 1, alignItems: 'center', gap: 2 },
+  dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  dotDone: { backgroundColor: C.leaf, borderColor: C.leaf },
+  dotNow: { borderColor: C.leaf },
+  dotNum: { fontFamily: F.semibold, fontSize: 12, color: C.muted },
+  stepLabel: { fontFamily: F.semibold, fontSize: 14, color: C.muted },
+  stepSub: { fontFamily: F.body, fontSize: 12, color: C.muted },
   mid: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cook: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 12 },
   cookText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
