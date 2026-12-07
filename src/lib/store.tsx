@@ -23,6 +23,8 @@ function normalize(raw: unknown): AppState {
     extras: Array.isArray(s.extras) ? s.extras : [],
     saved: Array.isArray(s.saved) ? s.saved : [],
     past: Array.isArray(s.past) ? s.past : [],
+    fridge: Array.isArray(s.fridge) ? s.fridge : [],
+    week: s.week && typeof s.week.on === 'boolean' ? s.week : { on: false, n: 4, last: 0 },
     checks: s.checks || {},
     have: s.have || {},
     reviews: s.reviews || {},
@@ -108,6 +110,19 @@ export const actions = {
   newSet: (plan: PlanEntry[]) => (s: AppState): AppState => ({
     ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
   }),
+  /**
+   * "Plan my week": cooked meals go to Past meals, meals not cooked yet stay, and `plan`
+   * (the kept meals plus new picks) becomes the list. The grocery ticks start over.
+   */
+  weekly: (plan: PlanEntry[]) => (s: AppState): AppState => {
+    const cooked = s.plan.filter((e) => e.cooked);
+    const past = cooked.length ? [{ at: Date.now(), meals: cooked.map((p) => ({ r: p.r, s: p.s, cooked: true })) }, ...(s.past || [])].slice(0, 30) : s.past;
+    const changed = plan.length !== s.plan.length || cooked.length > 0;
+    return {
+      ...s, plan, past, week: { on: true, n: s.week?.n || 4, last: Date.now() },
+      ...(changed ? { checks: {}, extras: s.extras.filter((x) => !x.done) } : {}),
+    };
+  },
   toggleCheck: (id: string) => (s: AppState): AppState => ({ ...s, checks: { ...s.checks, [id]: !s.checks[id] } }),
   uncheckAll: () => (s: AppState): AppState => ({ ...s, checks: {}, extras: s.extras.map((x) => ({ ...x, done: false })) }),
   /** For pantry staples: toggle "I'm out, add it to the list". */

@@ -75,6 +75,10 @@ export type AppState = {
   saved: SavedPlan[];
   /** earlier sets of meals, newest first */
   past?: PastSet[];
+  /** "Use what I have": ingredient ids the person has at home. */
+  fridge?: string[];
+  /** "Plan my week": on, how many meals to have, and when it last ran (ms). */
+  week?: { on: boolean; n: number; last: number };
   /** how many meals "Pick for me" adds at a time */
   pickN: number;
   /** recipe ids the person hearted */

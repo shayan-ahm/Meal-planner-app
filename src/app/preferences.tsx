@@ -8,6 +8,7 @@ import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
 import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
 import { useStore } from '../lib/store';
+import { setWeeklyReminder } from '../lib/weekly';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, Stepper, T, tap } from '../ui/kit';
 import { DietPicker } from '../ui/DietPicker';
@@ -65,6 +66,16 @@ export default function Preferences() {
   const [applyAll, setApplyAll] = useState(false);
   const insets = useSafeAreaInsets();
   const stats = state.analytics !== false;
+  const week = state.week || { on: false, n: 4, last: 0 };
+  const [noReminder, setNoReminder] = useState(false);
+  // Saved right away, like the Privacy switch.
+  const setWeek = (on: boolean, n = week.n) => {
+    update((st) => ({ ...st, week: { on, n, last: on && !week.on ? Date.now() : (st.week?.last || 0) } }));
+    if (on !== week.on) {
+      track(on ? 'weekly_plan_on' : 'weekly_plan_off', { meals: n });
+      setWeeklyReminder(on).then((ok) => setNoReminder(on && !ok));
+    }
+  };
   const set = (patch: Partial<Prefs>) => setP({ ...P, ...patch });
   const meals = RECIPES;
   const fitCount = useMemo(() => meals.filter((r) => fits(r, P)).length, [meals, P]);
@@ -103,6 +114,19 @@ export default function Preferences() {
               <T style={{ flex: 1, fontSize: 14 }}>Also update the meals already in my list</T>
             </View>
           )}
+        </Card>
+
+        <Card icon="calendar" title="Plan my week" hint={week.on ? 'Meals you haven’t cooked stay. We add new ones up to this number and remind you to shop.' : 'We pick new meals for you every Sunday and remind you to shop.'}>
+          <View style={s.row}>
+            <Switch value={week.on} onValueChange={(on) => setWeek(on)} trackColor={{ true: C.leaf, false: C.line }} />
+            <T style={{ flex: 1, fontSize: 14 }}>New meals every Sunday</T>
+          </View>
+          {week.on && (
+            <View style={s.row}>
+              <Stepper value={week.n} min={1} max={10} label={`${week.n} meals a week`} onChange={(n) => setWeek(true, n)} />
+            </View>
+          )}
+          {week.on && noReminder && <Text style={s.note}>Reminders are off for Mealset in your iPhone Settings, so we’ll just plan your meals.</Text>}
         </Card>
 
         <Card icon="leaf" title="Diet" hint="Pick one. Keto can go with any of them.">

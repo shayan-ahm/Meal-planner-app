@@ -3,11 +3,11 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AVOID, CATEGORIES, RECIPES } from '../../data/recipes';
-import { fits, matchCategory, prefRank, prefSummary, searchText } from '../../lib/logic';
+import { fits, HAVE_GROUPS, haveCount, matchCategory, prefRank, prefSummary, searchText, shortName, usesWhatIHave } from '../../lib/logic';
 import { track } from '../../lib/analytics';
 import { recipeSeed } from '../../lib/shuffle';
 import { useStore } from '../../lib/store';
-import { Chip, H2, Muted, tap } from '../../ui/kit';
+import { Button, Chip, H2, Muted, tap } from '../../ui/kit';
 import { RecipeCard } from '../../ui/RecipeCard';
 import { TopBar } from '../../ui/Screen';
 import { C, F } from '../../ui/theme';
@@ -15,7 +15,8 @@ import { C, F } from '../../ui/theme';
 const AVOID_NAMES = Object.fromEntries(AVOID.map(([k, l]) => [k, l]));
 
 export default function Recipes() {
-  const { state } = useStore();
+  const { state, update } = useStore();
+  const fridge = useMemo(() => state.fridge || [], [state.fridge]);
   const [q, setQ] = useState('');
   const params = useLocalSearchParams<{ cat?: string }>();
   const [cat, setCat] = useState(params.cat || 'all');
@@ -26,7 +27,7 @@ export default function Recipes() {
   const [all, setAll] = useState(false);
   const P = state.prefs;
   // "My favourites" comes first, and only once there is at least one.
-  const cats = useMemo(() => [...CATEGORIES.filter(([k]) => k === 'fav'), ...CATEGORIES.filter(([k]) => k !== 'fav')], []);
+  const cats = useMemo((): [string, string, string][] => [...CATEGORIES.filter(([k]) => k === 'fav'), ['have', '🧺', 'Use what I have'], ...CATEGORIES.filter(([k]) => k !== 'fav')], []);
   // New random order every time the Recipes tab opens, so people see variety.
   const [seed, setSeed] = useState(recipeSeed);
   useFocusEffect(useCallback(() => { setSeed(recipeSeed()); }, []));
@@ -38,7 +39,7 @@ export default function Recipes() {
     const pool = RECIPES.filter((r) => all || fits(r, P));
     return Object.fromEntries(cats.map(([k]) => [k, pool.filter((r) => matchCategory(r, k, fav)).length]));
   }, [cats, all, P, state.favs]);
-  const shown = cats.filter(([k]) => (k === 'fav' ? state.favs.length > 0 : counts[k] > 0) || k === cat);
+  const shown = cats.filter(([k]) => (k === 'fav' ? state.favs.length > 0 : k === 'have' || counts[k] > 0) || k === cat);
 
   const list = useMemo(() => {
     const fav = (id: string) => state.favs.includes(id);
@@ -46,9 +47,18 @@ export default function Recipes() {
     // Shuffle, but keep the broad order: favourite cuisines first, main meals before breakfast and snacks.
     const key = (id: string) => { let h = Math.floor(seed * 2 ** 31); for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
     const bucket = (r: (typeof RECIPES)[number]) => Math.floor(prefRank(r, P) / 1000);
+    // "Use what I have": meals that use the most of your ingredients first.
+    if (cat === 'have') {
+      return RECIPES.filter((r) => (all || fits(r, P)) && usesWhatIHave(r, fridge) && (!qq || searchText(r).includes(qq)))
+        .sort((a, b) => haveCount(b, fridge) - haveCount(a, fridge) || a.i.length - b.i.length || key(a.id) - key(b.id));
+    }
     return RECIPES.filter((r) => (all || fits(r, P)) && matchCategory(r, cat, fav) && (!qq || searchText(r).includes(qq)))
       .sort((a, b) => bucket(a) - bucket(b) || key(a.id) - key(b.id));
-  }, [q, cat, all, P, state, seed]);
+  }, [q, cat, all, P, state, seed, fridge]);
+  // The ingredient picker is open until the person taps "Show meals"; it opens on its own when nothing is picked.
+  const [openPick, setHaveOpen] = useState(false);
+  const haveOpen = openPick || fridge.length === 0;
+  const toggleHave = (id: string) => { tap(); setHaveOpen(true); update((st) => { const f = st.fridge || []; return { ...st, fridge: f.includes(id) ? f.filter((x) => x !== id) : [...f, id] }; }); };
 
   const title = cat !== 'all' ? cats.find((c) => c[0] === cat)?.[2] || '' : '';
 
@@ -84,15 +94,39 @@ export default function Recipes() {
         {shown.map(([k, e, l]) => {
           const on = cat === k;
           return (
-            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); if (!on) track('recipes_filtered', { category: k }); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
+            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); if (!on) track('recipes_filtered', { category: k }); setHaveOpen(false); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
               <Text style={{ fontSize: 15 }}>{e}</Text>
               <Text style={[s.catText, on && { color: C.leafInk }]} numberOfLines={1}>{l}</Text>
             </Pressable>
           );
         })}
       </ScrollView>
+      {cat === 'have' && (haveOpen ? (
+        <View style={s.have}>
+          <Text style={s.haveTitle}>What do you have at home?</Text>
+          {HAVE_GROUPS.map(([g, ids]) => (
+            <View key={g} style={{ gap: 6 }}>
+              <Text style={s.haveSub}>{g}</Text>
+              <View style={s.haveChips}>
+                {ids.map((id) => <Chip key={id} label={shortName(id)} on={fridge.includes(id)} onPress={() => toggleHave(id)} />)}
+              </View>
+            </View>
+          ))}
+          {fridge.length > 0 && (
+            <View style={s.haveFoot}>
+              <Pressable hitSlop={8} onPress={() => { tap(); update((st) => ({ ...st, fridge: [] })); }}><Text style={s.showAll}>Clear all</Text></Pressable>
+              <Button title={list.length ? `Show ${list.length} ${list.length === 1 ? 'meal' : 'meals'}` : 'No meals yet'} style={{ flex: 1 }} onPress={() => { tap(); setHaveOpen(false); }} />
+            </View>
+          )}
+        </View>
+      ) : (
+        <Pressable style={s.haveShut} accessibilityRole="button" accessibilityLabel="Change what I have" onPress={() => { tap(); setHaveOpen(true); }}>
+          <Text style={s.haveList} numberOfLines={2}><Text style={{ fontFamily: F.semibold }}>You have: </Text>{fridge.map(shortName).join(', ')}</Text>
+          <Text style={s.showAll}>Change</Text>
+        </Pressable>
+      ))}
       <View style={s.resHead}>
-        <H2 style={{ flex: 1 }}>{title || 'All recipes'} <Text style={s.count}>{list.length}</Text></H2>
+        <H2 style={{ flex: 1 }}>{cat === 'have' ? (fridge.length ? 'Meals that use them' : 'Pick a few above') : title || 'All recipes'} {(cat !== 'have' || fridge.length > 0) && <Text style={s.count}>{list.length}</Text>}</H2>
         {!!title && <Chip label="Clear" onPress={() => setCat('all')} />}
       </View>
     </View>
@@ -110,7 +144,7 @@ export default function Recipes() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
-        ListEmptyComponent={cat === 'fav' && !q
+        ListEmptyComponent={cat === 'have' ? (fridge.length ? <Muted>No meals use these yet. Try adding a protein or a vegetable.</Muted> : undefined) : cat === 'fav' && !q
           ? <View style={s.favEmpty}><Text style={{ fontSize: 28 }}>♡</Text><Text style={s.favEmptyTitle}>No favourites yet</Text><Muted style={{ textAlign: 'center' }}>Tap the heart on any recipe to keep it here.</Muted></View>
           : <Muted>No recipes match. Try another category{hidden && !all ? ' or tap Show all' : ''}.</Muted>}
         renderItem={({ item, index }) => (
@@ -137,5 +171,12 @@ const s = StyleSheet.create({
   favEmpty: { alignItems: 'center', gap: 4, paddingVertical: 32 },
   favEmptyTitle: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
   resHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  have: { gap: 10, backgroundColor: C.surface, borderRadius: 16, padding: 14 },
+  haveTitle: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
+  haveSub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted },
+  haveFoot: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
+  haveShut: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
+  haveList: { flex: 1, fontFamily: F.body, fontSize: 14, lineHeight: 19, color: C.ink },
+  haveChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   count: { fontFamily: F.body, fontSize: 13, color: C.muted },
 });

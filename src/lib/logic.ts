@@ -481,3 +481,29 @@ export function stepMinutes(step: string): number {
   const v = m ? +(m[2] || m[1]) : 0;
   return v >= 3 ? v : 0;
 }
+
+/** "Use what I have": the main ingredients people keep at home, in three groups. */
+export const HAVE_GROUPS: [string, string[]][] = [
+  ['Protein', ['chicken_breast', 'chicken_thigh', 'ground_beef', 'steak', 'ground_turkey', 'pork_tenderloin', 'bacon', 'salmon', 'cod', 'shrimp', 'tuna', 'eggs', 'tofu', 'paneer', 'chickpeas', 'black_beans', 'lentils']],
+  ['Vegetables', ['spinach', 'broccoli', 'bell_pepper', 'zucchini', 'mushrooms', 'tomato', 'cucumber', 'carrot', 'potato', 'sweet_potato', 'cauliflower', 'cabbage', 'kale', 'avocado']],
+  ['Carbs and dairy', ['rice', 'pasta', 'quinoa', 'rice_noodles', 'tortillas', 'bread', 'feta', 'cheddar', 'greek_yogurt', 'coconut_milk']],
+].map(([g, ids]) => [g as string, (ids as string[]).filter((id) => !!ing(id))]);
+// Plain names for the chips, where the ingredient name says more than needed.
+const HAVE_NAME: Record<string, string> = {
+  steak: 'Steak', salmon: 'Salmon', cod: 'Cod', tofu: 'Tofu', lentils: 'Lentils', spinach: 'Spinach', potato: 'Potatoes',
+  cabbage: 'Cabbage', rice: 'Rice', tortillas: 'Tortillas', bread: 'Bread', rice_noodles: 'Rice noodles', greek_yogurt: 'Greek yogurt',
+};
+/** Short chip name: "Chicken thighs, boneless" -> "Chicken thighs", "Quinoa (dry)" -> "Quinoa". */
+export const shortName = (id: string) => HAVE_NAME[id] || (ing(id)?.name || id).split(',')[0].replace(/\s*\(.*\)$/, '');
+/** How many of the person's ingredients a recipe uses. */
+export const haveCount = (r: Recipe, fridge: string[]) => r.i.filter(([id]) => fridge.includes(id)).length;
+const HAVE_PROTEIN = new Set(HAVE_GROUPS[0][1]);
+/**
+ * Meals worth showing for "Use what I have": they use at least one of the picked
+ * ingredients, and when a protein was picked, they use one of those proteins.
+ */
+export const usesWhatIHave = (r: Recipe, fridge: string[]) => {
+  if (!haveCount(r, fridge)) return false;
+  const prots = fridge.filter((id) => HAVE_PROTEIN.has(id));
+  return !prots.length || r.i.some(([id]) => prots.includes(id));
+};
