@@ -5,10 +5,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DIET_CHOICES, dietOn, toggleDiet } from '../lib/logic';
 import { track } from '../lib/analytics';
 import { useStore } from '../lib/store';
-import { Button, Chip, Stepper, tap } from '../ui/kit';
+import { Button, Stepper, tap } from '../ui/kit';
+import { DietPicker } from '../ui/DietPicker';
 import { C, F } from '../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -80,12 +80,8 @@ export default function Welcome() {
               <Stepper value={state.hh} label={`${state.hh} ${state.hh === 1 ? 'person' : 'people'}`} onChange={(v) => update((x) => ({ ...x, hh: v }))} />
             </View>
             <View style={s.q}>
-              <Text style={s.qTitle}>Any diet? <Text style={s.qHint}>Pick any, or none.</Text></Text>
-              <View style={s.chips}>
-                {DIET_CHOICES.map(([k, l, e]) => (
-                  <Chip key={k} label={`${e} ${l}`} on={dietOn(P, k)} onPress={() => update((x) => ({ ...x, prefs: toggleDiet(x.prefs, k) }))} />
-                ))}
-              </View>
+              <Text style={s.qTitle}>Any diet?</Text>
+              <DietPicker center prefs={P} onChange={(np) => update((x) => ({ ...x, prefs: np }))} />
             </View>
             <Button title="Allergies or foods you avoid?" kind="link" onPress={() => router.push('/preferences')} />
           </View>

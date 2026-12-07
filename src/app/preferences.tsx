@@ -6,10 +6,11 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
-import { defaultPrefs, DIET_CHOICES, dietOn, fits, toggleDiet } from '../lib/logic';
+import { defaultPrefs, fits } from '../lib/logic';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, Muted, Stepper, T, tap } from '../ui/kit';
+import { DietPicker } from '../ui/DietPicker';
 import { C, F, shadow } from '../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -102,10 +103,8 @@ export default function Preferences() {
           )}
         </Card>
 
-        <Card icon="leaf" title="Diet" hint="Pick any that apply, or none to eat anything.">
-          <Chips>
-            {DIET_CHOICES.map(([k, l, e]) => <Chip key={k} label={`${e} ${l}`} on={dietOn(P, k)} onPress={() => setP(toggleDiet(P, k))} />)}
-          </Chips>
+        <Card icon="leaf" title="Diet">
+          <DietPicker prefs={P} onChange={setP} />
         </Card>
 
         <Card icon="shield-checkmark" title="Allergies and dislikes" hint="Meals with these are always hidden.">

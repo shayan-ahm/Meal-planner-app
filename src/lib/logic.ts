@@ -120,12 +120,21 @@ export const DIET_CHOICES: [string, string, string][] = [
   ['keto', 'Keto', '🥓'], ['loC', 'Low carb', '🥑'], ['hp', 'High protein', '💪'], ['loF', 'Low fat', '🍃'],
   ['gluten', 'Gluten-free', '🌾'], ['dairy', 'Dairy-free', '🥥'], ['med', 'Mediterranean', '🫒'],
 ];
+/** Diet choices in three plain groups: how you eat (pick one), goals (any), and free-from (any). */
+export const DIET_GROUPS: { title: string; hint: string; one?: boolean; keys: string[] }[] = [
+  { title: 'I eat', hint: 'Pick one', one: true, keys: ['any', 'flexitarian', 'pescatarian', 'vegetarian', 'vegan'] },
+  { title: 'My goals', hint: 'Pick any', keys: ['hp', 'loC', 'keto', 'loF', 'med'] },
+  { title: 'Free from', hint: 'Pick any', keys: ['gluten', 'dairy'] },
+];
+const ANY_DIET: [string, string, string] = ['any', 'Everything', '🍽️'];
+export const dietChoice = (k: string) => (k === 'any' ? ANY_DIET : DIET_CHOICES.find((c) => c[0] === k)!);
 const MAIN_DIETS = new Set(['vegetarian', 'vegan', 'pescatarian', 'flexitarian']);
 const PLAN_AVOIDS = new Set(['gluten', 'dairy']);
 const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 export const dietOn = (P: Prefs, k: string) =>
-  MAIN_DIETS.has(k) ? P.diet === k : (PLAN_AVOIDS.has(k) ? P.avoid : P.goals).includes(k);
+  k === 'any' ? P.diet === 'any' : MAIN_DIETS.has(k) ? P.diet === k : (PLAN_AVOIDS.has(k) ? P.avoid : P.goals).includes(k);
 export const toggleDiet = (P: Prefs, k: string): Prefs => {
+  if (k === 'any') return { ...P, diet: 'any' };
   if (MAIN_DIETS.has(k)) return { ...P, diet: P.diet === k ? 'any' : (k as Prefs['diet']) };
   return PLAN_AVOIDS.has(k) ? { ...P, avoid: flip(P.avoid, k) } : { ...P, goals: flip(P.goals, k) };
 };
