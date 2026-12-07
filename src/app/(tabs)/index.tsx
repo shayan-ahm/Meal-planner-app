@@ -1,19 +1,20 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
 import { fits, info, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
 import { PREMIUM_IDEAS, shouldAskPremium } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
+import { weekDue } from '../../lib/weekly';
 import { Button, H2, Heart, Muted, Photo, Stepper, tap } from '../../ui/kit';
 import { TopBar } from '../../ui/Screen';
 import { C, F, shadow } from '../../ui/theme';
 
 export default function MyMeals() {
   useFocusEffect(reshuffleRecipes);
-  const { state, update } = useStore();
+  const { state, ready, update } = useStore();
   const plan = state.plan.filter((e) => recipe(e.r));
   const items = shoppingCount(plan);
   const macros = plan.map((e) => info(recipe(e.r)!).macro).filter(Boolean) as { kcal: number; prot: number }[];
@@ -32,7 +33,7 @@ export default function MyMeals() {
     update(actions.setPlan(next));
     setNote(
       added >= state.pickN ? ''
-        : added === 0 ? 'No more meals fit your preferences. Loosen them in Preferences to see more.'
+        : added === 0 ? 'No more meals fit your preferences. Loosen them in Settings to see more.'
         : `Only ${added} more ${added === 1 ? 'meal fits' : 'meals fit'} your preferences, so we added ${added === 1 ? 'that one' : 'those'}.`,
     );
   };
@@ -105,6 +106,30 @@ export default function MyMeals() {
     setNote('');
     if (how === 'choose') router.navigate('/recipes');
   };
+  // "Plan my week": the first time the app is opened after Sunday starts, meals not cooked
+  // yet stay, cooked ones go to Past meals, and new picks fill the list up to the set number.
+  useFocusEffect(useCallback(() => {
+    const run = () => {
+      if (!ready || !weekDue(state.week)) return;
+      const n = state.week!.n;
+      const keep = state.plan.filter((e) => !e.cooked);
+      const cooked = state.plan.filter((e) => e.cooked).map((e) => e.r);
+      const fresh = keep.length < n ? pickForMe({ ...state, plan: keep }, n - keep.length, Math.random, cooked) : keep;
+      const added = fresh.length - keep.length;
+      track('week_planned', { kept: keep.length, added, cooked: cooked.length });
+      if (added || cooked.length) {
+        swapped.current = {};
+        setUndo({
+          t: added ? `Your week is planned: ${added} new ${added === 1 ? 'meal' : 'meals'}.${cooked.length ? ' Cooked ones are in Past meals.' : ''}` : 'New week! Cooked meals are in Past meals.',
+          prev: state, plan: fresh,
+        });
+      }
+      update(actions.weekly(fresh));
+    };
+    run();
+    const sub = AppLife.addEventListener('change', (st) => { if (st === 'active') run(); });
+    return () => sub.remove();
+  }, [ready, state, update, setUndo]));
   const undoRenew = () => {
     if (!undo) return;
     tap();
@@ -153,6 +178,7 @@ export default function MyMeals() {
             <Button title="I’ll choose them myself" kind="ghost" onPress={() => renew('choose')} />
             <Button title="Just clear them" kind="ghost" onPress={() => renew('clear')} />
             {!allCooked && <Button title="Keep my meals" kind="link" onPress={() => setRenewOpen(false)} />}
+            {!state.week?.on && <Button title="Do this every week for me" kind="link" onPress={() => { tap(); router.push('/preferences'); }} />}
           </View>
         )}
 

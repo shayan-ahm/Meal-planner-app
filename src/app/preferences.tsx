@@ -1,4 +1,4 @@
-// Preferences: a few friendly cards. Everything is optional; recipes and "Pick for me" follow it.
+// Settings (file kept as preferences): a few friendly cards. Everything is optional; recipes and "Pick for me" follow it.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -6,10 +6,13 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
-import { defaultPrefs, DIET_CHOICES, dietOn, fits, toggleDiet } from '../lib/logic';
+import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
 import { useStore } from '../lib/store';
+import { setWeeklyReminder } from '../lib/weekly';
 import type { Prefs } from '../lib/types';
-import { Button, Chip, Muted, Stepper, T, tap } from '../ui/kit';
+import { Button, Chip, Stepper, T, tap } from '../ui/kit';
+import { DietPicker } from '../ui/DietPicker';
+import { Slider } from '../ui/Slider';
 import { C, F, shadow } from '../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -49,8 +52,8 @@ function Segments<V extends string | number>({ value, options, onChange }: { val
 }
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-/** Shown once, under Diet, so they aren't listed twice. */
-const IN_DIET = new Set(['gluten', 'dairy']);
+/** One leave-out list, most common first. */
+const LEAVE_OUT = ['beef', 'pork', 'fish', 'shellfish', 'eggs', 'dairy', 'gluten', 'peanuts', 'treenuts', 'soy', 'sesame', 'mushrooms', 'spicy', 'cilantro', 'coconut', 'onion'];
 const AVOID_ICON: Record<string, string> = {
   gluten: '🌾', dairy: '🥛', eggs: '🥚', peanuts: '🥜', treenuts: '🌰', soy: '🫘', sesame: '🌱', fish: '🐟', shellfish: '🦐',
   pork: '🐖', beef: '🐄', mushrooms: '🍄', spicy: '🌶️', cilantro: '🌿', coconut: '🥥', onion: '🧅',
@@ -63,6 +66,16 @@ export default function Preferences() {
   const [applyAll, setApplyAll] = useState(false);
   const insets = useSafeAreaInsets();
   const stats = state.analytics !== false;
+  const week = state.week || { on: false, n: 4, last: 0 };
+  const [noReminder, setNoReminder] = useState(false);
+  // Saved right away, like the Privacy switch.
+  const setWeek = (on: boolean, n = week.n) => {
+    update((st) => ({ ...st, week: { on, n, last: on && !week.on ? Date.now() : (st.week?.last || 0) } }));
+    if (on !== week.on) {
+      track(on ? 'weekly_plan_on' : 'weekly_plan_off', { meals: n });
+      setWeeklyReminder(on).then((ok) => setNoReminder(on && !ok));
+    }
+  };
   const set = (patch: Partial<Prefs>) => setP({ ...P, ...patch });
   const meals = RECIPES;
   const fitCount = useMemo(() => meals.filter((r) => fits(r, P)).length, [meals, P]);
@@ -76,6 +89,7 @@ export default function Preferences() {
     update((st) => ({ ...st, prefs: P, hh, plan: applyAll ? st.plan.map((p) => ({ ...p, s: hh })) : st.plan }));
     router.back();
   };
+  const covered = COVERED_BY_DIET[P.diet] || [];
   const avoidChip = ([k, l]: [string, string, string]) => (
     <Chip key={k} label={`${AVOID_ICON[k] || ''} ${l}`.trim()} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />
   );
@@ -84,7 +98,7 @@ export default function Preferences() {
     <View style={{ flex: 1, backgroundColor: C.surface }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 110 + insets.bottom }}>
         <View style={s.intro}>
-          <Text style={s.introText}>Tell us a little about you. We’ll only show and pick meals that fit. Everything is optional.</Text>
+          <Text style={s.introText}>These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.</Text>
           <Pressable hitSlop={10} accessibilityRole="button" onPress={() => { tap(); setP(defaultPrefs()); setHh(2); }}>
             <Text style={s.reset}>Reset</Text>
           </Pressable>
@@ -102,35 +116,62 @@ export default function Preferences() {
           )}
         </Card>
 
-        <Card icon="leaf" title="Diet" hint="Pick any that apply, or none to eat anything.">
-          <Chips>
-            {DIET_CHOICES.map(([k, l, e]) => <Chip key={k} label={`${e} ${l}`} on={dietOn(P, k)} onPress={() => setP(toggleDiet(P, k))} />)}
-          </Chips>
+        <Card icon="leaf" title="Diet" hint="Pick one. Keto can go with any of them.">
+          <DietPicker prefs={P} onChange={setP} />
         </Card>
 
-        <Card icon="shield-checkmark" title="Allergies and dislikes" hint="Meals with these are always hidden.">
-          <Sub>Allergies</Sub>
-          <Chips>{AVOID.filter((x) => x[2] === 'a' && !IN_DIET.has(x[0])).map(avoidChip)}</Chips>
-          <Muted style={{ fontSize: 12 }}>Gluten-free and dairy-free are under Diet above.</Muted>
-          <Sub>Foods I don’t eat</Sub>
-          <Chips>{AVOID.filter((x) => x[2] === 'd').map(avoidChip)}</Chips>
+        <Card icon="close-circle" title="Leave out" hint="Allergies and foods you don’t eat. Meals with these are always hidden.">
+          <Chips>{LEAVE_OUT.filter((k) => !covered.includes(k)).map((k) => avoidChip(AVOID.find((x) => x[0] === k)!))}</Chips>
         </Card>
 
-        <Card icon="timer" title="Time and effort">
+        <Card icon="timer" title="Quick and easy">
           <Sub>Time to cook</Sub>
           <Segments value={P.maxT} onChange={(v) => set({ maxT: v })} options={[[0, 'Any'], [20, '20 min'], [30, '30 min'], [45, '45 min']]} />
           <Sub>Ingredients to buy</Sub>
           <Segments value={P.maxIng} onChange={(v) => set({ maxIng: v })} options={[[0, 'Any'], [5, '5 or fewer'], [7, '7 or fewer']]} />
-          <Sub>Calories per serving</Sub>
-          <Segments value={P.maxCal} onChange={(v) => set({ maxCal: v })} options={[[0, 'Any'], [400, '400'], [500, '500'], [600, '600'], [750, '750']]} />
+          <Sub>My kitchen has</Sub>
+          <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
         </Card>
 
-        <Card icon="flame" title="My kitchen has">
-          <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
+        <Card icon="nutrition" title="Nutrition" hint="Per serving. Slide to set a limit, or tick Any for none.">
+          {NUTRITION_SLIDERS.map((n) => {
+            const any = !P[n.k];
+            const v = any ? n.start : nutGet(P, n);
+            return (
+              <View key={n.k} style={s.nutRow}>
+                <View style={s.levelHead}>
+                  <Text style={s.nutName}>{n.name}</Text>
+                  {any ? <Text style={s.nutOff}>No limit</Text> : (
+                    <Text style={s.nutVal}><Text style={s.nutWord}>{nutWord(n, v)}</Text>  {nutText(n, v)}</Text>
+                  )}
+                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: any }} hitSlop={8} style={s.anyBox}
+                    onPress={() => { tap(); set({ [n.k]: any ? nutSet(n, n.start) : 0 }); }}>
+                    <Ionicons name={any ? 'checkbox' : 'square-outline'} size={20} color={any ? C.leaf : C.muted} />
+                    <Text style={s.anyText}>Any</Text>
+                  </Pressable>
+                </View>
+                <Slider label={n.name} value={v} min={n.min} max={n.max} step={n.step} disabled={any}
+                  onChange={(x) => set({ [n.k]: nutSet(n, x) })} />
+              </View>
+            );
+          })}
         </Card>
 
         <Card icon="earth" title="Favourite cuisines" hint="Shown first. You still see the rest.">
           <Chips>{CUISINES.map((c) => <Chip key={c} label={c} on={P.cui.includes(c)} onPress={() => set({ cui: toggle(P.cui, c) })} />)}</Chips>
+        </Card>
+
+        <Card icon="calendar" title="Plan my week" hint={week.on ? 'Meals you haven’t cooked stay. We add new ones up to this number and remind you to shop.' : 'We pick new meals for you every Sunday and remind you to shop.'}>
+          <View style={s.row}>
+            <Switch value={week.on} onValueChange={(on) => setWeek(on)} trackColor={{ true: C.leaf, false: C.line }} />
+            <T style={{ flex: 1, fontSize: 14 }}>New meals every Sunday</T>
+          </View>
+          {week.on && (
+            <View style={s.row}>
+              <Stepper value={week.n} min={1} max={10} label={`${week.n} meals a week`} onChange={(n) => setWeek(true, n)} />
+            </View>
+          )}
+          {week.on && noReminder && <Text style={s.note}>Reminders are off for Mealset in your iPhone Settings, so we’ll just plan your meals.</Text>}
         </Card>
 
         <Card icon="scale" title="Units" hint="For meat, fish and produce weights.">
@@ -175,11 +216,20 @@ const s = StyleSheet.create({
   sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted, marginBottom: -4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  seg: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 12, padding: 3, borderWidth: 1, borderColor: C.line },
-  segItem: { flex: 1, paddingVertical: 9, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center' },
+  seg: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 10, padding: 2, borderWidth: 1, borderColor: C.line },
+  segItem: { flex: 1, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center' },
   segOn: { backgroundColor: C.leaf },
   segText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
   segTextOn: { color: C.leafInk, fontFamily: F.semibold },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 8, paddingHorizontal: 16, paddingTop: 10, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line },
+  nutRow: { gap: 2 },
+  nutName: { flex: 1, fontFamily: F.semibold, fontSize: 15, color: C.ink },
+  nutOff: { fontFamily: F.body, fontSize: 13, color: C.muted },
+  nutVal: { fontFamily: F.body, fontSize: 13, color: C.ink },
+  nutWord: { fontFamily: F.semibold, color: C.leaf },
+  anyBox: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12 },
+  anyText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
+  note: { fontFamily: F.body, fontSize: 12, color: C.leaf },
+  levelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   count: { fontFamily: F.medium, fontSize: 13, color: C.muted, textAlign: 'center' },
 });

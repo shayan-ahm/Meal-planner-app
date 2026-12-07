@@ -32,7 +32,7 @@ export type PlanEntry = { r: string; s: number; cooked?: boolean };
 
 export type Prefs = {
   units: 'metric' | 'imperial';
-  diet: 'any' | 'flexitarian' | 'pescatarian' | 'vegetarian' | 'vegan';
+  diet: 'any' | 'pescatarian' | 'vegetarian' | 'vegan';
   avoid: string[];
   eq: string[];
   maxT: number;
@@ -40,6 +40,15 @@ export type Prefs = {
   goals: string[];
   maxCal: number;
   maxIng: number;
+  /** Per-serving nutrition limits; 0 = any. */
+  minProt: number;
+  maxCarb: number;
+  maxFat: number;
+  minFib: number;
+  maxSug: number;
+  /** Old: a daily calorie goal. Turned into maxCal per serving. */
+  dailyCal?: number;
+  mealsDay?: number;
 };
 
 export type Extra = { name: string; done?: boolean };
@@ -66,6 +75,10 @@ export type AppState = {
   saved: SavedPlan[];
   /** earlier sets of meals, newest first */
   past?: PastSet[];
+  /** "Use what I have": ingredient ids the person has at home. */
+  fridge?: string[];
+  /** "Plan my week": on, how many meals to have, and when it last ran (ms). */
+  week?: { on: boolean; n: number; last: number };
   /** how many meals "Pick for me" adds at a time */
   pickN: number;
   /** recipe ids the person hearted */

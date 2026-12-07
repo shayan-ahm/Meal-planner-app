@@ -16,7 +16,7 @@ export function TopBar({ children }: { children?: ReactNode }) {
         <Pressable accessibilityRole="button" accessibilityLabel="How it works" hitSlop={6} onPress={() => router.push('/welcome')} style={({ pressed }) => [s.icon, pressed && { opacity: 0.6 }]}>
           <Ionicons name="help" size={20} color={C.leaf} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Preferences" hitSlop={6} onPress={() => router.push('/preferences')} style={({ pressed }) => [s.icon, pressed && { opacity: 0.6 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Settings" hitSlop={6} onPress={() => router.push('/preferences')} style={({ pressed }) => [s.icon, pressed && { opacity: 0.6 }]}>
           <Ionicons name="options-outline" size={20} color={C.leaf} />
         </Pressable>
       </View>

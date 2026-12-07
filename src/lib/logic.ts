@@ -1,5 +1,6 @@
 // Recipe facts, preference filtering, grocery list maths and cooking helpers.
 // Ported from the Forkcast prototype. Pure functions: no React, no storage.
+import { ADDED_SUGAR, FIBER_SUGAR } from '../data/fiber';
 import {
   ABOUT, AISLES, AVOID_KEYWORDS, AVOID_TAGS, DIET_TAGS, INGREDIENTS, META,
   NUTRITION, PROTEINS, RECIPES, SUBS,
@@ -14,7 +15,7 @@ export const ing = (id: string): Ingredient | null => {
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 export const recipe = (id: string) => BY_ID.get(id);
 
-export type Macro = { kcal: number; prot: number; carb: number; fat: number };
+export type Macro = { kcal: number; prot: number; carb: number; fat: number; fib: number; sug: number; added: number };
 export type Info = {
   avoids: Set<string>;
   veg: boolean;
@@ -69,14 +70,17 @@ export function info(r: Recipe): Info {
   let protein = 'Veggie-packed';
   for (const [lab, rx] of PROTEINS) if (names.some((n) => rx.test(n))) { protein = lab; break; }
 
-  const nu = [0, 0, 0, 0];
+  const nu = [0, 0, 0, 0, 0, 0, 0];
   let known = 0;
   for (const [id, q] of r.i) {
     const n = NUTRITION[id];
     if (n) { known++; for (let k = 0; k < 4; k++) nu[k] += (n[k] * q) / 2; }
+    const fs = FIBER_SUGAR[id];
+    if (fs) { nu[4] += (fs[0] * q) / 2; nu[5] += (fs[1] * q) / 2; }
+    if (ADDED_SUGAR[id]) nu[6] += (ADDED_SUGAR[id] * q) / 2;
   }
   const macro = known >= Math.max(1, r.i.length * 0.6)
-    ? { kcal: Math.round(nu[0] / 10) * 10, prot: Math.round(nu[1]), carb: Math.round(nu[2]), fat: Math.round(nu[3]) }
+    ? { kcal: Math.round(nu[0] / 10) * 10, prot: Math.round(nu[1]), carb: Math.round(nu[2]), fat: Math.round(nu[3]), fib: Math.round(nu[4]), sug: Math.round(nu[5]), added: Math.round(nu[6]) }
     : null;
   // Labels use share of calories so a small snack can't pass as "high protein" or "low carb".
   const share = (g: number, kcalPerG: number) => (macro && macro.kcal ? (g * kcalPerG) / macro.kcal : 0);
@@ -107,36 +111,58 @@ export function info(r: Recipe): Info {
 
 export const defaultPrefs = (): Prefs => ({
   units: 'metric', diet: 'any', avoid: [], eq: ['Stovetop', 'Oven', 'Air fryer', 'Microwave'],
-  maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0,
+  maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0, minProt: 0, maxCarb: 0, maxFat: 0, minFib: 0, maxSug: 0,
 });
 
 /**
- * One "Diet" list. Vegetarian, vegan, pescatarian and no red meat are one-at-a-time
- * (tapping one swaps the other off). The rest can be combined: gluten-free and
- * dairy-free use the allergy list, the others are nutrition goals.
+ * Diet is one pick-one list. Nutrition (calories, protein, carbs, fat) is set separately
+ * with simple per-serving limits. Things to leave out live in one list, P.avoid.
  */
 export const DIET_CHOICES: [string, string, string][] = [
-  ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'], ['pescatarian', 'Pescatarian', '🐟'], ['flexitarian', 'No red meat', '🍗'],
-  ['keto', 'Keto', '🥓'], ['loC', 'Low carb', '🥑'], ['hp', 'High protein', '💪'], ['loF', 'Low fat', '🍃'],
-  ['gluten', 'Gluten-free', '🌾'], ['dairy', 'Dairy-free', '🥥'], ['med', 'Mediterranean', '🫒'],
+  ['any', 'Everything', '🍽️'], ['pescatarian', 'Pescatarian', '🐟'], ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'],
 ];
-const MAIN_DIETS = new Set(['vegetarian', 'vegan', 'pescatarian', 'flexitarian']);
-const PLAN_AVOIDS = new Set(['gluten', 'dairy']);
-const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-export const dietOn = (P: Prefs, k: string) =>
-  MAIN_DIETS.has(k) ? P.diet === k : (PLAN_AVOIDS.has(k) ? P.avoid : P.goals).includes(k);
-export const toggleDiet = (P: Prefs, k: string): Prefs => {
-  if (MAIN_DIETS.has(k)) return { ...P, diet: P.diet === k ? 'any' : (k as Prefs['diet']) };
-  return PLAN_AVOIDS.has(k) ? { ...P, avoid: flip(P.avoid, k) } : { ...P, goals: flip(P.goals, k) };
+export const dietOn = (P: Prefs, k: string) => P.diet === k;
+export const toggleDiet = (P: Prefs, k: string): Prefs => ({ ...P, diet: k as Prefs['diet'] });
+export type NutKey = 'maxCal' | 'minProt' | 'maxCarb' | 'maxFat' | 'minFib' | 'maxSug';
+/**
+ * Nutrition sliders, all per serving. 0 in prefs = Any (no limit). Added sugar "none" is stored as -1.
+ * min/max/step: slider range; start: value used when "Any" is switched off;
+ * words: [upper bound, word] from low to high, the last one catches the rest.
+ */
+export type NutSlider = { k: NutKey; name: string; unit: string; least: boolean; min: number; max: number; step: number; start: number; words: [number, string][] };
+export const NUTRITION_SLIDERS: NutSlider[] = [
+  { k: 'maxCal', name: 'Calories', unit: ' kcal', least: false, min: 300, max: 900, step: 50, start: 650, words: [[450, 'Light'], [700, 'Balanced'], [9999, 'Hearty']] },
+  { k: 'minProt', name: 'Protein', unit: 'g', least: true, min: 10, max: 50, step: 5, start: 30, words: [[19, 'Some'], [29, 'Balanced'], [39, 'High'], [999, 'Very high']] },
+  { k: 'maxCarb', name: 'Carbs', unit: 'g', least: false, min: 10, max: 100, step: 5, start: 60, words: [[20, 'Keto'], [35, 'Low'], [65, 'Balanced'], [999, 'High']] },
+  { k: 'maxFat', name: 'Fat', unit: 'g', least: false, min: 10, max: 50, step: 5, start: 30, words: [[15, 'Low'], [30, 'Balanced'], [999, 'High']] },
+  { k: 'minFib', name: 'Fiber', unit: 'g', least: true, min: 2, max: 15, step: 1, start: 8, words: [[4, 'Some'], [7, 'Balanced'], [11, 'High'], [999, 'Very high']] },
+  { k: 'maxSug', name: 'Added sugar', unit: 'g', least: false, min: 0, max: 15, step: 1, start: 4, words: [[0, 'None'], [4, 'Low'], [8, 'Moderate'], [999, 'High']] },
+];
+/** Slider value <-> stored value (sugar 0 is stored as -1 so it isn't "Any"). */
+export const nutGet = (P: Prefs, n: NutSlider) => (P[n.k] < 0 ? 0 : P[n.k]);
+export const nutSet = (n: NutSlider, v: number) => (n.k === 'maxSug' && v === 0 ? -1 : v);
+export const nutWord = (n: NutSlider, v: number) => n.words.find(([hi]) => v <= hi)![1];
+export const nutText = (n: NutSlider, v: number) => `${n.least ? 'At least' : 'Up to'} ${v}${n.unit}`;
+/** Snap a number into a slider's range and step (used for older saves). */
+export const snapTo = (n: NutSlider, v: number) => (v === 0 ? 0 : v < 0 ? -1 : Math.min(n.max, Math.max(n.min, Math.round(v / n.step) * n.step)));
+/** Keto works with any diet above: it is the carb limit set to 15g (anything up to 20g counts as keto). */
+export const ketoOn = (P: Prefs) => P.maxCarb > 0 && P.maxCarb <= 20;
+export const toggleKeto = (P: Prefs): Prefs => ({ ...P, maxCarb: ketoOn(P) ? 0 : 15 });
+/** Leave-out items that the chosen diet already rules out, so they aren't offered twice. */
+export const COVERED_BY_DIET: Record<string, string[]> = {
+  pescatarian: ['beef', 'pork'],
+  vegetarian: ['beef', 'pork', 'fish', 'shellfish'],
+  vegan: ['beef', 'pork', 'fish', 'shellfish', 'eggs', 'dairy'],
 };
 
 /** Short words for what the person has set, for a one-line summary. Empty means nothing set. */
 export function prefSummary(P: Prefs, avoidNames: Record<string, string>): string[] {
   const out: string[] = [];
-  for (const [k, l, e] of DIET_CHOICES) if (dietOn(P, k)) out.push(`${e} ${l}`);
-  for (const a of P.avoid) if (!PLAN_AVOIDS.has(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
+  for (const [k, l, e] of DIET_CHOICES) if (k !== 'any' && dietOn(P, k)) out.push(`${e} ${l}`);
+  const covered = COVERED_BY_DIET[P.diet] || [];
+  for (const a of P.avoid) if (!covered.includes(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
   if (P.maxT) out.push(`${P.maxT} min or less`);
-  if (P.maxCal) out.push(`Up to ${P.maxCal} kcal`);
+  for (const n of NUTRITION_SLIDERS) if (P[n.k]) out.push(`${nutWord(n, nutGet(P, n))} ${n.name.toLowerCase()}`);
   if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
   return out;
 }
@@ -147,19 +173,21 @@ export function fits(r: Recipe, P: Prefs): boolean {
   if (P.diet === 'vegetarian' && !f.veg) return false;
   if (P.diet === 'vegan' && !f.vegan) return false;
   if (P.diet === 'pescatarian' && !(f.veg || f.pesc)) return false;
-  if (P.diet === 'flexitarian' && (f.avoids.has('beef') || f.avoids.has('pork'))) return false;
   for (const a of P.avoid) if (f.avoids.has(a)) return false;
   if (P.maxIng && r.i.filter(([id]) => !ing(id)?.staple).length > P.maxIng) return false;
   if (!f.eq.every((e) => e === 'No cooking' || P.eq.includes(e))) return false;
   if (P.maxT && r.t > P.maxT) return false;
-  const g = P.goals;
-  if (g.length && !f.macro) return false;
-  if (g.includes('hp') && !f.hp) return false;
-  if (g.includes('loC') && !f.loC) return false;
-  if (g.includes('loF') && !f.loF) return false;
-  if (g.includes('keto') && !f.keto) return false;
-  if (g.includes('med') && f.cui !== 'Mediterranean') return false;
-  if (P.maxCal && (!f.macro || f.macro.kcal > P.maxCal)) return false;
+  const m = f.macro;
+  const cal = P.maxCal;
+  if ((cal || P.minProt || P.maxCarb || P.maxFat || P.minFib || P.maxSug) && !m) return false;
+  if (m) {
+    if (cal && m.kcal > cal) return false;
+    if (P.minProt && m.prot < P.minProt) return false;
+    if (P.maxCarb && m.carb > P.maxCarb) return false;
+    if (P.maxFat && m.fat > P.maxFat) return false;
+    if (P.minFib && m.fib < P.minFib) return false;
+    if (P.maxSug && m.added > Math.max(0, P.maxSug)) return false;
+  }
   return true;
 }
 
@@ -169,9 +197,11 @@ export function prefRank(r: Recipe, P: Prefs): number {
   let s = P.cui.includes(f.cui) ? 0 : 1000;
   if (f.type !== 'Meal') s += 5000;
   if (f.macro) {
-    if (P.goals.includes('hp')) s -= f.macro.prot;
-    if (P.goals.includes('loC')) s += f.macro.carb;
-    if (P.goals.includes('loF')) s += f.macro.fat;
+    if (P.minProt) s -= f.macro.prot;
+    if (P.maxCarb) s += f.macro.carb;
+    if (P.maxFat) s += f.macro.fat;
+    if (P.minFib) s -= f.macro.fib * 3;
+    if (P.maxSug) s += f.macro.added * 2;
   }
   return s;
 }
@@ -451,3 +481,29 @@ export function stepMinutes(step: string): number {
   const v = m ? +(m[2] || m[1]) : 0;
   return v >= 3 ? v : 0;
 }
+
+/** "Use what I have": the main ingredients people keep at home, in three groups. */
+export const HAVE_GROUPS: [string, string[]][] = [
+  ['Protein', ['chicken_breast', 'chicken_thigh', 'ground_beef', 'steak', 'ground_turkey', 'pork_tenderloin', 'bacon', 'salmon', 'cod', 'shrimp', 'tuna', 'eggs', 'tofu', 'paneer', 'chickpeas', 'black_beans', 'lentils']],
+  ['Vegetables', ['spinach', 'broccoli', 'bell_pepper', 'zucchini', 'mushrooms', 'tomato', 'cucumber', 'carrot', 'potato', 'sweet_potato', 'cauliflower', 'cabbage', 'kale', 'avocado']],
+  ['Carbs and dairy', ['rice', 'pasta', 'quinoa', 'rice_noodles', 'tortillas', 'bread', 'feta', 'cheddar', 'greek_yogurt', 'coconut_milk']],
+].map(([g, ids]) => [g as string, (ids as string[]).filter((id) => !!ing(id))]);
+// Plain names for the chips, where the ingredient name says more than needed.
+const HAVE_NAME: Record<string, string> = {
+  steak: 'Steak', salmon: 'Salmon', cod: 'Cod', tofu: 'Tofu', lentils: 'Lentils', spinach: 'Spinach', potato: 'Potatoes',
+  cabbage: 'Cabbage', rice: 'Rice', tortillas: 'Tortillas', bread: 'Bread', rice_noodles: 'Rice noodles', greek_yogurt: 'Greek yogurt',
+};
+/** Short chip name: "Chicken thighs, boneless" -> "Chicken thighs", "Quinoa (dry)" -> "Quinoa". */
+export const shortName = (id: string) => HAVE_NAME[id] || (ing(id)?.name || id).split(',')[0].replace(/\s*\(.*\)$/, '');
+/** How many of the person's ingredients a recipe uses. */
+export const haveCount = (r: Recipe, fridge: string[]) => r.i.filter(([id]) => fridge.includes(id)).length;
+const HAVE_PROTEIN = new Set(HAVE_GROUPS[0][1]);
+/**
+ * Meals worth showing for "Use what I have": they use at least one of the picked
+ * ingredients, and when a protein was picked, they use one of those proteins.
+ */
+export const usesWhatIHave = (r: Recipe, fridge: string[]) => {
+  if (!haveCount(r, fridge)) return false;
+  const prots = fridge.filter((id) => HAVE_PROTEIN.has(id));
+  return !prots.length || r.i.some(([id]) => prots.includes(id));
+};

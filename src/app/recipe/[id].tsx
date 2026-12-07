@@ -57,7 +57,7 @@ export default function RecipeScreen() {
         <H3>Nutrition per serving</H3>
         {m ? (
           <View style={s.nut}>
-            {([['kcal', m.kcal], ['protein', m.prot + 'g'], ['carbs', m.carb + 'g'], ['fat', m.fat + 'g']] as const).map(([l, v]) => (
+            {([['kcal', m.kcal], ['protein', m.prot + 'g'], ['carbs', m.carb + 'g'], ['fat', m.fat + 'g'], ['fiber', m.fib + 'g'], ['sugar', m.sug + 'g']] as const).map(([l, v]) => (
               <View key={l} style={s.nutCell}><Text style={s.nutVal}>{v}</Text><Muted>{l}</Muted></View>
             ))}
           </View>
@@ -140,8 +140,8 @@ const s = StyleSheet.create({
   step: { flexDirection: 'row', gap: 10 },
   stepNo: { width: 24, height: 24, borderRadius: 12, backgroundColor: C.leafSoft, color: C.leaf, textAlign: 'center', lineHeight: 24, fontFamily: F.semibold, fontSize: 13, overflow: 'hidden' },
   tip: { backgroundColor: C.leafSoft, borderRadius: 12, padding: 12 },
-  nut: { flexDirection: 'row', gap: 6 },
-  nutCell: { flex: 1, backgroundColor: C.surface, borderRadius: 12, padding: 8, alignItems: 'center' },
+  nut: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  nutCell: { flexBasis: '31%', flexGrow: 1, backgroundColor: C.surface, borderRadius: 12, padding: 8, alignItems: 'center' },
   nutVal: { fontFamily: F.display, fontSize: 18, color: C.ink },
   star: { fontSize: 32, color: C.line },
   input: { flex: 1, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, fontFamily: F.body, fontSize: 14, color: C.ink },

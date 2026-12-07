@@ -2,8 +2,8 @@
 // Later, accounts and sync can be added here without touching the screens.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { defaultPrefs } from './logic';
-import type { AppState, PastSet, PlanEntry, Recipe } from './types';
+import { defaultPrefs, NUTRITION_SLIDERS, snapTo } from './logic';
+import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
 
@@ -23,14 +23,35 @@ function normalize(raw: unknown): AppState {
     extras: Array.isArray(s.extras) ? s.extras : [],
     saved: Array.isArray(s.saved) ? s.saved : [],
     past: Array.isArray(s.past) ? s.past : [],
+    fridge: Array.isArray(s.fridge) ? s.fridge : [],
+    week: s.week && typeof s.week.on === 'boolean' ? s.week : { on: false, n: 4, last: 0 },
     checks: s.checks || {},
     have: s.have || {},
     reviews: s.reviews || {},
     pickN: typeof s.pickN === 'number' ? s.pickN : d.pickN,
     // Older saves had no hearts: start with the meals rated 4 or 5 stars.
     favs: Array.isArray(s.favs) ? s.favs : Object.entries(s.reviews || {}).filter(([, v]) => v.stars >= 4).map(([k]) => k),
-    prefs: { ...d.prefs, ...(s.prefs || {}) },
+    prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
+}
+
+/** "No red meat" used to be a diet. It is now just beef and pork in the leave-out list. */
+/** Old goal chips become the new nutrition limits; keto becomes a diet; Mediterranean is only a cuisine. */
+function migratePrefs(p: Prefs): Prefs {
+  // An old daily calorie goal becomes calories per serving; older numbers snap into the slider ranges.
+  if (p.dailyCal) p = { ...p, maxCal: Math.round((p.dailyCal * (p.mealsDay === 2 ? 0.45 : 0.3) * 1.1) / 50) * 50, dailyCal: 0 };
+  for (const n of NUTRITION_SLIDERS) p = { ...p, [n.k]: snapTo(n, p[n.k] || 0) };
+  const g = p.goals || [];
+  if (g.length) {
+    p = { ...p, goals: [] };
+    if (g.includes('hp') && !p.minProt) p.minProt = 35;
+    if (g.includes('loC') && !p.maxCarb) p.maxCarb = 30;
+    if (g.includes('loF') && !p.maxFat) p.maxFat = 25;
+    if (g.includes('keto')) p.maxCarb = 15;
+  }
+  if ((p.diet as string) === 'keto') p = { ...p, diet: 'any', maxCarb: 15 };
+  if ((p.diet as string) !== 'flexitarian') return p;
+  return { ...p, diet: 'any', avoid: [...new Set([...p.avoid, 'beef', 'pork'])] };
 }
 
 type Update = (fn: (s: AppState) => AppState) => void;
@@ -89,6 +110,19 @@ export const actions = {
   newSet: (plan: PlanEntry[]) => (s: AppState): AppState => ({
     ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
   }),
+  /**
+   * "Plan my week": cooked meals go to Past meals, meals not cooked yet stay, and `plan`
+   * (the kept meals plus new picks) becomes the list. The grocery ticks start over.
+   */
+  weekly: (plan: PlanEntry[]) => (s: AppState): AppState => {
+    const cooked = s.plan.filter((e) => e.cooked);
+    const past = cooked.length ? [{ at: Date.now(), meals: cooked.map((p) => ({ r: p.r, s: p.s, cooked: true })) }, ...(s.past || [])].slice(0, 30) : s.past;
+    const changed = plan.length !== s.plan.length || cooked.length > 0;
+    return {
+      ...s, plan, past, week: { on: true, n: s.week?.n || 4, last: Date.now() },
+      ...(changed ? { checks: {}, extras: s.extras.filter((x) => !x.done) } : {}),
+    };
+  },
   toggleCheck: (id: string) => (s: AppState): AppState => ({ ...s, checks: { ...s.checks, [id]: !s.checks[id] } }),
   uncheckAll: () => (s: AppState): AppState => ({ ...s, checks: {}, extras: s.extras.map((x) => ({ ...x, done: false })) }),
   /** For pantry staples: toggle "I'm out, add it to the list". */
