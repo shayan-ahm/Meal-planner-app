@@ -270,6 +270,27 @@ export function qtyText(g: Ingredient, q: number, units: Prefs['units']): string
   return fmt(q) + (g.unit ? ' ' + unitLabel(g.unit, q) : '');
 }
 
+/**
+ * What to pick up at the store, for the grocery list. Things sold whole are rounded up
+ * ("1 bunch", not "¼ bunch"), and small amounts of things sold by the head, piece, loaf
+ * or jar say so, with the amount the meals use in brackets.
+ */
+export function buyText(g: Ingredient, q: number, units: Prefs['units']): string {
+  const up = Math.max(1, Math.ceil(q - 1e-9));
+  const packs = Math.max(1, Math.ceil(q / g.pack - 1e-9));
+  const need = qtyText(g, q, units);
+  const n = (word: string, k: number) => `${k} ${word}${k > 1 ? (word.endsWith('h') ? 'es' : 's') : ''}`;
+  switch (g.unit) {
+    case 'clove': return `${n('head', packs)} (${need})`;
+    case 'inch': return `1 piece (${need})`;
+    case 'bunch': case 'head': case 'can': return `${up} ${unitLabel(g.unit, up)}`;
+    case '': return String(up);
+    case 'slice': return `${n(g.id === 'bread' ? 'loaf' : 'pack', packs).replace('loafs', 'loaves')} (${need})`;
+    case 'tbsp': case 'tsp': return g.staple ? need : `${n('jar', packs)} (${need})`;
+    default: return need;
+  }
+}
+
 export const ingredientLine = (id: string, q: number, servings: number, units: Prefs['units']) => {
   const g = ing(id);
   return g ? `${qtyText(g, (q * servings) / 2, units)} ${g.name.toLowerCase()}` : id;
@@ -335,7 +356,7 @@ export function listAsText(S: AppState): string {
     const open = a.rows.filter((r) => !S.checks[r.id] && S.have[r.id] !== true);
     if (!open.length) continue;
     lines.push('', a.aisle);
-    for (const r of open) lines.push(`- ${r.g.name} (${qtyText(r.g, r.q, S.prefs.units)})`);
+    for (const r of open) lines.push(`- ${r.g.name} (${buyText(r.g, r.q, S.prefs.units)})`);
   }
   const extra = [
     ...m.staples.filter((r) => S.have[r.id] === false && !S.checks[r.id]).map((r) => r.g.name),
@@ -352,35 +373,57 @@ export function listAsText(S: AppState): string {
  * in the plan counts against a recipe, so you don't get three chicken dinners. Sharing
  * ingredients with the plan is a smaller bonus that keeps the grocery list short.
  */
-export function pickForMe(S: AppState, count: number, rand: () => number = Math.random): PlanEntry[] {
+export function pickForMe(S: AppState, count: number, rand: () => number = Math.random, avoid: string[] = []): PlanEntry[] {
   const plan = S.plan.slice();
+  for (let k = 0; k < count; k++) {
+    const id = pickOne(S, plan, new Set(avoid), rand);
+    if (!id) break;
+    plan.push({ r: id, s: S.hh });
+  }
+  return plan;
+}
+
+/**
+ * Swaps one meal in the plan for another that fits, using the same variety rules as
+ * "Pick for me". `skip` holds meals already swapped away, so repeated taps keep giving
+ * new ideas. Returns null when nothing else fits.
+ */
+export function swapMeal(S: AppState, id: string, skip: string[] = [], rand: () => number = Math.random): PlanEntry[] | null {
+  const at = S.plan.findIndex((e) => e.r === id);
+  if (at < 0) return null;
+  const rest = S.plan.filter((e) => e.r !== id);
+  const next = pickOne(S, rest, new Set([id, ...skip]), rand);
+  if (!next) return null;
+  const plan = S.plan.slice();
+  plan[at] = { r: next, s: S.plan[at].s };
+  return plan;
+}
+
+function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () => number): string | null {
   const tally = (key: (r: Recipe) => string[]) => {
     const t: Record<string, number> = {};
     for (const e of plan) { const r = recipe(e.r); if (r) for (const k of key(r)) t[k] = (t[k] || 0) + 1; }
     return t;
   };
   const dishes = (r: Recipe) => [...dishTypes(r)];
-  for (let k = 0; k < count; k++) {
-    const n = needs(plan);
-    const taken = new Set(plan.map((e) => e.r));
-    const prot = tally((r) => [info(r).protein]);
-    const cui = tally((r) => [info(r).cui]);
-    const dish = tally(dishes);
-    const cands = RECIPES.filter((r) => !taken.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal')
-      .map((r) => {
-        const f = info(r);
-        const repeat = (prot[f.protein] || 0) * 40 + (cui[f.cui] || 0) * 10 + dishes(r).reduce((a, d) => a + (dish[d] || 0) * 12, 0);
-        const shared = sharedFor(r, n) * 4 - newItemsFor(r, n) * 2;
-        const liked = S.favs.includes(r.id) || (S.reviews[r.id]?.stars || 0) >= 4 ? 8 : 0;
-        const pref = prefRank(r, S.prefs) / 100;
-        return { r, score: repeat - shared - liked + pref + rand() * 15 };
-      })
-      .sort((a, b) => a.score - b.score);
-    if (!cands.length) break;
-    const top = cands.slice(0, 4);
-    plan.push({ r: top[Math.floor(rand() * top.length)].r.id, s: S.hh });
-  }
-  return plan;
+  const n = needs(plan);
+  const taken = new Set(plan.map((e) => e.r));
+  const prot = tally((r) => [info(r).protein]);
+  const cui = tally((r) => [info(r).cui]);
+  const dish = tally(dishes);
+  const cands = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal')
+    .map((r) => {
+      const f = info(r);
+      const repeat = (prot[f.protein] || 0) * 40 + (cui[f.cui] || 0) * 10 + dishes(r).reduce((a, d) => a + (dish[d] || 0) * 12, 0);
+      const shared = sharedFor(r, n) * 4 - newItemsFor(r, n) * 2;
+      const liked = S.favs.includes(r.id) || (S.reviews[r.id]?.stars || 0) >= 4 ? 8 : 0;
+      const pref = prefRank(r, S.prefs) / 100;
+      return { r, score: repeat - shared - liked + pref + rand() * 15 };
+    })
+    .sort((a, b) => a.score - b.score);
+  if (!cands.length) return null;
+  const top = cands.slice(0, 4);
+  return top[Math.floor(rand() * top.length)].r.id;
 }
 
 /* ---------- Cook mode ---------- */

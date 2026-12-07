@@ -1,9 +1,10 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { listAsText, listModel, qtyText, subsFor, type ListRow } from '../../lib/logic';
+import { buyText, listAsText, listModel, qtyText, subsFor, type ListRow } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import { Button, Chip, H2, Label, Muted, tap } from '../../ui/kit';
@@ -24,6 +25,7 @@ export default function GroceryList() {
   const m = listModel(state);
   const units = state.prefs.units;
   const empty = !m.aisles.length && !m.staples.length && !state.extras.length;
+  const anyChecked = Object.values(state.checks).some(Boolean) || state.extras.some((x) => x.done);
   const itemCount = m.aisles.reduce((a, x) => a + x.rows.length, 0);
   useFocusEffect(useCallback(() => {
     track('grocery_list_viewed', { items: itemCount, meals: state.plan.length, extras: state.extras.length });
@@ -63,7 +65,7 @@ export default function GroceryList() {
         <View style={{ flex: 1 }}>
           <View style={s.nm}>
             <Text style={[s.name, done && s.struck]}>{r.g.name}</Text>
-            <Text style={s.q}>{qtyText(r.g, r.q, units)}</Text>
+            <Text style={s.q}>{buyText(r.g, r.q, units)}</Text>
           </View>
           {!!sub && <Text style={s.sub}>Or: {sub}</Text>}
         </View>
@@ -82,9 +84,19 @@ export default function GroceryList() {
             <Button title="Choose meals" onPress={() => router.navigate('/recipes')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
           </View>
         ) : (
-          <View style={{ gap: 2 }}>
-            <H2>{m.toGet ? `${m.toGet} to get` : 'All done 🎉'}</H2>
-            <Muted>For {state.plan.filter((p) => !p.cooked).length} meals. Tap items as you shop, or if you already have them.</Muted>
+          <View style={s.head}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <H2>{m.toGet ? `${m.toGet} to get` : 'All done 🎉'}</H2>
+              <Muted>For {state.plan.filter((p) => !p.cooked).length} meals. Tick items as you shop.</Muted>
+            </View>
+            {anyChecked && (
+              <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel="Uncheck all" onPress={() => { tap(); update(actions.uncheckAll()); }} style={s.round}>
+                <Ionicons name="refresh" size={19} color={C.leaf} />
+              </Pressable>
+            )}
+            <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel="Share list" onPress={share} style={s.round}>
+              <Ionicons name="share-outline" size={19} color={C.leaf} />
+            </Pressable>
           </View>
         )}
 
@@ -101,42 +113,46 @@ export default function GroceryList() {
         {m.aisles.map((a) => (
           <View key={a.aisle} style={s.aisle}>
             <Label style={s.aisleTitle}>{a.aisle}</Label>
-            {a.rows.map(item)}
+            <View style={s.group}>{a.rows.map(item)}</View>
           </View>
         ))}
 
         {state.extras.length > 0 && (
           <View style={s.aisle}>
             <Label style={s.aisleTitle}>Other</Label>
+            <View style={s.group}>
             {state.extras.map((x, i) => (
               <Pressable key={i} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.done }} onPress={() => { tap(); update(actions.toggleExtra(i)); }} style={[s.item, x.done && { opacity: 0.6 }]}>
                 <Check on={!!x.done} />
                 <Text style={[s.name, { flex: 1 }, x.done && s.struck]}>{x.name}</Text>
                 <Pressable hitSlop={10} accessibilityLabel={`Remove ${x.name}`} onPress={() => update(actions.removeExtra(i))}>
-                  <Text style={{ fontSize: 22, color: C.muted }}>×</Text>
+                  <Ionicons name="close" size={18} color={C.muted} />
                 </Pressable>
               </Pressable>
             ))}
+            </View>
           </View>
         )}
 
         {m.staples.length > 0 && (
           <View style={s.aisle}>
             <Label style={s.aisleTitle}>Probably in your pantry</Label>
+            <View style={s.group}>
             {m.staples.map((r) => {
               const out = state.have[r.id] === false;
               const got = out && !!state.checks[r.id];
               return (
                 <Pressable key={r.id} disabled={!out} onPress={() => { tap(); update(actions.toggleCheck(r.id)); }} style={[s.item, got && { opacity: 0.6 }]}>
                   {out && <Check on={got} />}
-                  <View style={{ flex: 1 }}>
+                  <View style={[s.nm, { flex: 1 }]}>
                     <Text style={[s.name, got && s.struck]}>{r.g.name}</Text>
-                    <Text style={s.q}>{qtyText(r.g, r.q, units)}</Text>
+                    <Text style={s.q}>{buyText(r.g, r.q, units)}</Text>
                   </View>
                   <Chip label={out ? 'On list' : "I'm out"} on={out} onPress={() => update(actions.toggleOut(r.id))} />
                 </Pressable>
               );
             })}
+            </View>
           </View>
         )}
 
@@ -151,16 +167,10 @@ export default function GroceryList() {
             style={s.input}
             accessibilityLabel="Add item"
           />
-          <Button title="Add" onPress={addExtra} style={{ paddingHorizontal: 18 }} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Add item" onPress={addExtra} style={s.addBtn}>
+            <Ionicons name="add" size={22} color={C.leafInk} />
+          </Pressable>
         </View>
-
-        {!empty && (
-          <View style={s.btns}>
-            <Button title="Share list" kind="ghost" style={{ flex: 1 }} onPress={share} />
-            <Button title="Uncheck all" kind="ghost" style={{ flex: 1 }} onPress={() => update(actions.uncheckAll())} />
-          </View>
-        )}
-        {state.plan.some((p) => !p.cooked) && <Button title="Done shopping? Start cooking →" onPress={() => router.navigate('/')} />}
       </ScrollView>
     </View>
   );
@@ -173,9 +183,12 @@ const s = StyleSheet.create({
   tip: { backgroundColor: C.leafSoft, borderRadius: 12, paddingTop: 10, paddingHorizontal: 12, paddingBottom: 2 },
   tipText: { fontFamily: F.body, fontSize: 13, lineHeight: 19, color: C.ink },
   b: { fontFamily: F.semibold },
-  aisle: { gap: 3 },
+  aisle: { gap: 4 },
   aisleTitle: { fontSize: 12, paddingTop: 8, paddingBottom: 4, paddingHorizontal: 2 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  round: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center' },
+  group: { backgroundColor: C.surface, borderRadius: 14, overflow: 'hidden' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: '#B7C4BC', alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg },
   boxOn: { backgroundColor: C.leaf, borderColor: C.leaf },
   tick: { color: '#fff', fontSize: 14, fontFamily: F.semibold, lineHeight: 16 },
@@ -186,5 +199,5 @@ const s = StyleSheet.create({
   sub: { fontFamily: F.body, fontSize: 12.5, lineHeight: 17, color: C.muted, marginTop: 2 },
   addRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
   input: { flex: 1, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, fontFamily: F.body, fontSize: 15, color: C.ink },
-  btns: { flexDirection: 'row', gap: 8 },
+  addBtn: { width: 46, borderRadius: 12, backgroundColor: C.leaf, alignItems: 'center', justifyContent: 'center' },
 });

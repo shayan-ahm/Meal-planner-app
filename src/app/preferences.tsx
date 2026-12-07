@@ -6,10 +6,10 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
-import { defaultPrefs, DIET_CHOICES, dietOn, fits, info, toggleDiet } from '../lib/logic';
+import { defaultPrefs, DIET_CHOICES, dietOn, fits, toggleDiet } from '../lib/logic';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../lib/types';
-import { Button, Chip, Stepper, T, tap } from '../ui/kit';
+import { Button, Chip, Muted, Stepper, T, tap } from '../ui/kit';
 import { C, F, shadow } from '../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -49,6 +49,8 @@ function Segments<V extends string | number>({ value, options, onChange }: { val
 }
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+/** Shown once, under Diet, so they aren't listed twice. */
+const IN_DIET = new Set(['gluten', 'dairy']);
 const AVOID_ICON: Record<string, string> = {
   gluten: '🌾', dairy: '🥛', eggs: '🥚', peanuts: '🥜', treenuts: '🌰', soy: '🫘', sesame: '🌱', fish: '🐟', shellfish: '🦐',
   pork: '🐖', beef: '🐄', mushrooms: '🍄', spicy: '🌶️', cilantro: '🌿', coconut: '🥥', onion: '🧅',
@@ -62,7 +64,7 @@ export default function Preferences() {
   const insets = useSafeAreaInsets();
   const stats = state.analytics !== false;
   const set = (patch: Partial<Prefs>) => setP({ ...P, ...patch });
-  const meals = useMemo(() => RECIPES.filter((r) => info(r).type === 'Meal'), []);
+  const meals = RECIPES;
   const fitCount = useMemo(() => meals.filter((r) => fits(r, P)).length, [meals, P]);
 
   const save = () => {
@@ -108,7 +110,8 @@ export default function Preferences() {
 
         <Card icon="shield-checkmark" title="Allergies and dislikes" hint="Meals with these are always hidden.">
           <Sub>Allergies</Sub>
-          <Chips>{AVOID.filter((x) => x[2] === 'a').map(avoidChip)}</Chips>
+          <Chips>{AVOID.filter((x) => x[2] === 'a' && !IN_DIET.has(x[0])).map(avoidChip)}</Chips>
+          <Muted style={{ fontSize: 12 }}>Gluten-free and dairy-free are under Diet above.</Muted>
           <Sub>Foods I don’t eat</Sub>
           <Chips>{AVOID.filter((x) => x[2] === 'd').map(avoidChip)}</Chips>
         </Card>
@@ -152,7 +155,7 @@ export default function Preferences() {
 
       <View style={[s.bar, { paddingBottom: 12 + insets.bottom }]}>
         <Text style={[s.count, fitCount === 0 && { color: C.warn }]}>
-          {fitCount === 0 ? 'No meals fit. Try removing something.' : `${fitCount} of ${meals.length} meals fit you`}
+          {fitCount === 0 ? 'No recipes fit. Try removing something.' : `${fitCount} of ${meals.length} recipes fit you`}
         </Text>
         <Button title="Save" big onPress={save} />
       </View>

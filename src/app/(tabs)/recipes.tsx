@@ -25,9 +25,8 @@ export default function Recipes() {
   }, [params.cat]));
   const [all, setAll] = useState(false);
   const P = state.prefs;
-  const hasFavs = state.favs.length > 0;
-  // "My favourites" goes first once there are any.
-  const cats = useMemo(() => (hasFavs ? [...CATEGORIES.filter(([k]) => k === 'fav'), ...CATEGORIES.filter(([k]) => k !== 'fav')] : CATEGORIES.filter(([k]) => k !== 'fav')), [hasFavs]);
+  // "My favourites" comes first, and only once there is at least one.
+  const cats = useMemo(() => [...CATEGORIES.filter(([k]) => k === 'fav'), ...CATEGORIES.filter(([k]) => k !== 'fav')], []);
   // New random order every time the Recipes tab opens, so people see variety.
   const [seed, setSeed] = useState(recipeSeed);
   useFocusEffect(useCallback(() => { setSeed(recipeSeed()); }, []));
@@ -39,8 +38,7 @@ export default function Recipes() {
     const pool = RECIPES.filter((r) => all || fits(r, P));
     return Object.fromEntries(cats.map(([k]) => [k, pool.filter((r) => matchCategory(r, k, fav)).length]));
   }, [cats, all, P, state.favs]);
-  const shown = cats.filter(([k]) => counts[k] > 0 || k === cat);
-  const cols = shown.reduce<(typeof cats)[]>((acc, c, i) => { if (i % 2 === 0) acc.push([c]); else acc[acc.length - 1].push(c); return acc; }, []);
+  const shown = cats.filter(([k]) => (k === 'fav' ? state.favs.length > 0 : counts[k] > 0) || k === cat);
 
   const list = useMemo(() => {
     const fav = (id: string) => state.favs.includes(id);
@@ -53,7 +51,6 @@ export default function Recipes() {
   }, [q, cat, all, P, state, seed]);
 
   const title = cat !== 'all' ? cats.find((c) => c[0] === cat)?.[2] || '' : '';
-  const planned = state.plan.length;
 
   const header = (
     <View style={{ gap: 12, paddingBottom: 4 }}>
@@ -67,8 +64,8 @@ export default function Recipes() {
         clearButtonMode="while-editing"
         accessibilityLabel="Search recipes"
       />
-      {/* A quiet line that shows the person's preferences and opens them. */}
-      <View style={s.fitbar}>
+      {/* A quiet line that shows the person's preferences and opens them (only once they have some). */}
+      {(mine.length > 0 || hidden > 0) && <View style={s.fitbar}>
         <Pressable accessibilityRole="button" accessibilityLabel="Edit my preferences" onPress={() => { tap(); router.push('/preferences'); }} style={s.prefLine}>
           <Ionicons name={mine.length ? 'options-outline' : 'sparkles-outline'} size={16} color={C.leaf} />
           <Text style={s.prefText} numberOfLines={1}>
@@ -81,31 +78,23 @@ export default function Recipes() {
             <Text style={s.showAll}>{all ? 'Only mine' : 'Show all'}</Text>
           </Pressable>
         )}
-      </View>
-      {/* Shortcuts: two rows that scroll sideways, each with how many meals it has for you. */}
+      </View>}
+      {/* Shortcuts: one row of chips that scrolls sideways. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }} style={{ marginHorizontal: -16 }}>
-        {cols.map((col) => (
-          <View key={col[0][0]} style={{ gap: 8 }}>
-            {col.map(([k, e, l]) => {
-              const on = cat === k;
-              return (
-                <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); if (!on) track('recipes_filtered', { category: k }); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
-                  <View style={[s.catEmoji, on && { backgroundColor: 'rgba(255,255,255,0.22)' }]}><Text style={{ fontSize: 20 }}>{e}</Text></View>
-                  <View style={{ flexShrink: 1 }}>
-                    <Text style={[s.catText, on && { color: C.leafInk }]} numberOfLines={1}>{l}</Text>
-                    <Text style={[s.catCount, on && { color: C.leafInk, opacity: 0.85 }]}>{counts[k] || 0} {counts[k] === 1 ? 'recipe' : 'recipes'}</Text>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        ))}
+        {shown.map(([k, e, l]) => {
+          const on = cat === k;
+          return (
+            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); if (!on) track('recipes_filtered', { category: k }); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
+              <Text style={{ fontSize: 15 }}>{e}</Text>
+              <Text style={[s.catText, on && { color: C.leafInk }]} numberOfLines={1}>{l}</Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
       <View style={s.resHead}>
         <H2 style={{ flex: 1 }}>{title || 'All recipes'} <Text style={s.count}>{list.length}</Text></H2>
         {!!title && <Chip label="Clear" onPress={() => setCat('all')} />}
       </View>
-      {planned > 0 && <Muted>Tap + to add a meal. {planned} in your plan.</Muted>}
     </View>
   );
 
@@ -121,7 +110,9 @@ export default function Recipes() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
-        ListEmptyComponent={<Muted>No recipes match. Try another category{hidden && !all ? ' or tap Show all' : ''}.</Muted>}
+        ListEmptyComponent={cat === 'fav' && !q
+          ? <View style={s.favEmpty}><Text style={{ fontSize: 28 }}>♡</Text><Text style={s.favEmptyTitle}>No favourites yet</Text><Muted style={{ textAlign: 'center' }}>Tap the heart on any recipe to keep it here.</Muted></View>
+          : <Muted>No recipes match. Try another category{hidden && !all ? ' or tap Show all' : ''}.</Muted>}
         renderItem={({ item, index }) => (
           <>
             <RecipeCard r={item} />
@@ -140,11 +131,11 @@ const s = StyleSheet.create({
   prefText: { flex: 1, fontFamily: F.medium, fontSize: 13, color: C.ink },
   prefLead: { fontFamily: F.semibold, color: C.leaf },
   showAll: { fontFamily: F.semibold, fontSize: 13, color: C.leaf },
-  cat: { width: 164, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingLeft: 8, paddingRight: 10, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 14 },
+  cat: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 14, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 99 },
   catOn: { backgroundColor: C.leaf, borderColor: C.leaf },
-  catEmoji: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
-  catText: { fontFamily: F.semibold, fontSize: 13, lineHeight: 17, color: C.ink },
-  catCount: { fontFamily: F.body, fontSize: 11, lineHeight: 15, color: C.muted },
+  catText: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
+  favEmpty: { alignItems: 'center', gap: 4, paddingVertical: 32 },
+  favEmptyTitle: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
   resHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   count: { fontFamily: F.body, fontSize: 13, color: C.muted },
 });

@@ -13,12 +13,11 @@ export function TopBar({ children }: { children?: ReactNode }) {
       <View style={s.row}>
         <Text style={s.brand} accessibilityRole="header">Meal<Text style={{ color: C.leaf }}>set</Text></Text>
         <View style={{ flex: 1 }} />
-        <Pressable accessibilityRole="button" accessibilityLabel="How it works" onPress={() => router.push('/welcome')} style={[s.help, { marginRight: 6 }]}>
-          <Text style={s.helpText}>How it works</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="How it works" hitSlop={6} onPress={() => router.push('/welcome')} style={({ pressed }) => [s.icon, pressed && { opacity: 0.6 }]}>
+          <Ionicons name="help" size={20} color={C.leaf} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Preferences" onPress={() => router.push('/preferences')} style={s.prefs}>
-          <Ionicons name="options" size={15} color={C.leafInk} />
-          <Text style={s.prefsText}>Preferences</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Preferences" hitSlop={6} onPress={() => router.push('/preferences')} style={({ pressed }) => [s.icon, pressed && { opacity: 0.6 }]}>
+          <Ionicons name="options-outline" size={20} color={C.leaf} />
         </Pressable>
       </View>
       {children}
@@ -30,8 +29,5 @@ const s = StyleSheet.create({
   top: { backgroundColor: C.bg, paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: C.line },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { fontFamily: F.displayBold, fontSize: 27, color: C.ink, letterSpacing: -0.4 },
-  help: { borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 99, paddingVertical: 7, paddingHorizontal: 9 },
-  helpText: { fontFamily: F.medium, fontSize: 12.5, color: C.ink },
-  prefs: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.leaf, borderRadius: 99, paddingVertical: 7, paddingHorizontal: 9 },
-  prefsText: { fontFamily: F.semibold, fontSize: 12.5, color: C.leafInk },
+  icon: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
 });

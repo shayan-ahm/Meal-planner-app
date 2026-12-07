@@ -3,7 +3,10 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { PHOTOS } from '../data/photos';
+import { track } from '../lib/analytics';
+import { actions, useStore } from '../lib/store';
 import type { Recipe } from '../lib/types';
 import { C, F } from './theme';
 
@@ -84,9 +87,28 @@ export function Photo({ r, style }: { r: Recipe; style: StyleProp<any> }) {
   return <Image source={src} style={style} contentFit="cover" transition={150} accessibilityLabel={r.n} />;
 }
 
+/** Favourite toggle used on cards and lists: a heart that fills red. */
+export function Heart({ id, from, size = 20, style, onPhoto }: { id: string; from: string; size?: number; style?: StyleProp<ViewStyle>; onPhoto?: boolean }) {
+  const { state, update } = useStore();
+  const on = state.favs.includes(id);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={on ? 'Remove from favourites' : 'Add to favourites'}
+      accessibilityState={{ selected: on }}
+      hitSlop={8}
+      onPress={() => { tap(); track('favourite_toggled', { recipe: id, on: !on, from }); update(actions.toggleFav(id)); }}
+      style={({ pressed }) => [style, pressed && { transform: [{ scale: 0.88 }] }]}
+    >
+      <Ionicons name={on ? 'heart' : 'heart-outline'} size={size} color={on ? C.warn : onPhoto ? '#fff' : C.ink} style={onPhoto ? s.heartShadow : undefined} />
+    </Pressable>
+  );
+}
+
 export const servingsLabel = (n: number) => `${n} serving${n === 1 ? '' : 's'}`;
 
 const s = StyleSheet.create({
+  heartShadow: { textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   body: { fontFamily: F.body, fontSize: 15, lineHeight: 21, color: C.ink },
   muted: { color: C.muted, fontSize: 13, lineHeight: 18 },
   h1: { fontFamily: F.displayBold, fontSize: 26, color: C.ink, letterSpacing: -0.4 },
