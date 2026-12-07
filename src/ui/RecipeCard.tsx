@@ -26,7 +26,7 @@ export function RecipeCard({ r }: { r: Recipe }) {
           {tags.length > 0 && <View style={s.tags}>{tags.map((t) => <Tag key={t} label={t} alt={t === 'High protein'} />)}</View>}
         </View>
       </Pressable>
-      <Heart id={r.id} from="card" style={[s.add, s.heart]} />
+      <Heart id={r.id} from="card" size={24} onPhoto style={s.heart} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={added ? `Remove ${r.n} from my meals` : `Add ${r.n} to my meals`}
@@ -59,6 +59,6 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3,
   },
   addOn: { backgroundColor: C.leaf },
-  heart: { right: undefined, left: 8 },
+  heart: { position: 'absolute', top: 12, left: 12 },
   addText: { color: C.leaf, fontSize: 24, lineHeight: 26, fontFamily: F.semibold },
 });

@@ -130,4 +130,9 @@ export const PHOTOS: Record<string, number> = {
   palak_paneer: require('../../assets/recipes/palak_paneer.jpg'),
   swedish_meatballs: require('../../assets/recipes/swedish_meatballs.jpg'),
   pork_schnitzel: require('../../assets/recipes/pork_schnitzel.jpg'),
+  turkey_sweet_potato_skillet: require('../../assets/recipes/turkey_sweet_potato_skillet.jpg'),
+  spanish_chicken_rice: require('../../assets/recipes/spanish_chicken_rice.jpg'),
+  sweet_sour_pork: require('../../assets/recipes/sweet_sour_pork.jpg'),
+  turkey_zucchini_boats: require('../../assets/recipes/turkey_zucchini_boats.jpg'),
+  pork_noodle_soup: require('../../assets/recipes/pork_noodle_soup.jpg'),
 };
