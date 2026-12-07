@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
-import { COVERED_BY_DIET, defaultPrefs, fits } from '../lib/logic';
+import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_LIMITS, NUTRITION_PRESETS, presetOn } from '../lib/logic';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, Stepper, T, tap } from '../ui/kit';
@@ -104,10 +104,23 @@ export default function Preferences() {
           )}
         </Card>
 
-        <Card icon="leaf" title="Diet">
+        <Card icon="leaf" title="Diet" hint="Pick one.">
           <DietPicker prefs={P} onChange={setP} />
-          <Sub>Calories per serving</Sub>
-          <Segments value={P.maxCal} onChange={(v) => set({ maxCal: v })} options={[[0, 'Any'], [400, '400'], [500, '500'], [600, '600'], [750, '750']]} />
+        </Card>
+
+        <Card icon="nutrition" title="Nutrition" hint="Per serving. Tap a shortcut, then fine-tune.">
+          <Chips>
+            {NUTRITION_PRESETS.map(([label, k, l]) => {
+              const on = presetOn(P, l);
+              return <Chip key={k} label={label} on={on} onPress={() => set(on ? { maxCal: 0, minProt: 0, maxCarb: 0, maxFat: 0 } : l)} />;
+            })}
+          </Chips>
+          {NUTRITION_LIMITS.map(([k, label, unit, opts]) => (
+            <View key={k} style={{ gap: 8 }}>
+              <Sub>{label}</Sub>
+              <Segments value={P[k]} onChange={(v) => set({ [k]: v })} options={[[0, 'Any'], ...opts.map((n): [number, string] => [n, `${n}${unit === 'g' ? 'g' : ''}`])]} />
+            </View>
+          ))}
         </Card>
 
         <Card icon="close-circle" title="Leave out" hint="Allergies and foods you don’t eat. Meals with these are always hidden.">

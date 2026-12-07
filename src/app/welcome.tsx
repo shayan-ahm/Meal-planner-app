@@ -81,9 +81,9 @@ export default function Welcome() {
             </View>
             <View style={s.q}>
               <Text style={s.qTitle}>What do you eat?</Text>
-              <DietPicker center groups={1} prefs={P} onChange={(np) => update((x) => ({ ...x, prefs: np }))} />
+              <DietPicker center prefs={P} onChange={(np) => update((x) => ({ ...x, prefs: np }))} />
             </View>
-            <Button title="Allergies, foods you avoid, goals" kind="link" onPress={() => router.push('/preferences')} />
+            <Button title="Allergies, foods you avoid, nutrition" kind="link" onPress={() => router.push('/preferences')} />
           </View>
         )}
         <Text style={s.hint}>{st.hint}</Text>

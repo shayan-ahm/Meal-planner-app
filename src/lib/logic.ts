@@ -107,28 +107,34 @@ export function info(r: Recipe): Info {
 
 export const defaultPrefs = (): Prefs => ({
   units: 'metric', diet: 'any', avoid: [], eq: ['Stovetop', 'Oven', 'Air fryer', 'Microwave'],
-  maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0,
+  maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0, minProt: 0, maxCarb: 0, maxFat: 0,
 });
 
 /**
- * Diet is two plain groups: how you eat (pick one) and goals (pick any).
- * Things to leave out (allergies, pork, gluten...) live in one separate list, P.avoid,
- * so nothing is offered twice.
+ * Diet is one pick-one list. Nutrition (calories, protein, carbs, fat) is set separately
+ * with simple per-serving limits. Things to leave out live in one list, P.avoid.
  */
 export const DIET_CHOICES: [string, string, string][] = [
   ['any', 'Everything', '🍽️'], ['pescatarian', 'Pescatarian', '🐟'], ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'],
-  ['hp', 'High protein', '💪'], ['loC', 'Low carb', '🥑'], ['keto', 'Keto', '🥩'], ['loF', 'Low fat', '🍃'],
 ];
-export const DIET_GROUPS: { title: string; hint: string; keys: string[] }[] = [
-  { title: 'I eat', hint: 'Pick one', keys: ['any', 'pescatarian', 'vegetarian', 'vegan'] },
-  { title: 'My goals', hint: 'Pick any', keys: ['hp', 'loC', 'keto', 'loF'] },
+export const dietOn = (P: Prefs, k: string) => P.diet === k;
+export const toggleDiet = (P: Prefs, k: string): Prefs => ({ ...P, diet: k as Prefs['diet'] });
+/** Per-serving nutrition limits: [field, label, unit, options]. 0 = any. */
+export const NUTRITION_LIMITS: ['maxCal' | 'minProt' | 'maxCarb' | 'maxFat', string, string, number[]][] = [
+  ['maxCal', 'Calories, at most', 'kcal', [500, 600, 750]],
+  ['minProt', 'Protein, at least', 'g', [25, 35, 45]],
+  ['maxCarb', 'Carbs, at most', 'g', [15, 30, 50, 75]],
+  ['maxFat', 'Fat, at most', 'g', [20, 30]],
 ];
-export const dietChoice = (k: string) => DIET_CHOICES.find((c) => c[0] === k)!;
-const MAIN_DIETS = new Set(['any', 'vegetarian', 'vegan', 'pescatarian']);
-const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-export const dietOn = (P: Prefs, k: string) => (MAIN_DIETS.has(k) ? P.diet === k : P.goals.includes(k));
-export const toggleDiet = (P: Prefs, k: string): Prefs =>
-  MAIN_DIETS.has(k) ? { ...P, diet: k as Prefs['diet'] } : { ...P, goals: flip(P.goals, k) };
+type Limits = Pick<Prefs, 'maxCal' | 'minProt' | 'maxCarb' | 'maxFat'>;
+/** One-tap starting points for the nutrition limits. Keto = carbs 15g or less. */
+export const NUTRITION_PRESETS: [string, string, Limits][] = [
+  ['💪 High protein', 'hp', { maxCal: 0, minProt: 35, maxCarb: 0, maxFat: 0 }],
+  ['🥑 Low carb', 'loC', { maxCal: 0, minProt: 0, maxCarb: 30, maxFat: 0 }],
+  ['🥩 Keto', 'keto', { maxCal: 0, minProt: 0, maxCarb: 15, maxFat: 0 }],
+  ['🍃 Light', 'light', { maxCal: 500, minProt: 0, maxCarb: 0, maxFat: 20 }],
+];
+export const presetOn = (P: Prefs, l: Limits) => P.maxCal === l.maxCal && P.minProt === l.minProt && P.maxCarb === l.maxCarb && P.maxFat === l.maxFat;
 /** Leave-out items that the chosen diet already rules out, so they aren't offered twice. */
 export const COVERED_BY_DIET: Record<string, string[]> = {
   pescatarian: ['beef', 'pork'],
@@ -144,6 +150,9 @@ export function prefSummary(P: Prefs, avoidNames: Record<string, string>): strin
   for (const a of P.avoid) if (!covered.includes(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
   if (P.maxT) out.push(`${P.maxT} min or less`);
   if (P.maxCal) out.push(`Up to ${P.maxCal} kcal`);
+  if (P.minProt) out.push(`${P.minProt}g+ protein`);
+  if (P.maxCarb) out.push(P.maxCarb <= 15 ? 'Keto' : `Up to ${P.maxCarb}g carbs`);
+  if (P.maxFat) out.push(`Up to ${P.maxFat}g fat`);
   if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
   return out;
 }
@@ -158,14 +167,14 @@ export function fits(r: Recipe, P: Prefs): boolean {
   if (P.maxIng && r.i.filter(([id]) => !ing(id)?.staple).length > P.maxIng) return false;
   if (!f.eq.every((e) => e === 'No cooking' || P.eq.includes(e))) return false;
   if (P.maxT && r.t > P.maxT) return false;
-  const g = P.goals;
-  if (g.length && !f.macro) return false;
-  if (g.includes('hp') && !f.hp) return false;
-  if (g.includes('loC') && !f.loC) return false;
-  if (g.includes('loF') && !f.loF) return false;
-  if (g.includes('keto') && !f.keto) return false;
-  if (g.includes('med') && f.cui !== 'Mediterranean') return false;
-  if (P.maxCal && (!f.macro || f.macro.kcal > P.maxCal)) return false;
+  const m = f.macro;
+  if ((P.maxCal || P.minProt || P.maxCarb || P.maxFat) && !m) return false;
+  if (m) {
+    if (P.maxCal && m.kcal > P.maxCal) return false;
+    if (P.minProt && m.prot < P.minProt) return false;
+    if (P.maxCarb && m.carb > P.maxCarb) return false;
+    if (P.maxFat && m.fat > P.maxFat) return false;
+  }
   return true;
 }
 
@@ -175,9 +184,9 @@ export function prefRank(r: Recipe, P: Prefs): number {
   let s = P.cui.includes(f.cui) ? 0 : 1000;
   if (f.type !== 'Meal') s += 5000;
   if (f.macro) {
-    if (P.goals.includes('hp')) s -= f.macro.prot;
-    if (P.goals.includes('loC')) s += f.macro.carb;
-    if (P.goals.includes('loF')) s += f.macro.fat;
+    if (P.minProt) s -= f.macro.prot;
+    if (P.maxCarb) s += f.macro.carb;
+    if (P.maxFat) s += f.macro.fat;
   }
   return s;
 }

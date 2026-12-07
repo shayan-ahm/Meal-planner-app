@@ -34,9 +34,17 @@ function normalize(raw: unknown): AppState {
 }
 
 /** "No red meat" used to be a diet. It is now just beef and pork in the leave-out list. */
-/** "Mediterranean" was a goal too; it is now only a cuisine. */
+/** Old goal chips become the new nutrition limits; keto becomes a diet; Mediterranean is only a cuisine. */
 function migratePrefs(p: Prefs): Prefs {
-  if (p.goals.includes('med')) p = { ...p, goals: p.goals.filter((g) => g !== 'med') };
+  const g = p.goals || [];
+  if (g.length) {
+    p = { ...p, goals: [] };
+    if (g.includes('hp') && !p.minProt) p.minProt = 25;
+    if (g.includes('loC') && !p.maxCarb) p.maxCarb = 30;
+    if (g.includes('loF') && !p.maxFat) p.maxFat = 20;
+    if (g.includes('keto')) p.maxCarb = 15;
+  }
+  if ((p.diet as string) === 'keto') p = { ...p, diet: 'any', maxCarb: 15 };
   if ((p.diet as string) !== 'flexitarian') return p;
   return { ...p, diet: 'any', avoid: [...new Set([...p.avoid, 'beef', 'pork'])] };
 }

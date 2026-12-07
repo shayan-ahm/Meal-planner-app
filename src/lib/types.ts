@@ -40,6 +40,10 @@ export type Prefs = {
   goals: string[];
   maxCal: number;
   maxIng: number;
+  /** Per-serving nutrition limits; 0 = any. */
+  minProt: number;
+  maxCarb: number;
+  maxFat: number;
 };
 
 export type Extra = { name: string; done?: boolean };
