@@ -1,0 +1,16 @@
+// Fiber and sugar (grams) per ingredient unit, same units as NUTRITION. Rough estimates from USDA averages.
+export const FIBER_SUGAR: Record<string, [number, number]> = {
+  eggs: [0, 0.2], tofu: [0.3, 0.2], milk: [0, 12], greek_yogurt: [0, 8], cheddar: [0, 0.5], parmesan: [0, 0.9], feta: [0, 4],
+  onion: [1.9, 4.7], garlic: [0.1, 0], ginger: [0.1, 0.1], bell_pepper: [2.5, 5], broccoli: [2.4, 1.5], spinach: [0.6, 0.1],
+  tomato: [1.5, 3.2], cucumber: [1.5, 5], carrot: [1.7, 3], potato: [10, 4], sweet_potato: [4, 7], romaine: [13, 7],
+  lime: [1.9, 1.1], lemon: [1.6, 1.5], cilantro: [1.2, 0.4], green_onion: [2.6, 2.3], avocado: [10, 0.7], banana: [3.1, 14],
+  berries: [4, 12], bread: [1.5, 2], tortillas: [1.5, 1], rice: [2.4, 0.2], pasta: [0.9, 0.8], oats: [8, 1],
+  black_beans: [18, 1], chickpeas: [17, 6], canned_tomato: [5, 15], coconut_milk: [5, 8], curry_paste: [0.5, 1],
+  peanut_butter: [1, 1.5], frozen_peas: [7, 6], soy_sauce: [0.1, 0.1], honey: [0, 17], cumin: [0.2, 0], chili_powder: [0.9, 0.2],
+  quinoa: [12, 1], lentils: [20, 4], rice_noodles: [0.5, 0], zucchini: [2, 5], cauliflower: [2, 2], corn: [3.6, 7],
+  mozzarella: [0, 1], pita: [1.3, 0.5], salsa: [4, 10], bbq_sauce: [0.1, 6], broth: [0, 1], paprika: [0.8, 0.2],
+  mushrooms: [0.3, 0.5], kale: [1.1, 0.3], cabbage: [2, 3], pineapple: [2.3, 16], cashews: [4.6, 8], breadcrumbs: [5, 6],
+  green_beans: [3, 3.3], hummus: [15, 0.7], garam_masala: [0.4, 0], tempeh: [0.5, 0], edamame: [8, 3.4], eggplant: [15, 13],
+  halloumi: [0, 0.5], cream_cheese: [0, 1], cream: [0, 6.5], olives: [4, 0], tahini: [1.4, 0], maple: [0, 12], paneer: [0, 0.5],
+  turmeric: [0.7, 0.1], parsley: [2, 0.5], dill: [0.4, 0],
+};

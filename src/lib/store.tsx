@@ -2,7 +2,7 @@
 // Later, accounts and sync can be added here without touching the screens.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { defaultPrefs } from './logic';
+import { DAILY_CAL, defaultPrefs, NUTRITION_LEVELS, snap, type NutKey } from './logic';
 import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
@@ -36,12 +36,16 @@ function normalize(raw: unknown): AppState {
 /** "No red meat" used to be a diet. It is now just beef and pork in the leave-out list. */
 /** Old goal chips become the new nutrition limits; keto becomes a diet; Mediterranean is only a cuisine. */
 function migratePrefs(p: Prefs): Prefs {
+  // Older numbers snap to the new steps; an old per-meal calorie cap becomes a daily goal.
+  const steps = (k: NutKey) => NUTRITION_LEVELS.find((x) => x[0] === k)![4].map((x) => x[1]);
+  p = { ...p, minProt: snap(p.minProt, steps('minProt')), maxCarb: snap(p.maxCarb, steps('maxCarb')), maxFat: snap(p.maxFat, steps('maxFat')) };
+  if (p.maxCal && !p.dailyCal) p = { ...p, dailyCal: snap(p.maxCal / 0.33, DAILY_CAL), maxCal: 0 };
   const g = p.goals || [];
   if (g.length) {
     p = { ...p, goals: [] };
-    if (g.includes('hp') && !p.minProt) p.minProt = 25;
+    if (g.includes('hp') && !p.minProt) p.minProt = 35;
     if (g.includes('loC') && !p.maxCarb) p.maxCarb = 30;
-    if (g.includes('loF') && !p.maxFat) p.maxFat = 20;
+    if (g.includes('loF') && !p.maxFat) p.maxFat = 25;
     if (g.includes('keto')) p.maxCarb = 15;
   }
   if ((p.diet as string) === 'keto') p = { ...p, diet: 'any', maxCarb: 15 };

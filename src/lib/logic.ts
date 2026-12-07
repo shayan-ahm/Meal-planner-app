@@ -1,5 +1,6 @@
 // Recipe facts, preference filtering, grocery list maths and cooking helpers.
 // Ported from the Forkcast prototype. Pure functions: no React, no storage.
+import { FIBER_SUGAR } from '../data/fiber';
 import {
   ABOUT, AISLES, AVOID_KEYWORDS, AVOID_TAGS, DIET_TAGS, INGREDIENTS, META,
   NUTRITION, PROTEINS, RECIPES, SUBS,
@@ -14,7 +15,7 @@ export const ing = (id: string): Ingredient | null => {
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 export const recipe = (id: string) => BY_ID.get(id);
 
-export type Macro = { kcal: number; prot: number; carb: number; fat: number };
+export type Macro = { kcal: number; prot: number; carb: number; fat: number; fib: number; sug: number };
 export type Info = {
   avoids: Set<string>;
   veg: boolean;
@@ -69,14 +70,16 @@ export function info(r: Recipe): Info {
   let protein = 'Veggie-packed';
   for (const [lab, rx] of PROTEINS) if (names.some((n) => rx.test(n))) { protein = lab; break; }
 
-  const nu = [0, 0, 0, 0];
+  const nu = [0, 0, 0, 0, 0, 0];
   let known = 0;
   for (const [id, q] of r.i) {
     const n = NUTRITION[id];
     if (n) { known++; for (let k = 0; k < 4; k++) nu[k] += (n[k] * q) / 2; }
+    const fs = FIBER_SUGAR[id];
+    if (fs) { nu[4] += (fs[0] * q) / 2; nu[5] += (fs[1] * q) / 2; }
   }
   const macro = known >= Math.max(1, r.i.length * 0.6)
-    ? { kcal: Math.round(nu[0] / 10) * 10, prot: Math.round(nu[1]), carb: Math.round(nu[2]), fat: Math.round(nu[3]) }
+    ? { kcal: Math.round(nu[0] / 10) * 10, prot: Math.round(nu[1]), carb: Math.round(nu[2]), fat: Math.round(nu[3]), fib: Math.round(nu[4]), sug: Math.round(nu[5]) }
     : null;
   // Labels use share of calories so a small snack can't pass as "high protein" or "low carb".
   const share = (g: number, kcalPerG: number) => (macro && macro.kcal ? (g * kcalPerG) / macro.kcal : 0);
@@ -107,7 +110,7 @@ export function info(r: Recipe): Info {
 
 export const defaultPrefs = (): Prefs => ({
   units: 'metric', diet: 'any', avoid: [], eq: ['Stovetop', 'Oven', 'Air fryer', 'Microwave'],
-  maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0, minProt: 0, maxCarb: 0, maxFat: 0,
+  maxT: 0, cui: [], goals: [], maxCal: 0, maxIng: 0, minProt: 0, maxCarb: 0, maxFat: 0, minFib: 0, maxSug: 0, dailyCal: 0, mealsDay: 3,
 });
 
 /**
@@ -119,22 +122,23 @@ export const DIET_CHOICES: [string, string, string][] = [
 ];
 export const dietOn = (P: Prefs, k: string) => P.diet === k;
 export const toggleDiet = (P: Prefs, k: string): Prefs => ({ ...P, diet: k as Prefs['diet'] });
-/** Per-serving nutrition limits: [field, label, unit, options]. 0 = any. */
-export const NUTRITION_LIMITS: ['maxCal' | 'minProt' | 'maxCarb' | 'maxFat', string, string, number[]][] = [
-  ['maxCal', 'Calories, at most', 'kcal', [500, 600, 750]],
-  ['minProt', 'Protein, at least', 'g', [25, 35, 45]],
-  ['maxCarb', 'Carbs, at most', 'g', [15, 30, 50, 75]],
-  ['maxFat', 'Fat, at most', 'g', [20, 30]],
+export type NutKey = 'minProt' | 'maxCarb' | 'maxFat' | 'minFib' | 'maxSug';
+/**
+ * Nutrition as plain words. "Normal" (0) means no limit; each other step is a per-serving limit.
+ * [field, name, unit, at least?, steps as [label, grams]]
+ */
+export const NUTRITION_LEVELS: [NutKey, string, string, boolean, [string, number][]][] = [
+  ['minProt', 'Protein', 'g', true, [['More', 35], ['Lots', 45]]],
+  ['maxCarb', 'Carbs', 'g', false, [['Less', 50], ['Low', 30], ['Keto', 15]]],
+  ['maxFat', 'Fat', 'g', false, [['Less', 25], ['Low', 15]]],
+  ['minFib', 'Fiber', 'g', true, [['More', 8], ['Lots', 12]]],
+  ['maxSug', 'Sugar', 'g', false, [['Less', 10], ['Low', 6]]],
 ];
-type Limits = Pick<Prefs, 'maxCal' | 'minProt' | 'maxCarb' | 'maxFat'>;
-/** One-tap starting points for the nutrition limits. Keto = carbs 15g or less. */
-export const NUTRITION_PRESETS: [string, string, Limits][] = [
-  ['💪 High protein', 'hp', { maxCal: 0, minProt: 35, maxCarb: 0, maxFat: 0 }],
-  ['🥑 Low carb', 'loC', { maxCal: 0, minProt: 0, maxCarb: 30, maxFat: 0 }],
-  ['🥩 Keto', 'keto', { maxCal: 0, minProt: 0, maxCarb: 15, maxFat: 0 }],
-  ['🍃 Light', 'light', { maxCal: 500, minProt: 0, maxCarb: 0, maxFat: 20 }],
-];
-export const presetOn = (P: Prefs, l: Limits) => P.maxCal === l.maxCal && P.minProt === l.minProt && P.maxCarb === l.maxCarb && P.maxFat === l.maxFat;
+export const DAILY_CAL = [1500, 1800, 2000, 2500];
+/** Calories allowed per meal from a daily goal: a fair share of the day (snacks leave a little room), plus 10%. */
+export const mealCal = (P: Prefs) => (P.dailyCal ? Math.round((P.dailyCal * (P.mealsDay === 2 ? 0.45 : 0.3) * 1.1) / 10) * 10 : 0);
+/** Snap a number to the nearest allowed step (used when older saves had other numbers). */
+export const snap = (v: number, steps: number[]) => (v ? steps.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : 0);
 /** Leave-out items that the chosen diet already rules out, so they aren't offered twice. */
 export const COVERED_BY_DIET: Record<string, string[]> = {
   pescatarian: ['beef', 'pork'],
@@ -149,10 +153,11 @@ export function prefSummary(P: Prefs, avoidNames: Record<string, string>): strin
   const covered = COVERED_BY_DIET[P.diet] || [];
   for (const a of P.avoid) if (!covered.includes(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
   if (P.maxT) out.push(`${P.maxT} min or less`);
-  if (P.maxCal) out.push(`Up to ${P.maxCal} kcal`);
-  if (P.minProt) out.push(`${P.minProt}g+ protein`);
-  if (P.maxCarb) out.push(P.maxCarb <= 15 ? 'Keto' : `Up to ${P.maxCarb}g carbs`);
-  if (P.maxFat) out.push(`Up to ${P.maxFat}g fat`);
+  if (P.dailyCal) out.push(`Up to ${mealCal(P)} kcal`);
+  for (const [k, name, , , steps] of NUTRITION_LEVELS) {
+    const st = steps.find((x) => x[1] === P[k]);
+    if (st) out.push(st[0] === 'Keto' ? 'Keto' : `${st[0]} ${name.toLowerCase()}`);
+  }
   if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
   return out;
 }
@@ -168,12 +173,15 @@ export function fits(r: Recipe, P: Prefs): boolean {
   if (!f.eq.every((e) => e === 'No cooking' || P.eq.includes(e))) return false;
   if (P.maxT && r.t > P.maxT) return false;
   const m = f.macro;
-  if ((P.maxCal || P.minProt || P.maxCarb || P.maxFat) && !m) return false;
+  const cal = mealCal(P);
+  if ((cal || P.minProt || P.maxCarb || P.maxFat || P.minFib || P.maxSug) && !m) return false;
   if (m) {
-    if (P.maxCal && m.kcal > P.maxCal) return false;
+    if (cal && m.kcal > cal) return false;
     if (P.minProt && m.prot < P.minProt) return false;
     if (P.maxCarb && m.carb > P.maxCarb) return false;
     if (P.maxFat && m.fat > P.maxFat) return false;
+    if (P.minFib && m.fib < P.minFib) return false;
+    if (P.maxSug && m.sug > P.maxSug) return false;
   }
   return true;
 }
@@ -187,6 +195,8 @@ export function prefRank(r: Recipe, P: Prefs): number {
     if (P.minProt) s -= f.macro.prot;
     if (P.maxCarb) s += f.macro.carb;
     if (P.maxFat) s += f.macro.fat;
+    if (P.minFib) s -= f.macro.fib * 3;
+    if (P.maxSug) s += f.macro.sug * 2;
   }
   return s;
 }

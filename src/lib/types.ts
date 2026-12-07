@@ -44,6 +44,11 @@ export type Prefs = {
   minProt: number;
   maxCarb: number;
   maxFat: number;
+  minFib: number;
+  maxSug: number;
+  /** Daily calorie goal (0 = not set) and meals a day; per-meal calories come from these. */
+  dailyCal: number;
+  mealsDay: number;
 };
 
 export type Extra = { name: string; done?: boolean };

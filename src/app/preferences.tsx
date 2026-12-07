@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
-import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_LIMITS, NUTRITION_PRESETS, presetOn } from '../lib/logic';
+import { COVERED_BY_DIET, defaultPrefs, DAILY_CAL, fits, mealCal, NUTRITION_LEVELS } from '../lib/logic';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, Stepper, T, tap } from '../ui/kit';
@@ -108,19 +108,33 @@ export default function Preferences() {
           <DietPicker prefs={P} onChange={setP} />
         </Card>
 
-        <Card icon="nutrition" title="Nutrition" hint="Per serving. Tap a shortcut, then fine-tune.">
-          <Chips>
-            {NUTRITION_PRESETS.map(([label, k, l]) => {
-              const on = presetOn(P, l);
-              return <Chip key={k} label={label} on={on} onPress={() => set(on ? { maxCal: 0, minProt: 0, maxCarb: 0, maxFat: 0 } : l)} />;
-            })}
-          </Chips>
-          {NUTRITION_LIMITS.map(([k, label, unit, opts]) => (
-            <View key={k} style={{ gap: 8 }}>
-              <Sub>{label}</Sub>
-              <Segments value={P[k]} onChange={(v) => set({ [k]: v })} options={[[0, 'Any'], ...opts.map((n): [number, string] => [n, `${n}${unit === 'g' ? 'g' : ''}`])]} />
+        <Card icon="nutrition" title="Nutrition" hint="Normal is fine for most people. Change only what matters to you.">
+          <View style={s.levelHead}>
+            <Sub>Daily calories</Sub>
+            {!P.dailyCal && <Text style={[s.note, { color: C.muted }]}>Not sure? Leave it on Normal</Text>}
+          </View>
+          <Segments value={P.dailyCal} onChange={(v) => set({ dailyCal: v })} options={[[0, 'Normal'], ...DAILY_CAL.map((n): [number, string] => [n, n.toLocaleString('en-US')])]} />
+          {P.dailyCal > 0 && (
+            <View style={{ gap: 6 }}>
+              <View style={s.levelHead}>
+                <Sub>Main meals a day</Sub>
+                <Text style={s.note}>Up to {mealCal(P)} kcal a serving</Text>
+              </View>
+              <Segments value={P.mealsDay} onChange={(v) => set({ mealsDay: v })} options={[[2, '2'], [3, '3']]} />
             </View>
-          ))}
+          )}
+          {NUTRITION_LEVELS.map(([k, name, unit, least, steps]) => {
+            const st = steps.find((x) => x[1] === P[k]);
+            return (
+              <View key={k} style={{ gap: 6 }}>
+                <View style={s.levelHead}>
+                  <Sub>{name}</Sub>
+                  {!!st && <Text style={s.note}>{least ? `${st[1]}${unit} or more` : `${st[1]}${unit} or less`} a serving</Text>}
+                </View>
+                <Segments value={P[k]} onChange={(v) => set({ [k]: v })} options={[[0, 'Normal'], ...steps.map(([l, v]): [number, string] => [v, l])]} />
+              </View>
+            );
+          })}
         </Card>
 
         <Card icon="close-circle" title="Leave out" hint="Allergies and foods you don’t eat. Meals with these are always hidden.">
@@ -188,5 +202,7 @@ const s = StyleSheet.create({
   segText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
   segTextOn: { color: C.leafInk, fontFamily: F.semibold },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 8, paddingHorizontal: 16, paddingTop: 10, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line },
+  note: { fontFamily: F.body, fontSize: 12, color: C.leaf },
+  levelHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   count: { fontFamily: F.medium, fontSize: 13, color: C.muted, textAlign: 'center' },
 });
