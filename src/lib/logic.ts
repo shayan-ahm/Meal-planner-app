@@ -125,15 +125,15 @@ export const dietOn = (P: Prefs, k: string) => P.diet === k;
 export const toggleDiet = (P: Prefs, k: string): Prefs => ({ ...P, diet: k as Prefs['diet'] });
 export type NutKey = 'minProt' | 'maxCarb' | 'maxFat' | 'minFib' | 'maxSug';
 /**
- * Nutrition as plain words. "Normal" (0) means no limit; each other step is a per-serving limit.
+ * Nutrition as plain words. "Any" (0) means no limit; each other step is a per-serving limit.
  * [field, name, unit, at least?, steps as [label, grams]]
  */
 export const NUTRITION_LEVELS: [NutKey, string, string, boolean, [string, number][]][] = [
-  ['minProt', 'Protein', 'g', true, [['More', 35], ['Lots', 45]]],
-  ['maxCarb', 'Carbs', 'g', false, [['Less', 50], ['Low', 30], ['Keto', 15]]],
-  ['maxFat', 'Fat', 'g', false, [['Less', 25], ['Low', 15]]],
-  ['minFib', 'Fiber', 'g', true, [['More', 8], ['Lots', 12]]],
-  ['maxSug', 'Added sugar', 'g', false, [['Little', 4], ['None', -1]]],
+  ['minProt', 'Protein', 'g', true, [['Some', 25], ['High', 35], ['Very high', 45]]],
+  ['maxCarb', 'Carbs', 'g', false, [['Lower', 50], ['Low', 30], ['Keto', 15]]],
+  ['maxFat', 'Fat', 'g', false, [['Lower', 25], ['Low', 15], ['Very low', 10]]],
+  ['minFib', 'Fiber', 'g', true, [['Some', 5], ['High', 8], ['Very high', 12]]],
+  ['maxSug', 'Added sugar', 'g', false, [['Low', 4], ['None', -1]]],
 ];
 export const DAILY_CAL = [1500, 1800, 2000, 2500];
 /** Calories allowed per meal from a daily goal: a fair share of the day (snacks leave a little room), plus 10%. */

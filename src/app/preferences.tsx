@@ -121,10 +121,9 @@ export default function Preferences() {
           <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
         </Card>
 
-        <Card icon="nutrition" title="Nutrition" hint="Normal means no limit. Change only what matters to you.">
+        <Card icon="nutrition" title="Nutrition" hint="Per serving. Leave on Any if you don’t mind.">
           <View style={s.levelHead}>
             <Sub>Daily calories</Sub>
-            {!P.dailyCal && <Text style={[s.note, { color: C.muted }]}>Not sure? Leave it on Any</Text>}
           </View>
           <Segments value={P.dailyCal} onChange={(v) => set({ dailyCal: v })} options={[[0, 'Any'], ...DAILY_CAL.map((n): [number, string] => [n, n.toLocaleString('en-US')])]} />
           {P.dailyCal > 0 && (
@@ -144,7 +143,7 @@ export default function Preferences() {
                   <Sub>{name}</Sub>
                   {!!st && <Text style={s.note}>{st[1] < 0 ? 'No sweeteners or sweet sauces' : least ? `${st[1]}${unit} or more a serving` : `${st[1]}${unit} or less a serving`}</Text>}
                 </View>
-                <Segments value={P[k]} onChange={(v) => set({ [k]: v })} options={[[0, 'Normal'], ...steps.map(([l, v]): [number, string] => [v, l])]} />
+                <Segments value={P[k]} onChange={(v) => set({ [k]: v })} options={[[0, 'Any'], ...steps.map(([l, v]): [number, string] => [v, l])]} />
               </View>
             );
           })}
