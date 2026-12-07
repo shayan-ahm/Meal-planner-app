@@ -6,10 +6,10 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
-import { defaultPrefs, fits } from '../lib/logic';
+import { COVERED_BY_DIET, defaultPrefs, fits } from '../lib/logic';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../lib/types';
-import { Button, Chip, Muted, Stepper, T, tap } from '../ui/kit';
+import { Button, Chip, Stepper, T, tap } from '../ui/kit';
 import { DietPicker } from '../ui/DietPicker';
 import { C, F, shadow } from '../ui/theme';
 
@@ -50,8 +50,8 @@ function Segments<V extends string | number>({ value, options, onChange }: { val
 }
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-/** Shown once, under Diet, so they aren't listed twice. */
-const IN_DIET = new Set(['gluten', 'dairy']);
+/** One leave-out list, most common first. */
+const LEAVE_OUT = ['beef', 'pork', 'fish', 'shellfish', 'eggs', 'dairy', 'gluten', 'peanuts', 'treenuts', 'soy', 'sesame', 'mushrooms', 'spicy', 'cilantro', 'coconut', 'onion'];
 const AVOID_ICON: Record<string, string> = {
   gluten: '🌾', dairy: '🥛', eggs: '🥚', peanuts: '🥜', treenuts: '🌰', soy: '🫘', sesame: '🌱', fish: '🐟', shellfish: '🦐',
   pork: '🐖', beef: '🐄', mushrooms: '🍄', spicy: '🌶️', cilantro: '🌿', coconut: '🥥', onion: '🧅',
@@ -77,6 +77,7 @@ export default function Preferences() {
     update((st) => ({ ...st, prefs: P, hh, plan: applyAll ? st.plan.map((p) => ({ ...p, s: hh })) : st.plan }));
     router.back();
   };
+  const covered = COVERED_BY_DIET[P.diet] || [];
   const avoidChip = ([k, l]: [string, string, string]) => (
     <Chip key={k} label={`${AVOID_ICON[k] || ''} ${l}`.trim()} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />
   );
@@ -105,26 +106,20 @@ export default function Preferences() {
 
         <Card icon="leaf" title="Diet">
           <DietPicker prefs={P} onChange={setP} />
-        </Card>
-
-        <Card icon="shield-checkmark" title="Allergies and dislikes" hint="Meals with these are always hidden.">
-          <Sub>Allergies</Sub>
-          <Chips>{AVOID.filter((x) => x[2] === 'a' && !IN_DIET.has(x[0])).map(avoidChip)}</Chips>
-          <Muted style={{ fontSize: 12 }}>Gluten-free and dairy-free are under Diet above.</Muted>
-          <Sub>Foods I don’t eat</Sub>
-          <Chips>{AVOID.filter((x) => x[2] === 'd').map(avoidChip)}</Chips>
-        </Card>
-
-        <Card icon="timer" title="Time and effort">
-          <Sub>Time to cook</Sub>
-          <Segments value={P.maxT} onChange={(v) => set({ maxT: v })} options={[[0, 'Any'], [20, '20 min'], [30, '30 min'], [45, '45 min']]} />
-          <Sub>Ingredients to buy</Sub>
-          <Segments value={P.maxIng} onChange={(v) => set({ maxIng: v })} options={[[0, 'Any'], [5, '5 or fewer'], [7, '7 or fewer']]} />
           <Sub>Calories per serving</Sub>
           <Segments value={P.maxCal} onChange={(v) => set({ maxCal: v })} options={[[0, 'Any'], [400, '400'], [500, '500'], [600, '600'], [750, '750']]} />
         </Card>
 
-        <Card icon="flame" title="My kitchen has">
+        <Card icon="close-circle" title="Leave out" hint="Allergies and foods you don’t eat. Meals with these are always hidden.">
+          <Chips>{LEAVE_OUT.filter((k) => !covered.includes(k)).map((k) => avoidChip(AVOID.find((x) => x[0] === k)!))}</Chips>
+        </Card>
+
+        <Card icon="timer" title="Quick and easy">
+          <Sub>Time to cook</Sub>
+          <Segments value={P.maxT} onChange={(v) => set({ maxT: v })} options={[[0, 'Any'], [20, '20 min'], [30, '30 min'], [45, '45 min']]} />
+          <Sub>Ingredients to buy</Sub>
+          <Segments value={P.maxIng} onChange={(v) => set({ maxIng: v })} options={[[0, 'Any'], [5, '5 or fewer'], [7, '7 or fewer']]} />
+          <Sub>My kitchen has</Sub>
           <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
         </Card>
 

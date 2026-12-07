@@ -1,16 +1,16 @@
-// Diet choices in three small groups, shared by Preferences and the first-run setup.
+// Diet choices in small groups, shared by Preferences and the first-run setup.
 import { StyleSheet, Text, View } from 'react-native';
 import { DIET_GROUPS, dietChoice, dietOn, toggleDiet } from '../lib/logic';
 import type { Prefs } from '../lib/types';
 import { Chip } from './kit';
 import { C, F } from './theme';
 
-export function DietPicker({ prefs, onChange, center }: { prefs: Prefs; onChange: (p: Prefs) => void; center?: boolean }) {
+export function DietPicker({ prefs, onChange, center, groups = DIET_GROUPS.length }: { prefs: Prefs; onChange: (p: Prefs) => void; center?: boolean; groups?: number }) {
   return (
     <View style={{ gap: 14 }}>
-      {DIET_GROUPS.map((g) => (
+      {DIET_GROUPS.slice(0, groups).map((g) => (
         <View key={g.title} style={{ gap: 8 }}>
-          <Text style={[s.sub, center && { textAlign: 'center' }]}>{g.title} <Text style={s.hint}>· {g.hint}</Text></Text>
+          {groups > 1 && <Text style={[s.sub, center && { textAlign: 'center' }]}>{g.title} <Text style={s.hint}>· {g.hint}</Text></Text>}
           <View style={[s.chips, center && { justifyContent: 'center' }]}>
             {g.keys.map((k) => {
               const [, l, e] = dietChoice(k);

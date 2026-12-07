@@ -80,10 +80,10 @@ export default function Welcome() {
               <Stepper value={state.hh} label={`${state.hh} ${state.hh === 1 ? 'person' : 'people'}`} onChange={(v) => update((x) => ({ ...x, hh: v }))} />
             </View>
             <View style={s.q}>
-              <Text style={s.qTitle}>Any diet?</Text>
-              <DietPicker center prefs={P} onChange={(np) => update((x) => ({ ...x, prefs: np }))} />
+              <Text style={s.qTitle}>What do you eat?</Text>
+              <DietPicker center groups={1} prefs={P} onChange={(np) => update((x) => ({ ...x, prefs: np }))} />
             </View>
-            <Button title="Allergies or foods you avoid?" kind="link" onPress={() => router.push('/preferences')} />
+            <Button title="Allergies, foods you avoid, goals" kind="link" onPress={() => router.push('/preferences')} />
           </View>
         )}
         <Text style={s.hint}>{st.hint}</Text>

@@ -111,39 +111,37 @@ export const defaultPrefs = (): Prefs => ({
 });
 
 /**
- * One "Diet" list. Vegetarian, vegan, pescatarian and no red meat are one-at-a-time
- * (tapping one swaps the other off). The rest can be combined: gluten-free and
- * dairy-free use the allergy list, the others are nutrition goals.
+ * Diet is two plain groups: how you eat (pick one) and goals (pick any).
+ * Things to leave out (allergies, pork, gluten...) live in one separate list, P.avoid,
+ * so nothing is offered twice.
  */
 export const DIET_CHOICES: [string, string, string][] = [
-  ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'], ['pescatarian', 'Pescatarian', '🐟'], ['flexitarian', 'No red meat', '🍗'],
-  ['keto', 'Keto', '🥓'], ['loC', 'Low carb', '🥑'], ['hp', 'High protein', '💪'], ['loF', 'Low fat', '🍃'],
-  ['gluten', 'Gluten-free', '🌾'], ['dairy', 'Dairy-free', '🥥'], ['med', 'Mediterranean', '🫒'],
+  ['any', 'Everything', '🍽️'], ['pescatarian', 'Pescatarian', '🐟'], ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'],
+  ['hp', 'High protein', '💪'], ['loC', 'Low carb', '🥑'], ['keto', 'Keto', '🥩'], ['loF', 'Low fat', '🍃'],
 ];
-/** Diet choices in three plain groups: how you eat (pick one), goals (any), and free-from (any). */
-export const DIET_GROUPS: { title: string; hint: string; one?: boolean; keys: string[] }[] = [
-  { title: 'I eat', hint: 'Pick one', one: true, keys: ['any', 'flexitarian', 'pescatarian', 'vegetarian', 'vegan'] },
-  { title: 'My goals', hint: 'Pick any', keys: ['hp', 'loC', 'keto', 'loF', 'med'] },
-  { title: 'Free from', hint: 'Pick any', keys: ['gluten', 'dairy'] },
+export const DIET_GROUPS: { title: string; hint: string; keys: string[] }[] = [
+  { title: 'I eat', hint: 'Pick one', keys: ['any', 'pescatarian', 'vegetarian', 'vegan'] },
+  { title: 'My goals', hint: 'Pick any', keys: ['hp', 'loC', 'keto', 'loF'] },
 ];
-const ANY_DIET: [string, string, string] = ['any', 'Everything', '🍽️'];
-export const dietChoice = (k: string) => (k === 'any' ? ANY_DIET : DIET_CHOICES.find((c) => c[0] === k)!);
-const MAIN_DIETS = new Set(['vegetarian', 'vegan', 'pescatarian', 'flexitarian']);
-const PLAN_AVOIDS = new Set(['gluten', 'dairy']);
+export const dietChoice = (k: string) => DIET_CHOICES.find((c) => c[0] === k)!;
+const MAIN_DIETS = new Set(['any', 'vegetarian', 'vegan', 'pescatarian']);
 const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-export const dietOn = (P: Prefs, k: string) =>
-  k === 'any' ? P.diet === 'any' : MAIN_DIETS.has(k) ? P.diet === k : (PLAN_AVOIDS.has(k) ? P.avoid : P.goals).includes(k);
-export const toggleDiet = (P: Prefs, k: string): Prefs => {
-  if (k === 'any') return { ...P, diet: 'any' };
-  if (MAIN_DIETS.has(k)) return { ...P, diet: P.diet === k ? 'any' : (k as Prefs['diet']) };
-  return PLAN_AVOIDS.has(k) ? { ...P, avoid: flip(P.avoid, k) } : { ...P, goals: flip(P.goals, k) };
+export const dietOn = (P: Prefs, k: string) => (MAIN_DIETS.has(k) ? P.diet === k : P.goals.includes(k));
+export const toggleDiet = (P: Prefs, k: string): Prefs =>
+  MAIN_DIETS.has(k) ? { ...P, diet: k as Prefs['diet'] } : { ...P, goals: flip(P.goals, k) };
+/** Leave-out items that the chosen diet already rules out, so they aren't offered twice. */
+export const COVERED_BY_DIET: Record<string, string[]> = {
+  pescatarian: ['beef', 'pork'],
+  vegetarian: ['beef', 'pork', 'fish', 'shellfish'],
+  vegan: ['beef', 'pork', 'fish', 'shellfish', 'eggs', 'dairy'],
 };
 
 /** Short words for what the person has set, for a one-line summary. Empty means nothing set. */
 export function prefSummary(P: Prefs, avoidNames: Record<string, string>): string[] {
   const out: string[] = [];
-  for (const [k, l, e] of DIET_CHOICES) if (dietOn(P, k)) out.push(`${e} ${l}`);
-  for (const a of P.avoid) if (!PLAN_AVOIDS.has(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
+  for (const [k, l, e] of DIET_CHOICES) if (k !== 'any' && dietOn(P, k)) out.push(`${e} ${l}`);
+  const covered = COVERED_BY_DIET[P.diet] || [];
+  for (const a of P.avoid) if (!covered.includes(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
   if (P.maxT) out.push(`${P.maxT} min or less`);
   if (P.maxCal) out.push(`Up to ${P.maxCal} kcal`);
   if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
@@ -156,7 +154,6 @@ export function fits(r: Recipe, P: Prefs): boolean {
   if (P.diet === 'vegetarian' && !f.veg) return false;
   if (P.diet === 'vegan' && !f.vegan) return false;
   if (P.diet === 'pescatarian' && !(f.veg || f.pesc)) return false;
-  if (P.diet === 'flexitarian' && (f.avoids.has('beef') || f.avoids.has('pork'))) return false;
   for (const a of P.avoid) if (f.avoids.has(a)) return false;
   if (P.maxIng && r.i.filter(([id]) => !ing(id)?.staple).length > P.maxIng) return false;
   if (!f.eq.every((e) => e === 'No cooking' || P.eq.includes(e))) return false;

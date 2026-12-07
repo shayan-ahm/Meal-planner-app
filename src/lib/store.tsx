@@ -3,7 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { defaultPrefs } from './logic';
-import type { AppState, PastSet, PlanEntry, Recipe } from './types';
+import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
 
@@ -29,8 +29,16 @@ function normalize(raw: unknown): AppState {
     pickN: typeof s.pickN === 'number' ? s.pickN : d.pickN,
     // Older saves had no hearts: start with the meals rated 4 or 5 stars.
     favs: Array.isArray(s.favs) ? s.favs : Object.entries(s.reviews || {}).filter(([, v]) => v.stars >= 4).map(([k]) => k),
-    prefs: { ...d.prefs, ...(s.prefs || {}) },
+    prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
+}
+
+/** "No red meat" used to be a diet. It is now just beef and pork in the leave-out list. */
+/** "Mediterranean" was a goal too; it is now only a cuisine. */
+function migratePrefs(p: Prefs): Prefs {
+  if (p.goals.includes('med')) p = { ...p, goals: p.goals.filter((g) => g !== 'med') };
+  if ((p.diet as string) !== 'flexitarian') return p;
+  return { ...p, diet: 'any', avoid: [...new Set([...p.avoid, 'beef', 'pork'])] };
 }
 
 type Update = (fn: (s: AppState) => AppState) => void;
