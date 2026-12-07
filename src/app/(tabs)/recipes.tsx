@@ -25,8 +25,7 @@ export default function Recipes() {
   }, [params.cat]));
   const [all, setAll] = useState(false);
   const P = state.prefs;
-  // "My favourites" goes first once there are any.
-  // "My favourites" always comes first, so people can find their saved meals in one tap.
+  // "My favourites" comes first, and only once there is at least one.
   const cats = useMemo(() => [...CATEGORIES.filter(([k]) => k === 'fav'), ...CATEGORIES.filter(([k]) => k !== 'fav')], []);
   // New random order every time the Recipes tab opens, so people see variety.
   const [seed, setSeed] = useState(recipeSeed);
@@ -39,7 +38,7 @@ export default function Recipes() {
     const pool = RECIPES.filter((r) => all || fits(r, P));
     return Object.fromEntries(cats.map(([k]) => [k, pool.filter((r) => matchCategory(r, k, fav)).length]));
   }, [cats, all, P, state.favs]);
-  const shown = cats.filter(([k]) => counts[k] > 0 || k === cat || k === 'fav');
+  const shown = cats.filter(([k]) => (k === 'fav' ? state.favs.length > 0 : counts[k] > 0) || k === cat);
 
   const list = useMemo(() => {
     const fav = (id: string) => state.favs.includes(id);
