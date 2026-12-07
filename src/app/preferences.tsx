@@ -83,7 +83,7 @@ export default function Preferences() {
     ...(P.dailyCal ? [`${P.dailyCal.toLocaleString('en-US')} kcal a day`] : []),
     ...NUTRITION_LEVELS.flatMap(([k, name, , , steps]) => {
       const st = steps.find((x) => x[1] === P[k]);
-      return st ? [st[0] === 'Keto' ? 'Keto' : `${st[0]} ${name.toLowerCase()}`] : [];
+      return st ? [st[0] === 'Keto' ? 'Keto' : st[0] === 'None' ? `No ${name.toLowerCase()}` : `${st[0]} ${name.toLowerCase()}`] : [];
     }),
   ];
   const [nutOpen, setNutOpen] = useState(nutSummary.length > 0);
@@ -126,9 +126,9 @@ export default function Preferences() {
           ) : (<>
           <View style={s.levelHead}>
             <Sub>Daily calories</Sub>
-            {!P.dailyCal && <Text style={[s.note, { color: C.muted }]}>Not sure? Leave it on Normal</Text>}
+            {!P.dailyCal && <Text style={[s.note, { color: C.muted }]}>Not sure? Leave it on Any</Text>}
           </View>
-          <Segments value={P.dailyCal} onChange={(v) => set({ dailyCal: v })} options={[[0, 'Normal'], ...DAILY_CAL.map((n): [number, string] => [n, n.toLocaleString('en-US')])]} />
+          <Segments value={P.dailyCal} onChange={(v) => set({ dailyCal: v })} options={[[0, 'Any'], ...DAILY_CAL.map((n): [number, string] => [n, n.toLocaleString('en-US')])]} />
           {P.dailyCal > 0 && (
             <View style={{ gap: 6 }}>
               <View style={s.levelHead}>
@@ -144,7 +144,7 @@ export default function Preferences() {
               <View key={k} style={{ gap: 6 }}>
                 <View style={s.levelHead}>
                   <Sub>{name}</Sub>
-                  {!!st && <Text style={s.note}>{least ? `${st[1]}${unit} or more` : `${st[1]}${unit} or less`} a serving</Text>}
+                  {!!st && <Text style={s.note}>{st[1] < 0 ? 'No sweeteners or sweet sauces' : least ? `${st[1]}${unit} or more a serving` : `${st[1]}${unit} or less a serving`}</Text>}
                 </View>
                 <Segments value={P[k]} onChange={(v) => set({ [k]: v })} options={[[0, 'Normal'], ...steps.map(([l, v]): [number, string] => [v, l])]} />
               </View>

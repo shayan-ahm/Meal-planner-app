@@ -14,3 +14,6 @@ export const FIBER_SUGAR: Record<string, [number, number]> = {
   halloumi: [0, 0.5], cream_cheese: [0, 1], cream: [0, 6.5], olives: [4, 0], tahini: [1.4, 0], maple: [0, 12], paneer: [0, 0.5],
   turmeric: [0.7, 0.1], parsley: [2, 0.5], dill: [0.4, 0],
 };
+
+/** Added sugar (grams) per unit: sweeteners and sweet sauces only. Natural sugar in fruit, milk and vegetables isn't counted. */
+export const ADDED_SUGAR: Record<string, number> = { honey: 17, maple: 12, bbq_sauce: 6 };

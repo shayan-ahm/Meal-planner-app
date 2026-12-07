@@ -1,6 +1,6 @@
 // Recipe facts, preference filtering, grocery list maths and cooking helpers.
 // Ported from the Forkcast prototype. Pure functions: no React, no storage.
-import { FIBER_SUGAR } from '../data/fiber';
+import { ADDED_SUGAR, FIBER_SUGAR } from '../data/fiber';
 import {
   ABOUT, AISLES, AVOID_KEYWORDS, AVOID_TAGS, DIET_TAGS, INGREDIENTS, META,
   NUTRITION, PROTEINS, RECIPES, SUBS,
@@ -15,7 +15,7 @@ export const ing = (id: string): Ingredient | null => {
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 export const recipe = (id: string) => BY_ID.get(id);
 
-export type Macro = { kcal: number; prot: number; carb: number; fat: number; fib: number; sug: number };
+export type Macro = { kcal: number; prot: number; carb: number; fat: number; fib: number; sug: number; added: number };
 export type Info = {
   avoids: Set<string>;
   veg: boolean;
@@ -70,16 +70,17 @@ export function info(r: Recipe): Info {
   let protein = 'Veggie-packed';
   for (const [lab, rx] of PROTEINS) if (names.some((n) => rx.test(n))) { protein = lab; break; }
 
-  const nu = [0, 0, 0, 0, 0, 0];
+  const nu = [0, 0, 0, 0, 0, 0, 0];
   let known = 0;
   for (const [id, q] of r.i) {
     const n = NUTRITION[id];
     if (n) { known++; for (let k = 0; k < 4; k++) nu[k] += (n[k] * q) / 2; }
     const fs = FIBER_SUGAR[id];
     if (fs) { nu[4] += (fs[0] * q) / 2; nu[5] += (fs[1] * q) / 2; }
+    if (ADDED_SUGAR[id]) nu[6] += (ADDED_SUGAR[id] * q) / 2;
   }
   const macro = known >= Math.max(1, r.i.length * 0.6)
-    ? { kcal: Math.round(nu[0] / 10) * 10, prot: Math.round(nu[1]), carb: Math.round(nu[2]), fat: Math.round(nu[3]), fib: Math.round(nu[4]), sug: Math.round(nu[5]) }
+    ? { kcal: Math.round(nu[0] / 10) * 10, prot: Math.round(nu[1]), carb: Math.round(nu[2]), fat: Math.round(nu[3]), fib: Math.round(nu[4]), sug: Math.round(nu[5]), added: Math.round(nu[6]) }
     : null;
   // Labels use share of calories so a small snack can't pass as "high protein" or "low carb".
   const share = (g: number, kcalPerG: number) => (macro && macro.kcal ? (g * kcalPerG) / macro.kcal : 0);
@@ -132,7 +133,7 @@ export const NUTRITION_LEVELS: [NutKey, string, string, boolean, [string, number
   ['maxCarb', 'Carbs', 'g', false, [['Less', 50], ['Low', 30], ['Keto', 15]]],
   ['maxFat', 'Fat', 'g', false, [['Less', 25], ['Low', 15]]],
   ['minFib', 'Fiber', 'g', true, [['More', 8], ['Lots', 12]]],
-  ['maxSug', 'Sugar', 'g', false, [['Less', 10], ['Low', 6]]],
+  ['maxSug', 'Added sugar', 'g', false, [['Little', 4], ['None', -1]]],
 ];
 export const DAILY_CAL = [1500, 1800, 2000, 2500];
 /** Calories allowed per meal from a daily goal: a fair share of the day (snacks leave a little room), plus 10%. */
@@ -156,7 +157,7 @@ export function prefSummary(P: Prefs, avoidNames: Record<string, string>): strin
   if (P.dailyCal) out.push(`Up to ${mealCal(P)} kcal`);
   for (const [k, name, , , steps] of NUTRITION_LEVELS) {
     const st = steps.find((x) => x[1] === P[k]);
-    if (st) out.push(st[0] === 'Keto' ? 'Keto' : `${st[0]} ${name.toLowerCase()}`);
+    if (st) out.push(st[0] === 'Keto' ? 'Keto' : st[0] === 'None' ? `No ${name.toLowerCase()}` : `${st[0]} ${name.toLowerCase()}`);
   }
   if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
   return out;
@@ -181,7 +182,7 @@ export function fits(r: Recipe, P: Prefs): boolean {
     if (P.maxCarb && m.carb > P.maxCarb) return false;
     if (P.maxFat && m.fat > P.maxFat) return false;
     if (P.minFib && m.fib < P.minFib) return false;
-    if (P.maxSug && m.sug > P.maxSug) return false;
+    if (P.maxSug && m.added > Math.max(0, P.maxSug)) return false;
   }
   return true;
 }
@@ -196,7 +197,7 @@ export function prefRank(r: Recipe, P: Prefs): number {
     if (P.maxCarb) s += f.macro.carb;
     if (P.maxFat) s += f.macro.fat;
     if (P.minFib) s -= f.macro.fib * 3;
-    if (P.maxSug) s += f.macro.sug * 2;
+    if (P.maxSug) s += f.macro.added * 2;
   }
   return s;
 }
