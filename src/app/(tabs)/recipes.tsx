@@ -163,16 +163,13 @@ export default function Recipes() {
       {/* Once meals are chosen, the next steps are one tap away. */}
       {chosen > 0 && (
         <View style={s.next}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`My meals, ${chosen} chosen`} hitSlop={6} onPress={() => { tap(); track('next_step_tapped', { to: 'my_meals', meals: chosen }); router.navigate('/'); }} style={({ pressed }) => [s.nextMeals, pressed && { opacity: 0.6 }]}>
-            <View style={s.nextBadge}><Text style={s.nextBadgeText}>{chosen}</Text></View>
-            <View>
-              <Text style={s.nextMealsText}>{chosen === 1 ? 'meal' : 'meals'} chosen</Text>
-              <Text style={s.nextMealsLink}>See my meals ›</Text>
-            </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`My meals, ${chosen} chosen`} onPress={() => { tap(); track('next_step_tapped', { to: 'my_meals', meals: chosen }); router.navigate('/'); }} style={({ pressed }) => [s.nextBtn, s.nextMain, pressed && { opacity: 0.8 }]}>
+            <Ionicons name="restaurant-outline" size={18} color={C.leafInk} />
+            <Text style={[s.nextText, { color: C.leafInk }]}>My meals · {chosen}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Go shopping, ${toGet} to buy`} onPress={() => { tap(); track('next_step_tapped', { to: 'list', meals: chosen }); router.navigate('/list'); }} style={({ pressed }) => [s.nextShop, pressed && { opacity: 0.8 }]}>
-            <Ionicons name="cart-outline" size={18} color={C.leafInk} />
-            <Text style={s.nextShopText}>{toGet ? `Shop · ${toGet} items` : 'Grocery list'}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Grocery list, ${toGet} to buy`} onPress={() => { tap(); track('next_step_tapped', { to: 'list', meals: chosen }); router.navigate('/list'); }} style={({ pressed }) => [s.nextBtn, s.nextSoft, pressed && { opacity: 0.7 }]}>
+            <Ionicons name="cart-outline" size={18} color={C.leaf} />
+            <Text style={[s.nextText, { color: C.leaf }]}>{toGet ? `Shop · ${toGet}` : 'Grocery list'}</Text>
           </Pressable>
         </View>
       )}
@@ -181,14 +178,11 @@ export default function Recipes() {
 }
 
 const s = StyleSheet.create({
-  next: { position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.surface, borderRadius: 16, padding: 8, paddingLeft: 12, ...shadow, shadowOpacity: 0.12, elevation: 6 },
-  nextMeals: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  nextBadge: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center' },
-  nextBadgeText: { fontFamily: F.semibold, fontSize: 13, color: C.leaf },
-  nextMealsText: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
-  nextMealsLink: { fontFamily: F.semibold, fontSize: 12, color: C.leaf },
-  nextShop: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 16 },
-  nextShopText: { fontFamily: F.semibold, fontSize: 15, color: C.leafInk },
+  next: { position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.surface, borderRadius: 16, padding: 8, ...shadow, shadowOpacity: 0.12, elevation: 6 },
+  nextBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, paddingVertical: 12 },
+  nextMain: { backgroundColor: C.leaf },
+  nextSoft: { backgroundColor: C.leafSoft },
+  nextText: { fontFamily: F.semibold, fontSize: 15 },
   search: { borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 12, fontFamily: F.body, fontSize: 15, color: C.ink },
   fitbar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   prefLine: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: C.soft },

@@ -16,8 +16,9 @@ export function TopBar({ children }: { children?: ReactNode }) {
         <Pressable accessibilityRole="button" accessibilityLabel="How it works" hitSlop={6} onPress={() => router.push('/welcome')} style={({ pressed }) => [s.icon, pressed && { opacity: 0.6 }]}>
           <Ionicons name="help" size={20} color={C.leaf} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Settings" hitSlop={6} onPress={() => router.push('/preferences')} style={({ pressed }) => [s.icon, pressed && { opacity: 0.6 }]}>
-          <Ionicons name="options-outline" size={20} color={C.leaf} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Settings" hitSlop={6} onPress={() => router.push('/preferences')} style={({ pressed }) => [s.settings, pressed && { opacity: 0.6 }]}>
+          <Ionicons name="options-outline" size={18} color={C.leaf} />
+          <Text style={s.settingsText}>Settings</Text>
         </Pressable>
       </View>
       {children}
@@ -30,4 +31,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { fontFamily: F.displayBold, fontSize: 27, color: C.ink, letterSpacing: -0.4 },
   icon: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  // Settings is a labelled pill so people notice it and set their diet and dislikes.
+  settings: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: C.leafSoft, borderWidth: 1.5, borderColor: C.leaf, marginLeft: 8 },
+  settingsText: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
 });
