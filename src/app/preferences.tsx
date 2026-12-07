@@ -78,6 +78,15 @@ export default function Preferences() {
     router.back();
   };
   const covered = COVERED_BY_DIET[P.diet] || [];
+  // Nutrition stays one tidy line for people who don't care; it opens for those who do.
+  const nutSummary = [
+    ...(P.dailyCal ? [`${P.dailyCal.toLocaleString('en-US')} kcal a day`] : []),
+    ...NUTRITION_LEVELS.flatMap(([k, name, , , steps]) => {
+      const st = steps.find((x) => x[1] === P[k]);
+      return st ? [st[0] === 'Keto' ? 'Keto' : `${st[0]} ${name.toLowerCase()}`] : [];
+    }),
+  ];
+  const [nutOpen, setNutOpen] = useState(nutSummary.length > 0);
   const avoidChip = ([k, l]: [string, string, string]) => (
     <Chip key={k} label={`${AVOID_ICON[k] || ''} ${l}`.trim()} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />
   );
@@ -108,7 +117,13 @@ export default function Preferences() {
           <DietPicker prefs={P} onChange={setP} />
         </Card>
 
-        <Card icon="nutrition" title="Nutrition" hint="Normal is fine for most people. Change only what matters to you.">
+        <Card icon="nutrition" title="Nutrition" hint={nutOpen ? 'Normal means no limit. Change only what matters to you.' : undefined}>
+          {!nutOpen ? (
+            <Pressable accessibilityRole="button" onPress={() => { tap(); setNutOpen(true); }} style={s.nutClosed}>
+              <Text style={s.nutClosedText} numberOfLines={2}>{nutSummary.length ? nutSummary.join(' · ') : 'Normal. Any meal is fine.'}</Text>
+              <Text style={s.reset}>Adjust</Text>
+            </Pressable>
+          ) : (<>
           <View style={s.levelHead}>
             <Sub>Daily calories</Sub>
             {!P.dailyCal && <Text style={[s.note, { color: C.muted }]}>Not sure? Leave it on Normal</Text>}
@@ -135,6 +150,7 @@ export default function Preferences() {
               </View>
             );
           })}
+          </>)}
         </Card>
 
         <Card icon="close-circle" title="Leave out" hint="Allergies and foods you don’t eat. Meals with these are always hidden.">
@@ -202,6 +218,8 @@ const s = StyleSheet.create({
   segText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
   segTextOn: { color: C.leafInk, fontFamily: F.semibold },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 8, paddingHorizontal: 16, paddingTop: 10, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line },
+  nutClosed: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  nutClosedText: { flex: 1, fontFamily: F.medium, fontSize: 14, color: C.ink },
   note: { fontFamily: F.body, fontSize: 12, color: C.leaf },
   levelHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   count: { fontFamily: F.medium, fontSize: 13, color: C.muted, textAlign: 'center' },
