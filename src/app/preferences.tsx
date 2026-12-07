@@ -105,7 +105,7 @@ export default function Preferences() {
           )}
         </Card>
 
-        <Card icon="leaf" title="Diet" hint="Pick one.">
+        <Card icon="leaf" title="Diet" hint="Pick one. Keto can go with any of them.">
           <DietPicker prefs={P} onChange={setP} />
         </Card>
 

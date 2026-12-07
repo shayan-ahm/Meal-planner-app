@@ -145,6 +145,9 @@ export const nutWord = (n: NutSlider, v: number) => n.words.find(([hi]) => v <= 
 export const nutText = (n: NutSlider, v: number) => `${n.least ? 'At least' : 'Up to'} ${v}${n.unit}`;
 /** Snap a number into a slider's range and step (used for older saves). */
 export const snapTo = (n: NutSlider, v: number) => (v === 0 ? 0 : v < 0 ? -1 : Math.min(n.max, Math.max(n.min, Math.round(v / n.step) * n.step)));
+/** Keto works with any diet above: it is the carb limit set to 15g (anything up to 20g counts as keto). */
+export const ketoOn = (P: Prefs) => P.maxCarb > 0 && P.maxCarb <= 20;
+export const toggleKeto = (P: Prefs): Prefs => ({ ...P, maxCarb: ketoOn(P) ? 0 : 15 });
 /** Leave-out items that the chosen diet already rules out, so they aren't offered twice. */
 export const COVERED_BY_DIET: Record<string, string[]> = {
   pescatarian: ['beef', 'pork'],
