@@ -207,10 +207,23 @@ export default function MyMeals() {
                 <View style={s.top}>
                   <Pressable style={{ flex: 1 }} onPress={open}>
                     <Text style={s.name} numberOfLines={3}>{r.n}</Text>
-                    <Muted>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                   </Pressable>
                   <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
                     <Ionicons name="close" size={20} color={C.muted} />
+                  </Pressable>
+                </View>
+                {/* Time and calories, with a clear way straight into cooking. */}
+                <View style={s.mid}>
+                  <Muted style={{ flex: 1 }} numberOfLines={1}>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
+                  <Pressable
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${e.cooked ? 'Cook again' : 'Cook'} ${r.n}`}
+                    onPress={() => { tap(); track('cook_started', { recipe: r.id, from: 'my_meals', in_plan: true }); router.push(`/cook/${r.id}?s=${e.s}`); }}
+                    style={({ pressed }) => [s.cook, pressed && { opacity: 0.7 }]}
+                  >
+                    <Ionicons name="play" size={13} color={C.leaf} />
+                    <Text style={s.cookText}>{e.cooked ? 'Cook again' : 'Cook'}</Text>
                   </Pressable>
                 </View>
                 <View style={s.bottom}>
@@ -311,6 +324,9 @@ const s = StyleSheet.create({
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   thumb: { width: 104, height: 104, borderRadius: 10 },
   name: { fontFamily: F.display, fontSize: 16, lineHeight: 20, color: C.ink },
+  mid: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  cook: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 12 },
+  cookText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
