@@ -1,9 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
 import { info } from '../lib/logic';
-import { actions, inPlan, isFav, useStore } from '../lib/store';
+import { actions, inPlan, useStore } from '../lib/store';
 import type { Recipe } from '../lib/types';
 import { Photo, Tag, tap } from './kit';
 import { C, F, shadow } from './theme';
@@ -14,7 +13,6 @@ export function RecipeCard({ r }: { r: Recipe }) {
   const f = info(r);
   const added = inPlan(state, r);
   const stars = state.reviews[r.id]?.stars || 0;
-  const fav = isFav(state, r.id);
   const tags = [f.type !== 'Meal' ? f.type : '', f.labels.find((l) => l === 'Vegan' || l === 'Vegetarian') || '', f.keto ? 'Keto' : '', f.hp ? 'High protein' : '']
     .filter(Boolean).slice(0, 2);
   return (
@@ -22,21 +20,11 @@ export function RecipeCard({ r }: { r: Recipe }) {
       <Pressable accessibilityRole="button" accessibilityLabel={`Open ${r.n}`} onPress={() => router.push(`/recipe/${r.id}`)} style={s.card}>
         <Photo r={r} style={s.photo} />
         <View style={s.body}>
-          <Text style={s.title} numberOfLines={2}>{r.n}</Text>
+          <Text style={s.title} numberOfLines={2}>{state.favs.includes(r.id) ? <Text style={{ color: C.warn }}>♥ </Text> : null}{r.n}</Text>
           <Text style={s.facts}>{r.t} min{f.macro ? ` · ${f.macro.kcal} kcal` : ''}</Text>
           {stars > 0 && <Text style={s.stars}>{'★'.repeat(stars)}<Text style={{ color: C.line }}>{'★'.repeat(5 - stars)}</Text></Text>}
           {tags.length > 0 && <View style={s.tags}>{tags.map((t) => <Tag key={t} label={t} alt={t === 'High protein'} />)}</View>}
         </View>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={fav ? `Remove ${r.n} from favourites` : `Add ${r.n} to favourites`}
-        accessibilityState={{ selected: fav }}
-        hitSlop={6}
-        onPress={() => { tap(); track('favourite_toggled', { recipe: r.id, on: !fav, from: 'card' }); update(actions.toggleFav(r.id)); }}
-        style={[s.add, s.heart]}
-      >
-        <Ionicons name={fav ? 'heart' : 'heart-outline'} size={20} color={fav ? C.warn : C.ink} />
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -70,6 +58,5 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3,
   },
   addOn: { backgroundColor: C.leaf },
-  heart: { right: undefined, left: 8, width: 36, height: 36, borderRadius: 18, top: 10 },
   addText: { color: C.leaf, fontSize: 24, lineHeight: 26, fontFamily: F.semibold },
 });

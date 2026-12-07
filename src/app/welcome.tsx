@@ -35,7 +35,7 @@ const STEPS: { icon: IconName; title: string; text: string; hint: string }[] = [
     icon: 'leaf',
     title: 'Any diet?',
     text: 'Tell us how you eat and we’ll only show and pick recipes that fit.',
-    hint: 'Pick any that apply, or skip. Change it any time in Preferences.',
+    hint: 'Pick any that apply, or skip. Change it any time with the settings button at the top right.',
   },
 ];
 const DIET_STEP = 3;

@@ -7,7 +7,7 @@ import { AVOID } from '../../data/recipes';
 import { track } from '../../lib/analytics';
 import { info, ingredientLine, recipe } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
-import { Button, H2, H3, Label, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
+import { Button, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
 import { C, F } from '../../ui/theme';
 
 export default function RecipeScreen() {
@@ -33,25 +33,25 @@ export default function RecipeScreen() {
       <ScrollView contentContainerStyle={[s.main, { paddingBottom: 120 + insets.bottom }]} keyboardShouldPersistTaps="handled">
         <View style={s.head}>
           <H2 style={{ flex: 1 }}>{r.n}</H2>
-          <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={fav ? 'Remove from favourites' : 'Add to favourites'} onPress={() => { tap(); track('favourite_toggled', { recipe: r.id, on: !fav, from: 'details' }); update(actions.toggleFav(r.id)); }} style={[s.fav, fav && s.favOn]}>
-            <Ionicons name={fav ? 'heart' : 'heart-outline'} size={18} color={fav ? C.warn : C.ink} />
-            <Text style={s.favText}>{fav ? 'Saved' : 'Favourite'}</Text>
+          <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={fav ? 'Remove from favourites' : 'Add to favourites'} accessibilityState={{ selected: fav }} onPress={() => { tap(); track('favourite_toggled', { recipe: r.id, on: !fav, from: 'details' }); update(actions.toggleFav(r.id)); }} style={[s.round, fav && s.favOn]}>
+            <Ionicons name={fav ? 'heart' : 'heart-outline'} size={20} color={fav ? C.warn : C.ink} />
           </Pressable>
-          <Pressable hitSlop={12} accessibilityLabel="Close" onPress={() => router.back()}><Text style={s.x}>×</Text></Pressable>
+          <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={s.round}>
+            <Ionicons name="close" size={22} color={C.ink} />
+          </Pressable>
         </View>
         <Photo r={r} style={s.hero} />
         {!!f.about && <T>{f.about}</T>}
 
         <View style={s.facts}>
-          <View style={s.fact}><Label>Time</Label><Text style={s.factVal}>{r.t} min</Text></View>
-          <View style={s.fact}><Label>Calories</Label><Text style={s.factVal}>{m ? m.kcal : '–'}</Text></View>
-          <View style={s.fact}><Label>Uses</Label><Text style={s.factVal}>{f.eq.join(', ')}</Text></View>
+          <Ionicons name="time-outline" size={16} color={C.muted} />
+          <Text style={s.factVal}>{r.t} min</Text>
+          <Text style={s.dot}>·</Text>
+          <Ionicons name="flame-outline" size={16} color={C.muted} />
+          <Text style={s.factVal}>{f.eq.join(', ')}</Text>
         </View>
 
-        <View style={s.tags}>
-          {f.meals.map((x) => <Tag key={x} label={x} alt />)}
-          {f.labels.map((l) => <Tag key={l} label={l} />)}
-        </View>
+        {f.labels.length > 0 && <View style={s.tags}>{f.labels.map((l) => <Tag key={l} label={l} />)}</View>}
         {allergens.length > 0 && <Muted>Contains: {allergens.join(', ')}</Muted>}
 
         <H3>Nutrition per serving</H3>
@@ -111,11 +111,16 @@ export default function RecipeScreen() {
       </ScrollView>
 
       <View style={[s.cta, { paddingBottom: 12 + insets.bottom }]}>
-        <Button title="Cook now" kind="ghost" style={{ flex: 1 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: !!entry }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
         {entry && entry.s === serv ? (
-          <Button title="Remove from my meals" kind="ghost" style={{ flex: 1.4 }} onPress={() => { track('meal_removed', { recipe: r.id, from: 'details' }); update(actions.removeMeal(r.id)); }} />
+          <>
+            <Button title="Remove" kind="ghost" style={{ flex: 1 }} onPress={() => { track('meal_removed', { recipe: r.id, from: 'details' }); update(actions.removeMeal(r.id)); }} />
+            <Button title="Cook now" style={{ flex: 1.6 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: true }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
+          </>
         ) : (
-          <Button title={entry ? 'Update servings' : 'Add to my meals'} style={{ flex: 1.4 }} onPress={() => { track(entry ? 'servings_changed' : 'meal_added', { recipe: r.id, from: 'details', servings: serv }); update(actions.addMeal(r.id, serv)); router.back(); }} />
+          <>
+            <Button title="Cook now" kind="ghost" style={{ flex: 1 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: !!entry }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
+            <Button title={entry ? 'Update servings' : 'Add to my meals'} style={{ flex: 1.6 }} onPress={() => { track(entry ? 'servings_changed' : 'meal_added', { recipe: r.id, from: 'details', servings: serv }); update(actions.addMeal(r.id, serv)); router.back(); }} />
+          </>
         )}
       </View>
     </View>
@@ -125,14 +130,12 @@ export default function RecipeScreen() {
 const s = StyleSheet.create({
   main: { padding: 16, gap: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  x: { fontSize: 30, color: C.muted, lineHeight: 32 },
-  fav: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: C.line, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 10 },
-  favOn: { borderColor: '#F3C1C1', backgroundColor: '#FDECEC' },
-  favText: { fontFamily: F.semibold, fontSize: 13, color: C.ink },
+  round: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' },
+  favOn: { backgroundColor: '#FDECEC' },
   hero: { width: '100%', aspectRatio: 4 / 3, borderRadius: 14, backgroundColor: C.leafSoft },
-  facts: { flexDirection: 'row', gap: 8 },
-  fact: { flex: 1, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, gap: 2 },
-  factVal: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
+  facts: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  factVal: { fontFamily: F.medium, fontSize: 14, color: C.ink },
+  dot: { color: C.muted, marginHorizontal: 4 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   step: { flexDirection: 'row', gap: 10 },
   stepNo: { width: 24, height: 24, borderRadius: 12, backgroundColor: C.leafSoft, color: C.leaf, textAlign: 'center', lineHeight: 24, fontFamily: F.semibold, fontSize: 13, overflow: 'hidden' },
