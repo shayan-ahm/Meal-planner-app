@@ -1,7 +1,7 @@
 // Settings (file kept as preferences): a few friendly cards. Everything is optional; recipes and "Pick for me" follow it.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
@@ -61,9 +61,39 @@ const AVOID_ICON: Record<string, string> = {
 
 export default function Preferences() {
   const { state, update } = useStore();
+  // Every change saves by itself (a short pause first, so dragging a slider stays smooth).
   const [P, setP] = useState<Prefs>(state.prefs);
   const [hh, setHh] = useState(state.hh);
-  const [applyAll, setApplyAll] = useState(false);
+  const [beforeReset, setBeforeReset] = useState<{ P: Prefs; hh: number } | null>(null);
+  const changed = useRef(false);
+  const latest = useRef({ P, hh });
+  const commit = () => {
+    const { P: p, hh: n } = latest.current;
+    // Meals that were set for the old number of people follow the new number; ones changed by hand stay.
+    update((st) => ({ ...st, prefs: p, hh: n, plan: n !== st.hh ? st.plan.map((e) => (e.s === st.hh ? { ...e, s: n } : e)) : st.plan }));
+  };
+  const first = useRef(true);
+  useEffect(() => {
+    latest.current = { P, hh };
+    if (first.current) { first.current = false; return; }
+    changed.current = true;
+    const id = setTimeout(commit, 250);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [P, hh]);
+  // Leaving the screen saves straight away and notes what kind of choices were made (never the allergy list itself).
+  useEffect(() => () => {
+    if (!changed.current) return;
+    commit();
+    const { P: p, hh: n } = latest.current;
+    track('preferences_saved', {
+      diet: p.diet, units: p.units, people: n, avoid_count: p.avoid.length, goals_count: p.goals.length,
+      max_time: p.maxT, max_calories: p.maxCal, cuisines_count: p.cui.length,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const reset = () => { tap(); setBeforeReset({ P, hh }); setP(defaultPrefs()); setHh(2); };
+  const undoReset = () => { tap(); if (beforeReset) { setP(beforeReset.P); setHh(beforeReset.hh); } setBeforeReset(null); };
   const insets = useSafeAreaInsets();
   const stats = state.analytics !== false;
   const week = state.week || { on: false, n: 4, last: 0 };
@@ -80,15 +110,6 @@ export default function Preferences() {
   const meals = RECIPES;
   const fitCount = useMemo(() => meals.filter((r) => fits(r, P)).length, [meals, P]);
 
-  const save = () => {
-    // Only the kind of choices, never the allergy list itself.
-    track('preferences_saved', {
-      diet: P.diet, units: P.units, people: hh, avoid_count: P.avoid.length, goals_count: P.goals.length,
-      max_time: P.maxT, max_calories: P.maxCal, cuisines_count: P.cui.length,
-    });
-    update((st) => ({ ...st, prefs: P, hh, plan: applyAll ? st.plan.map((p) => ({ ...p, s: hh })) : st.plan }));
-    router.back();
-  };
   const covered = COVERED_BY_DIET[P.diet] || [];
   const avoidChip = ([k, l]: [string, string, string]) => (
     <Chip key={k} label={`${AVOID_ICON[k] || ''} ${l}`.trim()} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />
@@ -99,8 +120,8 @@ export default function Preferences() {
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 110 + insets.bottom }}>
         <View style={s.intro}>
           <Text style={s.introText}>These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.</Text>
-          <Pressable hitSlop={10} accessibilityRole="button" onPress={() => { tap(); setP(defaultPrefs()); setHh(2); }}>
-            <Text style={s.reset}>Reset</Text>
+          <Pressable hitSlop={10} accessibilityRole="button" onPress={beforeReset ? undoReset : reset}>
+            <Text style={s.reset}>{beforeReset ? 'Undo reset' : 'Reset'}</Text>
           </Pressable>
         </View>
 
@@ -108,12 +129,6 @@ export default function Preferences() {
           <View style={s.row}>
             <Stepper value={hh} label={`${hh} ${hh === 1 ? 'person' : 'people'}`} onChange={setHh} />
           </View>
-          {state.plan.length > 0 && hh !== state.hh && (
-            <View style={s.row}>
-              <Switch value={applyAll} onValueChange={setApplyAll} trackColor={{ true: C.leaf, false: C.line }} />
-              <T style={{ flex: 1, fontSize: 14 }}>Also update the meals already in my list</T>
-            </View>
-          )}
         </Card>
 
         <Card icon="leaf" title="Diet" hint="Pick one. Keto can go with any of them.">
@@ -198,7 +213,8 @@ export default function Preferences() {
         <Text style={[s.count, fitCount === 0 && { color: C.warn }]}>
           {fitCount === 0 ? 'No recipes fit. Try removing something.' : `${fitCount} of ${meals.length} recipes fit you`}
         </Text>
-        <Button title="Save" big onPress={save} />
+        <Button title="Done" big onPress={() => { tap(); router.back(); }} />
+        <Text style={s.saved}>Changes are saved as you go.</Text>
       </View>
     </View>
   );
@@ -231,5 +247,6 @@ const s = StyleSheet.create({
   anyText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
   note: { fontFamily: F.body, fontSize: 12, color: C.leaf },
   levelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  saved: { fontFamily: F.body, fontSize: 12, color: C.muted, textAlign: 'center', marginTop: -2 },
   count: { fontFamily: F.medium, fontSize: 13, color: C.muted, textAlign: 'center' },
 });
