@@ -2,14 +2,18 @@ import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
 import { recipe } from '../lib/logic';
+import { FREE_MEALS, usePro } from '../lib/premium';
 import { actions, useStore } from '../lib/store';
 import { Button, H3, Muted, Photo } from '../ui/kit';
 import { C, shadow } from '../ui/theme';
 
 export default function SavedPlans() {
   const { state, update } = useStore();
+  const { pro, need } = usePro();
 
   const use = (id: string, name: string) => {
+    // A saved plan bigger than the free plan allows needs Pro.
+    if (!pro && (state.saved.find((x) => x.id === id)?.plan.length || 0) > FREE_MEALS && !need('meals')) return;
     const go = () => { track('saved_plan_used', { meals: state.saved.find((x) => x.id === id)?.plan.length || 0 }); update(actions.loadSaved(id)); router.back(); };
     if (!state.plan.length) return go();
     Alert.alert(`Use “${name}”?`, 'This replaces the meals in your current plan.', [

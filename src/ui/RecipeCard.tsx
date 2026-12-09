@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
 import { info } from '../lib/logic';
+import { mealRoom, usePro } from '../lib/premium';
 import { actions, inPlan, useStore } from '../lib/store';
 import type { Recipe } from '../lib/types';
 import { Heart, Photo, Tag, tap } from './kit';
@@ -10,6 +11,7 @@ import { C, F, shadow } from './theme';
 /** Grid card with a one-tap "+" to add the meal to the plan. */
 export function RecipeCard({ r }: { r: Recipe }) {
   const { state, update } = useStore();
+  const { pro, need } = usePro();
   const f = info(r);
   const added = inPlan(state, r);
   const stars = state.reviews[r.id]?.stars || 0;
@@ -34,6 +36,7 @@ export function RecipeCard({ r }: { r: Recipe }) {
         hitSlop={6}
         onPress={() => {
           tap();
+          if (!added && !mealRoom(state, pro) && !need('meals')) return;
           track(added ? 'meal_removed' : 'meal_added', { recipe: r.id, from: 'card' });
           update(added ? actions.removeMeal(r.id) : actions.addMeal(r.id, state.hh));
         }}

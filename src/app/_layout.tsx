@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { setAnalyticsEnabled, startAnalytics } from '../lib/analytics';
+import { ProProvider } from '../lib/premium';
 import { StoreProvider, useStore } from '../lib/store';
 import { C, F } from '../ui/theme';
 
@@ -52,6 +53,7 @@ function Root() {
         <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="saved" options={{ presentation: 'modal', title: 'Saved plans' }} />
         <Stack.Screen name="past" options={{ presentation: 'modal', title: 'Past meals' }} />
+        <Stack.Screen name="pro" options={{ presentation: 'modal', headerShown: false }} />
       </Stack>
     </>
   );
@@ -61,7 +63,9 @@ export default function Layout() {
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <Root />
+        <ProProvider>
+          <Root />
+        </ProProvider>
       </StoreProvider>
     </SafeAreaProvider>
   );

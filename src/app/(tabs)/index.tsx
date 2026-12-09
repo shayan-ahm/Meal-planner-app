@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
 import { fits, info, listModel, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
-import { PREMIUM_IDEAS, shouldAskPremium } from '../../lib/premium';
+import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import { weekDue } from '../../lib/weekly';
@@ -15,6 +15,7 @@ import { C, F, shadow } from '../../ui/theme';
 export default function MyMeals() {
   useFocusEffect(reshuffleRecipes);
   const { state, ready, update } = useStore();
+  const { pro, need } = usePro();
   const plan = state.plan.filter((e) => recipe(e.r));
   const items = shoppingCount(plan);
   const macros = plan.map((e) => info(recipe(e.r)!).macro).filter(Boolean) as { kcal: number; prot: number }[];
@@ -27,12 +28,16 @@ export default function MyMeals() {
   const setNote = (t: string) => setNoteFor(t ? { t, prefs: state.prefs } : null);
   const pick = () => {
     tap();
-    const next = pickForMe(state, state.pickN);
+    // Free plan: only as many as still fit (3 meals at a time). Full? Show what Pro adds.
+    const n = Math.min(state.pickN, mealRoom(state, pro));
+    if (n === 0) { need('meals'); return; }
+    const next = pickForMe(state, n);
     const added = next.length - state.plan.length;
-    track('pick_for_me_used', { count: state.pickN, meals_before: state.plan.length, meals_after: next.length });
+    track('pick_for_me_used', { count: n, meals_before: state.plan.length, meals_after: next.length });
     update(actions.setPlan(next));
     setNote(
       added >= state.pickN ? ''
+        : added === n && !pro ? `The free plan holds ${FREE_MEALS} meals at a time.`
         : added === 0 ? 'No more meals fit your preferences. Loosen them in Settings to see more.'
         : `Only ${added} more ${added === 1 ? 'meal fits' : 'meals fit'} your preferences, so we added ${added === 1 ? 'that one' : 'those'}.`,
     );
@@ -96,8 +101,9 @@ export default function MyMeals() {
   const renew = (how: 'pick' | 'favs' | 'choose' | 'clear') => {
     tap();
     track(how === 'clear' ? 'plan_cleared' : 'new_set_started', { how, meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
-    const fresh = how === 'pick' ? pickForMe({ ...state, plan: [] }, state.pickN, Math.random, plan.map((e) => e.r))
-      : how === 'favs' ? [...favPool].sort(() => Math.random() - 0.5).slice(0, state.pickN).map((r) => ({ r, s: state.hh }))
+    const n = Math.min(state.pickN, mealRoom({ ...state, plan: [] }, pro));
+    const fresh = how === 'pick' ? pickForMe({ ...state, plan: [] }, n, Math.random, plan.map((e) => e.r))
+      : how === 'favs' ? [...favPool].sort(() => Math.random() - 0.5).slice(0, n).map((r) => ({ r, s: state.hh }))
       : [];
     swapped.current = {};
     setUndo({ t: how === 'pick' || how === 'favs' ? 'New meals picked. Old ones are in Past meals.' : 'Meals cleared. They’re in Past meals.', prev: state, plan: fresh });
@@ -110,7 +116,8 @@ export default function MyMeals() {
   // yet stay, cooked ones go to Past meals, and new picks fill the list up to the set number.
   useFocusEffect(useCallback(() => {
     const run = () => {
-      if (!ready || !weekDue(state.week)) return;
+      // Plan my week is part of Pro; if Pro has ended it simply stops (nothing is removed).
+      if (!ready || !pro || !weekDue(state.week)) return;
       const n = state.week!.n;
       const keep = state.plan.filter((e) => !e.cooked);
       const cooked = state.plan.filter((e) => e.cooked).map((e) => e.r);
@@ -129,7 +136,7 @@ export default function MyMeals() {
     run();
     const sub = AppLife.addEventListener('change', (st) => { if (st === 'active') run(); });
     return () => sub.remove();
-  }, [ready, state, update, setUndo]));
+  }, [ready, pro, state, update, setUndo]));
   const undoRenew = () => {
     if (!undo) return;
     tap();
@@ -161,7 +168,7 @@ export default function MyMeals() {
 
         {plan.length > 0 && !showRenew && (
           <View style={s.tools}>
-            <Tool icon="add" label="Add" onPress={() => { tap(); router.navigate('/recipes'); }} />
+            <Tool icon="add" label="Add" onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes'); }} />
             <Tool icon="shuffle" label="Pick for me" onPress={pick} />
             <Tool icon="refresh" label="New set" onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} />
             <Tool icon="trash-outline" label="Clear all" onPress={() => renew('clear')} muted />
@@ -173,14 +180,14 @@ export default function MyMeals() {
             <Text style={s.emptyTitle}>{allCooked ? 'All cooked! Ready for new meals?' : 'Start a new set of meals?'}</Text>
             <Muted>Your current meals move to Past meals.</Muted>
             <View style={s.pickRow}>
-              <Button title={`Pick ${state.pickN} new meals for me`} style={{ flex: 1 }} onPress={() => renew('pick')} />
+              <Button title={`Pick ${Math.min(state.pickN, mealRoom({ ...state, plan: [] }, pro))} new meals for me`} style={{ flex: 1 }} onPress={() => renew('pick')} />
               <PickCount />
             </View>
             {favPool.length > 0 && <Button title={`♥  Pick from my favourites (${favPool.length})`} kind="ghost" onPress={() => renew('favs')} />}
             <Button title="I’ll choose them myself" kind="ghost" onPress={() => renew('choose')} />
             <Button title="Just clear them" kind="ghost" onPress={() => renew('clear')} />
             {!allCooked && <Button title="Keep my meals" kind="link" onPress={() => setRenewOpen(false)} />}
-            {!state.week?.on && <Button title="Do this every week for me" kind="link" onPress={() => { tap(); router.push('/preferences'); }} />}
+            {!state.week?.on && <Button title="Do this every week for me" kind="link" onPress={() => { tap(); if (need('week')) router.push('/preferences'); }} />}
           </View>
         )}
 
@@ -190,7 +197,7 @@ export default function MyMeals() {
             <Muted>Add a few meals and we’ll make one grocery list for all of them.</Muted>
             <Button title="Add meals" big onPress={() => router.navigate('/recipes')} />
             <View style={s.pickRow}>
-              <Button title={`Pick ${state.pickN} for me`} kind="ghost" style={{ flex: 1 }} onPress={pick} />
+              <Button title={`Pick ${Math.min(state.pickN, mealRoom(state, pro))} for me`} kind="ghost" style={{ flex: 1 }} onPress={pick} />
               <PickCount />
             </View>
           </View>
@@ -316,7 +323,9 @@ function Steps() {
 /** How many meals "Pick for me" adds. */
 function PickCount() {
   const { state, update } = useStore();
-  return <Stepper value={state.pickN} label={String(state.pickN)} min={1} max={7} compact onChange={(v) => update((st) => ({ ...st, pickN: v }))} />;
+  const { pro } = usePro();
+  const max = pro ? 7 : FREE_MEALS;
+  return <Stepper value={Math.min(state.pickN, max)} label={String(Math.min(state.pickN, max))} min={1} max={max} compact onChange={(v) => update((st) => ({ ...st, pickN: v }))} />;
 }
 
 /**

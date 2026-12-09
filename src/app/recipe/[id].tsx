@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID } from '../../data/recipes';
 import { track } from '../../lib/analytics';
 import { info, ingredientLine, recipe } from '../../lib/logic';
+import { mealRoom, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { Button, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
 import { C, F } from '../../ui/theme';
@@ -14,6 +15,7 @@ export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = recipe(String(id));
   const { state, update } = useStore();
+  const { pro, need } = usePro();
   const entry = state.plan.find((p) => p.r === id);
   const [serv, setServ] = useState(entry?.s ?? state.hh);
   const [note, setNote] = useState('');
@@ -119,7 +121,7 @@ export default function RecipeScreen() {
         ) : (
           <>
             <Button title="Cook now" kind="ghost" style={{ flex: 1 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: !!entry }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
-            <Button title={entry ? 'Update servings' : 'Add to my meals'} style={{ flex: 1.6 }} onPress={() => { track(entry ? 'servings_changed' : 'meal_added', { recipe: r.id, from: 'details', servings: serv }); update(actions.addMeal(r.id, serv)); router.back(); }} />
+            <Button title={entry ? 'Update servings' : 'Add to my meals'} style={{ flex: 1.6 }} onPress={() => { if (!entry && !mealRoom(state, pro) && !need('meals')) return; track(entry ? 'servings_changed' : 'meal_added', { recipe: r.id, from: 'details', servings: serv }); update(actions.addMeal(r.id, serv)); router.back(); }} />
           </>
         )}
       </View>

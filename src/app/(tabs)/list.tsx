@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { track } from '../../lib/analytics';
 import { buyText, listAsText, listModel, qtyText, subsFor, type ListRow } from '../../lib/logic';
+import { mealRoom, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import { Button, Chip, H2, Label, Muted, tap } from '../../ui/kit';
@@ -21,6 +22,7 @@ const SHOW_LEFTOVER_TIP = false;
 export default function GroceryList() {
   useFocusEffect(reshuffleRecipes);
   const { state, update } = useStore();
+  const { pro, need } = usePro();
   const [extra, setExtra] = useState('');
   const m = listModel(state);
   const units = state.prefs.units;
@@ -106,7 +108,7 @@ export default function GroceryList() {
               You’ll have <Text style={s.b}>{qtyText(m.leftoverTip.row.g, m.leftoverTip.row.left, units)} {m.leftoverTip.row.g.name.split(',')[0].toLowerCase()}</Text> left over.{' '}
               <Text style={s.b}>{m.leftoverTip.recipe.n}</Text> uses it up.
             </Text>
-            <Button title="Add it" kind="link" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => { track('meal_added', { recipe: m.leftoverTip!.recipe.id, from: 'leftover_tip' }); update(actions.addMeal(m.leftoverTip!.recipe.id, state.hh)); }} />
+            <Button title="Add it" kind="link" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => { if (!mealRoom(state, pro) && !need('meals')) return; track('meal_added', { recipe: m.leftoverTip!.recipe.id, from: 'leftover_tip' }); update(actions.addMeal(m.leftoverTip!.recipe.id, state.hh)); }} />
           </View>
         )}
 
