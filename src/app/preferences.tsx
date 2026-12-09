@@ -2,11 +2,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { track } from '../lib/analytics';
 import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
+import { usePro } from '../lib/premium';
 import { useStore } from '../lib/store';
 import { setWeeklyReminder } from '../lib/weekly';
 import type { Prefs } from '../lib/types';
@@ -61,6 +62,7 @@ const AVOID_ICON: Record<string, string> = {
 
 export default function Preferences() {
   const { state, update } = useStore();
+  const { live, pro, need } = usePro();
   // Every change saves by itself (a short pause first, so dragging a slider stays smooth).
   const [P, setP] = useState<Prefs>(state.prefs);
   const [hh, setHh] = useState(state.hh);
@@ -100,6 +102,7 @@ export default function Preferences() {
   const [noReminder, setNoReminder] = useState(false);
   // Saved right away, like the Privacy switch.
   const setWeek = (on: boolean, n = week.n) => {
+    if (on && !week.on && !need('week')) return;
     update((st) => ({ ...st, week: { on, n, last: on && !week.on ? Date.now() : (st.week?.last || 0) } }));
     if (on !== week.on) {
       track(on ? 'weekly_plan_on' : 'weekly_plan_off', { meals: n });
@@ -125,6 +128,8 @@ export default function Preferences() {
           </Pressable>
         </View>
 
+        {live && <ProCard />}
+
         <Card icon="people" title="Cooking for" hint="Recipes are scaled to this many servings.">
           <View style={s.row}>
             <Stepper value={hh} label={`${hh} ${hh === 1 ? 'person' : 'people'}`} onChange={setHh} />
@@ -148,8 +153,17 @@ export default function Preferences() {
           <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
         </Card>
 
-        <Card icon="nutrition" title="Nutrition" hint="Per serving. Slide to set a limit, or tick Any for none.">
-          {NUTRITION_SLIDERS.map((n) => {
+        <Card icon="nutrition" title="Nutrition" hint={pro ? 'Per serving. Slide to set a limit, or tick Any for none.' : 'Set calories, protein, carbs, fat, fiber and sugar per serving.'}>
+          {!pro && (
+            <View style={s.row}>
+              <Button title="Unlock with Pro" kind="ghost" style={{ flex: 1 }} onPress={() => need('nutrition')} />
+              {/* Limits set while on Pro stay until cleared (keto's carb limit belongs to the Diet card). */}
+              {NUTRITION_SLIDERS.some((n) => P[n.k] && !(n.k === 'maxCarb' && P.maxCarb <= 20)) && (
+                <Button title="Clear limits" kind="link" onPress={() => set(Object.fromEntries(NUTRITION_SLIDERS.filter((n) => !(n.k === 'maxCarb' && P.maxCarb <= 20)).map((n) => [n.k, 0])))} />
+              )}
+            </View>
+          )}
+          {pro && NUTRITION_SLIDERS.map((n) => {
             const any = !P[n.k];
             const v = any ? n.start : nutGet(P, n);
             return (
@@ -186,6 +200,7 @@ export default function Preferences() {
               <Stepper value={week.n} min={1} max={10} label={`${week.n} meals a week`} onChange={(n) => setWeek(true, n)} />
             </View>
           )}
+          {week.on && !pro && <Text style={s.note}>Plan my week is part of Mealset Pro, so it’s paused for now.</Text>}
           {week.on && noReminder && <Text style={s.note}>Reminders are off for Mealset in your iPhone Settings, so we’ll just plan your meals.</Text>}
         </Card>
 
@@ -217,6 +232,28 @@ export default function Preferences() {
         <Text style={s.saved}>Changes are saved as you go.</Text>
       </View>
     </View>
+  );
+}
+
+/** Top of Settings once Pro is for sale: get Pro, or see your plan, manage it and restore. */
+function ProCard() {
+  const { subscribed, until, willRenew, need, restore } = usePro();
+  const date = until ? new Date(until).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+  const doRestore = () => {
+    tap();
+    restore()
+      .then((found) => Alert.alert(found ? 'Pro restored' : 'No Pro plan found', found ? 'Welcome back!' : 'We couldn’t find Mealset Pro on this Apple ID.'))
+      .catch(() => Alert.alert('Couldn’t restore', 'Please check your connection and try again.'));
+  };
+  return (
+    <Card icon="sparkles" title="Mealset Pro" hint={subscribed ? (date ? `You have Pro. ${willRenew ? 'Renews' : 'Ends'} ${date}.` : 'You have Pro. Thank you!') : 'More meals at a time, Plan my week, nutrition targets and more.'}>
+      {subscribed ? (
+        <Button title="Manage subscription" kind="ghost" onPress={() => Linking.openURL('https://apps.apple.com/account/subscriptions')} />
+      ) : (
+        <Button title="See Pro" onPress={() => need('settings')} />
+      )}
+      {!subscribed && <Button title="Restore purchases" kind="link" onPress={doRestore} />}
+    </Card>
   );
 }
 

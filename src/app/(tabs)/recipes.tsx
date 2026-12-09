@@ -6,6 +6,7 @@ import { AVOID, CATEGORIES, RECIPES } from '../../data/recipes';
 import { fits, HAVE_GROUPS, listModel, haveCount, matchCategory, prefRank, prefSummary, searchText, shortName, usesWhatIHave } from '../../lib/logic';
 import { track } from '../../lib/analytics';
 import { recipeSeed } from '../../lib/shuffle';
+import { usePro } from '../../lib/premium';
 import { useStore } from '../../lib/store';
 import { Button, Chip, H2, Muted, tap } from '../../ui/kit';
 import { RecipeCard } from '../../ui/RecipeCard';
@@ -17,6 +18,7 @@ const AVOID_NAMES = Object.fromEntries(AVOID.map(([k, l]) => [k, l]));
 
 export default function Recipes() {
   const { state, update } = useStore();
+  const { need } = usePro();
   const fridge = useMemo(() => state.fridge || [], [state.fridge]);
   const [q, setQ] = useState('');
   const params = useLocalSearchParams<{ cat?: string }>();
@@ -100,7 +102,7 @@ export default function Recipes() {
         {shown.map(([k, e, l]) => {
           const on = cat === k;
           return (
-            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); if (!on) track('recipes_filtered', { category: k }); setHaveOpen(false); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
+            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); if (!on && k === 'have' && !need('have')) return; if (!on) track('recipes_filtered', { category: k }); setHaveOpen(false); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
               <Text style={{ fontSize: 15 }}>{e}</Text>
               <Text style={[s.catText, on && { color: C.leafInk }]} numberOfLines={1}>{l}</Text>
             </Pressable>

@@ -57,6 +57,11 @@
       },
       "eas": {
         "projectId": "ba66c499-e267-4de7-8c88-e1cef7e77eda"
+      },
+      "premium": {
+        "live": false,
+        "iosKey": "",
+        "entitlement": "pro"
       }
     },
     "runtimeVersion": {
