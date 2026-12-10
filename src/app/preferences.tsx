@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
-import { track } from '../lib/analytics';
+import { analyticsConfigured, track } from '../lib/analytics';
 import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
 import { usePro } from '../lib/premium';
 import { useStore } from '../lib/store';
@@ -208,20 +208,23 @@ export default function Preferences() {
           <Segments value={P.units} onChange={(v) => set({ units: v })} options={[['metric', 'Metric (kg, g)'], ['imperial', 'Imperial (lb, oz)']]} />
         </Card>
 
-        <Card icon="lock-closed" title="Privacy" hint="Things like “cooked Chicken curry” or “opened the grocery list”, so we know what to improve. Never your name, email, notes or location.">
-          <View style={s.row}>
-            <Switch
-              value={stats}
-              onValueChange={(on) => {
-                // Record the switch-off itself, then stop. Saved right away (no need to press Save).
-                if (!on) track('analytics_turned_off');
-                update((st) => ({ ...st, analytics: on }));
-              }}
-              trackColor={{ true: C.leaf, false: C.line }}
-            />
-            <T style={{ flex: 1, fontSize: 14 }}>Share anonymous usage stats</T>
-          </View>
-        </Card>
+        {/* Shown only once usage stats are set up, so the app never offers a switch for something it does not do. */}
+        {analyticsConfigured && (
+          <Card icon="lock-closed" title="Privacy" hint="Things like “cooked Chicken curry” or “opened the grocery list”, so we know what to improve. Never your name, email, notes or location.">
+            <View style={s.row}>
+              <Switch
+                value={stats}
+                onValueChange={(on) => {
+                  // Record the switch-off itself, then stop. Saved right away (no need to press Save).
+                  if (!on) track('analytics_turned_off');
+                  update((st) => ({ ...st, analytics: on }));
+                }}
+                trackColor={{ true: C.leaf, false: C.line }}
+              />
+              <T style={{ flex: 1, fontSize: 14 }}>Share anonymous usage stats</T>
+            </View>
+          </Card>
+        )}
       </ScrollView>
 
       <View style={[s.bar, { paddingBottom: 12 + insets.bottom }]}>
