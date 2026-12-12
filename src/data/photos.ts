@@ -150,4 +150,9 @@ export const PHOTOS: Record<string, number> = {
   skillet_lasagna: require('../../assets/recipes/skillet_lasagna.jpg'),
   cottage_pie: require('../../assets/recipes/cottage_pie.jpg'),
   smash_burgers: require('../../assets/recipes/smash_burgers.jpg'),
+  shrimp_pad_thai: require('../../assets/recipes/shrimp_pad_thai.jpg'),
+  honey_garlic_pork_chops: require('../../assets/recipes/honey_garlic_pork_chops.jpg'),
+  carbonara: require('../../assets/recipes/carbonara.jpg'),
+  chili_con_carne: require('../../assets/recipes/chili_con_carne.jpg'),
+  fish_and_chips: require('../../assets/recipes/fish_and_chips.jpg'),
 };
