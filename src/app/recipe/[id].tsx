@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID } from '../../data/recipes';
+import { STEP_TITLES } from '../../data/steps';
 import { track } from '../../lib/analytics';
 import { info, ingredientLine, recipe } from '../../lib/logic';
 import { mealRoom, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
-import { Button, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
+import { Button, ChefTip, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
 import { C, F } from '../../ui/theme';
 
 export default function RecipeScreen() {
@@ -79,11 +80,14 @@ export default function RecipeScreen() {
           {r.s.map((st, k) => (
             <View key={k} style={s.step}>
               <Text style={s.stepNo}>{k + 1}</Text>
-              <T style={{ flex: 1 }}>{st}</T>
+              <View style={{ flex: 1, gap: 2 }}>
+                {!!STEP_TITLES[r.id]?.[k] && <Text style={s.stepTitle}>{STEP_TITLES[r.id][k]}</Text>}
+                <T>{st}</T>
+              </View>
             </View>
           ))}
         </View>
-        {!!f.tip && <View style={s.tip}><T><Text style={{ fontFamily: F.semibold, color: C.leaf }}>Tip: </Text>{f.tip}</T></View>}
+        <ChefTip text={f.tip} />
 
         <H3>Your rating</H3>
         <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -140,8 +144,8 @@ const s = StyleSheet.create({
   dot: { color: C.muted, marginHorizontal: 4 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   step: { flexDirection: 'row', gap: 10 },
+  stepTitle: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
   stepNo: { width: 24, height: 24, borderRadius: 12, backgroundColor: C.leafSoft, color: C.leaf, textAlign: 'center', lineHeight: 24, fontFamily: F.semibold, fontSize: 13, overflow: 'hidden' },
-  tip: { backgroundColor: C.leafSoft, borderRadius: 12, padding: 12 },
   nut: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   nutCell: { flexBasis: '31%', flexGrow: 1, backgroundColor: C.surface, borderRadius: 12, padding: 8, alignItems: 'center' },
   nutVal: { fontFamily: F.display, fontSize: 18, color: C.ink },

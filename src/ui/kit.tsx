@@ -77,6 +77,17 @@ export function Stepper({ value, label, onChange, min = 1, max = 12, compact }: 
   );
 }
 
+/** The recipe's one helpful tip, as a soft green card. */
+export function ChefTip({ text }: { text: string }) {
+  if (!text) return null;
+  return (
+    <View style={s.chefTip}>
+      <Text style={s.chefTipLabel}>Chef’s tip</Text>
+      <Text style={s.chefTipText}>{text}</Text>
+    </View>
+  );
+}
+
 export function Tag({ label, alt }: { label: string; alt?: boolean }) {
   return <Text style={[s.tag, alt && { backgroundColor: '#FFF4D6' }]}>{label}</Text>;
 }
@@ -108,6 +119,9 @@ export function Heart({ id, from, size = 20, style, onPhoto }: { id: string; fro
 export const servingsLabel = (n: number) => `${n} serving${n === 1 ? '' : 's'}`;
 
 const s = StyleSheet.create({
+  chefTip: { backgroundColor: C.leafSoft, borderRadius: 12, padding: 12, gap: 2 },
+  chefTipLabel: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: C.leaf },
+  chefTipText: { fontFamily: F.body, fontSize: 15, lineHeight: 21, color: C.ink },
   heartShadow: { textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   body: { fontFamily: F.body, fontSize: 15, lineHeight: 21, color: C.ink },
   muted: { color: C.muted, fontSize: 13, lineHeight: 18 },
