@@ -13,7 +13,8 @@ export const FIBER_SUGAR: Record<string, [number, number]> = {
   green_beans: [3, 3.3], hummus: [15, 0.7], garam_masala: [0.4, 0], tempeh: [0.5, 0], edamame: [8, 3.4], eggplant: [15, 13],
   halloumi: [0, 0.5], cream_cheese: [0, 1], cream: [0, 6.5], olives: [4, 0], tahini: [1.4, 0], maple: [0, 12], paneer: [0, 0.5],
   turmeric: [0.7, 0.1], parsley: [2, 0.5], dill: [0.4, 0],
+  flour: [0.2, 0], cornstarch: [0.1, 0], marinara: [4, 12], orange: [3.1, 12], enchilada_sauce: [3, 5], sun_dried_tomatoes: [6.4, 17], sour_cream: [0, 8], egg_noodles: [0.7, 0.5], burger_buns: [1, 3.5], cheese_slices: [0, 0.1], pickles: [1.5, 1.8], ketchup: [0.1, 4], mustard: [0.2, 0.1], tomato_paste: [0.6, 1.9], worcestershire: [0, 1.7], ricotta: [0, 0.7], basil: [0.3, 0], kidney_beans: [17, 1], bean_sprouts: [1.9, 4.1], peanuts: [11.7, 6], fish_sauce: [0, 0.7], tamarind: [0.3, 3.5], brown_sugar: [0, 13.4], naan: [2, 3], fresh_mozzarella: [0, 0.3], celery: [0.6, 0.5], cannellini: [16, 1], green_curry_paste: [0.5, 1], italian_seasoning: [0.4, 0],
 };
 
 /** Added sugar (grams) per unit: sweeteners and sweet sauces only. Natural sugar in fruit, milk and vegetables isn't counted. */
-export const ADDED_SUGAR: Record<string, number> = { honey: 17, maple: 12, bbq_sauce: 6 };
+export const ADDED_SUGAR: Record<string, number> = { honey: 17, maple: 12, bbq_sauce: 6, ketchup: 3.5, brown_sugar: 13.4 };
