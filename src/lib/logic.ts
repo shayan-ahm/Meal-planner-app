@@ -458,7 +458,7 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
 
 /* ---------- Cook mode ---------- */
 
-const ADJ = new Set('yellow fresh baby firm ground long-grain dry shredded grated crumbled frozen rolled red sandwich flour boneless peeled smoked sirloin basil crushed extra fillets chunks green'.split(' '));
+const ADJ = new Set('yellow fresh baby firm ground long-grain dry shredded grated crumbled frozen rolled red sandwich boneless peeled smoked sirloin basil crushed extra fillets chunks green'.split(' '));
 
 /** The ingredients a step mentions, with amounts. */
 export function stepIngredients(r: Recipe, step: string, servings: number, units: Prefs['units']): string[] {

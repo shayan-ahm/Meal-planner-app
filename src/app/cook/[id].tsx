@@ -6,10 +6,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { STEP_TITLES } from '../../data/steps';
 import { track } from '../../lib/analytics';
 import { info, ingredientLine, recipe, stepIngredients, stepMinutes } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
-import { Button, H3, Muted, T, tap } from '../../ui/kit';
+import { Button, ChefTip, H3, Muted, T, tap } from '../../ui/kit';
 import { C, F } from '../../ui/theme';
 
 const clock = () => Date.now();
@@ -78,6 +79,7 @@ export default function Cook() {
       <>
         <Text style={s.stepNo}>Get ready · {serv} serving{serv > 1 ? 's' : ''}</Text>
         <Text style={[s.stepText, { fontSize: 24 }]}>Gather your ingredients</Text>
+        <ChefTip text={f.tip} />
         <View>
           {r.i.map(([iid, q], k) => (
             <Pressable key={iid} accessibilityRole="checkbox" accessibilityState={{ checked: !!got[k] }} onPress={() => { tap(); setGot({ ...got, [k]: !got[k] }); }} style={s.ing}>
@@ -115,11 +117,10 @@ export default function Cook() {
     const mins = stepMinutes(st);
     body = (
       <>
-        <Text style={s.stepNo}>Step {i} of {r.s.length}</Text>
+        <Text style={s.stepNo}>Step {i} of {r.s.length}{STEP_TITLES[r.id]?.[i - 1] ? ` · ${STEP_TITLES[r.id][i - 1]}` : ''}</Text>
         <Text style={s.stepText}>{st}</Text>
         {used.length > 0 && <View style={s.chips}>{used.map((u) => <Text key={u} style={s.chip}>{u}</Text>)}</View>}
         {mins > 0 && <Pressable style={s.timerBtn} onPress={() => startTimer(mins)}><Text style={s.timerBtnText}>⏱  Start {mins} min timer</Text></Pressable>}
-        {i === r.s.length && !!f.tip && <View style={s.tip}><T><Text style={{ fontFamily: F.semibold, color: C.leaf }}>Tip: </Text>{f.tip}</T></View>}
         <Pressable onPress={() => setShowAll(!showAll)}><Muted>{showAll ? '▾' : '▸'} All ingredients</Muted></Pressable>
         {showAll && r.i.map(([iid, q]) => <Muted key={iid}>• {ingredientLine(iid, q, serv, units)}</Muted>)}
       </>
@@ -180,7 +181,6 @@ const s = StyleSheet.create({
   chip: { fontFamily: F.body, fontSize: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 99, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', color: C.ink },
   timerBtn: { alignSelf: 'flex-start', backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 10, paddingHorizontal: 16 },
   timerBtnText: { fontFamily: F.semibold, color: C.leaf, fontSize: 15 },
-  tip: { backgroundColor: C.leafSoft, borderRadius: 12, padding: 12 },
   ing: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line },
   box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: '#B7C4BC', alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: C.leaf, borderColor: C.leaf },
