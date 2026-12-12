@@ -145,4 +145,9 @@ export const PHOTOS: Record<string, number> = {
   teriyaki_chicken: require('../../assets/recipes/teriyaki_chicken.jpg'),
   orange_chicken: require('../../assets/recipes/orange_chicken.jpg'),
   chicken_enchiladas: require('../../assets/recipes/chicken_enchiladas.jpg'),
+  beef_stroganoff: require('../../assets/recipes/beef_stroganoff.jpg'),
+  tuscan_chicken: require('../../assets/recipes/tuscan_chicken.jpg'),
+  skillet_lasagna: require('../../assets/recipes/skillet_lasagna.jpg'),
+  cottage_pie: require('../../assets/recipes/cottage_pie.jpg'),
+  smash_burgers: require('../../assets/recipes/smash_burgers.jpg'),
 };
