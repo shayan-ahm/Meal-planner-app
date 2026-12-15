@@ -60,7 +60,11 @@ const AVOID_ICON: Record<string, string> = {
   pork: '🐖', beef: '🐄', mushrooms: '🍄', spicy: '🌶️', cilantro: '🌿', coconut: '🥥', onion: '🧅',
 };
 
-export default function Preferences() {
+/**
+ * Also the first-launch welcome screen (welcome.tsx): same cards, a welcome line instead of Reset,
+ * and Start instead of Done. Skip sits at the top of that screen.
+ */
+export default function Preferences({ welcome }: { welcome?: { onDone: () => void } } = {}) {
   const { state, update } = useStore();
   const { live, pro, need } = usePro();
   // Every change saves by itself (a short pause first, so dragging a slider stays smooth).
@@ -121,12 +125,19 @@ export default function Preferences() {
   return (
     <View style={{ flex: 1, backgroundColor: C.surface }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 110 + insets.bottom }}>
-        <View style={s.intro}>
-          <Text style={s.introText}>These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.</Text>
-          <Pressable hitSlop={10} accessibilityRole="button" onPress={beforeReset ? undoReset : reset}>
-            <Text style={s.reset}>{beforeReset ? 'Undo reset' : 'Reset'}</Text>
-          </Pressable>
-        </View>
+        {welcome ? (
+          <View style={{ gap: 4, paddingHorizontal: 4 }}>
+            <Text style={s.welcomeTitle}>Welcome to Mealset</Text>
+            <Text style={s.introText}>Set what you like, or skip. Everything is optional and you can change it any time in Settings.</Text>
+          </View>
+        ) : (
+          <View style={s.intro}>
+            <Text style={s.introText}>These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.</Text>
+            <Pressable hitSlop={10} accessibilityRole="button" onPress={beforeReset ? undoReset : reset}>
+              <Text style={s.reset}>{beforeReset ? 'Undo reset' : 'Reset'}</Text>
+            </Pressable>
+          </View>
+        )}
 
         {live && <ProCard />}
 
@@ -231,7 +242,7 @@ export default function Preferences() {
         <Text style={[s.count, fitCount === 0 && { color: C.warn }]}>
           {fitCount === 0 ? 'No recipes fit. Try removing something.' : `${fitCount} of ${meals.length} recipes fit you`}
         </Text>
-        <Button title="Done" big onPress={() => { tap(); router.back(); }} />
+        <Button title={welcome ? 'Start' : 'Done'} big onPress={() => { tap(); if (welcome) { commit(); welcome.onDone(); } else router.back(); }} />
         <Text style={s.saved}>Changes are saved as you go.</Text>
       </View>
     </View>
@@ -262,6 +273,7 @@ function ProCard() {
 
 const s = StyleSheet.create({
   intro: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 4 },
+  welcomeTitle: { fontFamily: F.displayBold, fontSize: 26, color: C.ink },
   introText: { flex: 1, fontFamily: F.body, fontSize: 14, lineHeight: 20, color: C.muted },
   reset: { fontFamily: F.semibold, fontSize: 14, color: C.leaf, paddingTop: 1 },
   card: { backgroundColor: C.bg, borderRadius: 18, padding: 16, gap: 12, ...shadow },
