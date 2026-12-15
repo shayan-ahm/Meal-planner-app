@@ -1,5 +1,5 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AVOID, CATEGORIES, RECIPES } from '../../data/recipes';
@@ -27,6 +27,11 @@ export default function Recipes() {
   useFocusEffect(useCallback(() => {
     if (params.cat) { setCat(params.cat); router.setParams({ cat: undefined }); }
   }, [params.cat]));
+  // Coming back from another tab always starts on All recipes, so a chip picked earlier (like
+  // My favourites) never quietly stays on and makes it look like there are only a few meals.
+  // Links from other tabs pass ?cat=all for the same reason.
+  const navigation = useNavigation();
+  useEffect(() => navigation.addListener('tabPress' as never, () => setCat('all')), [navigation]);
   const [all, setAll] = useState(false);
   const P = state.prefs;
   const chosen = state.plan.length;
