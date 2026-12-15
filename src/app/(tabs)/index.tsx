@@ -110,7 +110,7 @@ export default function MyMeals() {
     update(actions.newSet(fresh));
     setRenewOpen(false);
     setNote('');
-    if (how === 'choose') router.navigate('/recipes');
+    if (how === 'choose') router.navigate('/recipes?cat=all');
   };
   // "Plan my week": the first time the app is opened after Sunday starts, meals not cooked
   // yet stay, cooked ones go to Past meals, and new picks fill the list up to the set number.
@@ -168,7 +168,7 @@ export default function MyMeals() {
 
         {plan.length > 0 && !showRenew && (
           <View style={s.tools}>
-            <Tool icon="add" label="Add" onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes'); }} />
+            <Tool icon="add" label="Add" onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes?cat=all'); }} />
             <Tool icon="shuffle" label="Pick for me" onPress={pick} />
             <Tool icon="refresh" label="New set" onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} />
             <Tool icon="trash-outline" label="Clear all" onPress={() => renew('clear')} muted />
@@ -195,7 +195,7 @@ export default function MyMeals() {
           <View style={s.empty}>
             <Text style={s.emptyTitle}>No meals yet</Text>
             <Muted>Add a few meals and we’ll make one grocery list for all of them.</Muted>
-            <Button title="Add meals" big onPress={() => router.navigate('/recipes')} />
+            <Button title="Add meals" big onPress={() => router.navigate('/recipes?cat=all')} />
             <View style={s.pickRow}>
               <Button title={`Pick ${Math.min(state.pickN, mealRoom(state, pro))} for me`} kind="ghost" style={{ flex: 1 }} onPress={pick} />
               <PickCount />
@@ -229,10 +229,10 @@ export default function MyMeals() {
                     accessibilityRole="button"
                     accessibilityLabel={`${e.cooked ? 'Cook again' : 'Cook'} ${r.n}`}
                     onPress={() => { tap(); track('cook_started', { recipe: r.id, from: 'my_meals', in_plan: true }); router.push(`/cook/${r.id}?s=${e.s}`); }}
-                    style={({ pressed }) => [s.cook, pressed && { opacity: 0.7 }]}
+                    style={({ pressed }) => [s.cook, e.cooked && s.cookSoft, pressed && { opacity: 0.7 }]}
                   >
-                    <Ionicons name="play" size={13} color={C.leaf} />
-                    <Text style={s.cookText}>{e.cooked ? 'Cook again' : 'Cook'}</Text>
+                    <Ionicons name="play" size={16} color={e.cooked ? C.leaf : C.leafInk} />
+                    <Text style={[s.cookText, e.cooked && { color: C.leaf }]}>{e.cooked ? 'Cook again' : 'Cook'}</Text>
                   </Pressable>
                 </View>
                 <View style={s.bottom}>
@@ -289,9 +289,9 @@ function Steps() {
   const cooked = plan.filter((e) => e.cooked).length;
   const next = plan.find((e) => !e.cooked);
   const steps: { key: string; label: string; sub: string; done: boolean; go: () => void }[] = [
-    { key: 'choose', label: 'Choose', sub: plan.length ? `${plan.length} ${plan.length === 1 ? 'meal' : 'meals'}` : 'Pick meals', done: plan.length > 0, go: () => router.navigate('/recipes') },
+    { key: 'choose', label: 'Choose', sub: plan.length ? `${plan.length} ${plan.length === 1 ? 'meal' : 'meals'}` : 'Pick meals', done: plan.length > 0, go: () => router.navigate('/recipes?cat=all') },
     { key: 'shop', label: 'Shop', sub: !plan.length ? 'Grocery list' : toGet ? `${toGet} to buy` : 'All bought', done: plan.length > 0 && toGet === 0, go: () => router.navigate('/list') },
-    { key: 'cook', label: 'Cook', sub: plan.length ? `${cooked} of ${plan.length} cooked` : 'Step by step', done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes')) },
+    { key: 'cook', label: 'Cook', sub: plan.length ? `${cooked} of ${plan.length} cooked` : 'Step by step', done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes?cat=all')) },
   ];
   const current = steps.findIndex((x) => !x.done);
   return (
@@ -388,8 +388,10 @@ const s = StyleSheet.create({
   stepLabel: { fontFamily: F.semibold, fontSize: 14, color: C.muted },
   stepSub: { fontFamily: F.body, fontSize: 12, color: C.muted },
   mid: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cook: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 12 },
-  cookText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
+  // Solid green and roomy: the main thing to tap on a meal. Soft once it's been cooked.
+  cook: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 99, paddingVertical: 9, paddingHorizontal: 18, minHeight: 40 },
+  cookSoft: { backgroundColor: C.leafSoft },
+  cookText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },

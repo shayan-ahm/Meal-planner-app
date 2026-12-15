@@ -1,5 +1,5 @@
-// First-time guide: a quick setup (people + diet), then three short screens on how the app works.
-// Also reachable later from "How it works" on My meals.
+// First launch: the Settings screen as a welcome, with Skip at the top (people are impatient).
+// Opened later from the ? button: three short screens on how the app works.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -7,18 +7,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { track } from '../lib/analytics';
 import { useStore } from '../lib/store';
-import { Button, Stepper, tap } from '../ui/kit';
-import { DietPicker } from '../ui/DietPicker';
+import { Button, tap } from '../ui/kit';
+import Preferences from './preferences';
 import { C, F } from '../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 const STEPS: { icon: IconName; title: string; text: string; hint: string }[] = [
-  {
-    icon: 'person',
-    title: 'Welcome to Mealset',
-    text: 'Two quick questions, then you’re in.',
-    hint: 'You can change these any time in settings.',
-  },
   {
     icon: 'restaurant',
     title: 'Pick a few meals',
@@ -42,11 +36,8 @@ const STEPS: { icon: IconName; title: string; text: string; hint: string }[] = [
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { state, update } = useStore();
-  const P = state.prefs;
-  // First launch: just the one setup screen, then straight into the app (people are impatient).
-  // Opened later from the ? button: only the "how it works" screens.
   const [first] = useState(!state.intro);
-  const steps = first ? STEPS.slice(0, 1) : STEPS.slice(1);
+  const steps = STEPS;
   const [i, setI] = useState(0);
   const st = steps[i];
   const last = i === steps.length - 1;
@@ -57,11 +48,25 @@ export default function Welcome() {
     else router.replace('/');
   };
 
+  if (first) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.surface, paddingTop: insets.top + 8 }}>
+        <View style={[s.top, { paddingHorizontal: 20, paddingBottom: 4 }]}>
+          <Text style={s.brand}>Meal<Text style={{ color: C.leaf }}>set</Text></Text>
+          <Pressable hitSlop={12} accessibilityRole="button" onPress={() => { tap(); done(); }}>
+            <Text style={s.skipBig}>Skip</Text>
+          </Pressable>
+        </View>
+        <Preferences welcome={{ onDone: done }} />
+      </View>
+    );
+  }
+
   return (
     <View style={[s.wrap, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
       <View style={s.top}>
         <Text style={s.brand}>Meal<Text style={{ color: C.leaf }}>set</Text></Text>
-        {(first || !last) && (
+        {!last && (
           <Pressable hitSlop={12} accessibilityRole="button" onPress={done}>
             <Text style={s.skip}>Skip</Text>
           </Pressable>
@@ -69,28 +74,15 @@ export default function Welcome() {
       </View>
 
       <View style={s.center}>
-        {!first && <Text style={s.kicker}>Step {i + 1} of {steps.length}</Text>}
-        {!first && <View style={s.badge}><Ionicons name={st.icon} size={56} color={C.leaf} /></View>}
+        <Text style={s.kicker}>Step {i + 1} of {steps.length}</Text>
+        <View style={s.badge}><Ionicons name={st.icon} size={56} color={C.leaf} /></View>
         <Text style={s.title}>{st.title}</Text>
         <Text style={s.text}>{st.text}</Text>
-        {first && (
-          <View style={s.setup}>
-            <View style={s.q}>
-              <Text style={s.qTitle}>How many people do you cook for?</Text>
-              <Stepper value={state.hh} label={`${state.hh} ${state.hh === 1 ? 'person' : 'people'}`} onChange={(v) => update((x) => ({ ...x, hh: v }))} />
-            </View>
-            <View style={s.q}>
-              <Text style={s.qTitle}>What do you eat?</Text>
-              <DietPicker center prefs={P} onChange={(np) => update((x) => ({ ...x, prefs: np }))} />
-            </View>
-            <Button title="Allergies, foods you avoid, nutrition" kind="link" onPress={() => router.push('/preferences')} />
-          </View>
-        )}
         <Text style={s.hint}>{st.hint}</Text>
       </View>
 
       {/* The full sequence, so it's clear where this step fits. */}
-      {!first && <View style={s.flow}>
+      <View style={s.flow}>
         {steps.map((x, k) => (
           <Pressable key={x.title} style={s.flowItem} onPress={() => { tap(); setI(k); }} accessibilityLabel={`Step ${k + 1}: ${x.title}`}>
             <View style={[s.flowDot, k <= i && s.flowDotOn]}>
@@ -99,11 +91,11 @@ export default function Welcome() {
             <Text style={[s.flowLabel, k === i && { color: C.ink, fontFamily: F.semibold }]} numberOfLines={2}>{x.title}</Text>
           </Pressable>
         ))}
-      </View>}
+      </View>
 
       <View style={s.nav}>
         {i > 0 && <Button title="Back" kind="ghost" big style={{ flex: 1 }} onPress={() => setI(i - 1)} />}
-        <Button title={first ? 'Start' : last ? 'Got it' : 'Next'} big style={{ flex: 2 }} onPress={() => (last ? done() : setI(i + 1))} />
+        <Button title={last ? 'Got it' : 'Next'} big style={{ flex: 2 }} onPress={() => (last ? done() : setI(i + 1))} />
       </View>
     </View>
   );
@@ -113,6 +105,7 @@ const s = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 20 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { fontFamily: F.displayBold, fontSize: 28, color: C.ink, letterSpacing: -0.4 },
+  skipBig: { fontFamily: F.semibold, fontSize: 17, color: C.leaf },
   skip: { fontFamily: F.semibold, fontSize: 15, color: C.muted },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 8 },
   kicker: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: C.leaf },
