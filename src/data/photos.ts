@@ -165,4 +165,9 @@ export const PHOTOS: Record<string, number> = {
   cottage_cheese_pasta: require('../../assets/recipes/cottage_cheese_pasta.jpg'),
   cabbage_roll_skillet: require('../../assets/recipes/cabbage_roll_skillet.jpg'),
   dumpling_bake: require('../../assets/recipes/dumpling_bake.jpg'),
+  sausage_bean_kale_soup: require('../../assets/recipes/sausage_bean_kale_soup.jpg'),
+  steak_chimichurri: require('../../assets/recipes/steak_chimichurri.jpg'),
+  chia_protein_oats: require('../../assets/recipes/chia_protein_oats.jpg'),
+  egg_bites: require('../../assets/recipes/egg_bites.jpg'),
+  salmon_rice_bowl: require('../../assets/recipes/salmon_rice_bowl.jpg'),
 };
