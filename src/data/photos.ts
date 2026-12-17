@@ -160,4 +160,9 @@ export const PHOTOS: Record<string, number> = {
   margherita_pizza: require('../../assets/recipes/margherita_pizza.jpg'),
   minestrone: require('../../assets/recipes/minestrone.jpg'),
   tomato_soup_grilled_cheese: require('../../assets/recipes/tomato_soup_grilled_cheese.jpg'),
+  hot_honey_beef_bowl: require('../../assets/recipes/hot_honey_beef_bowl.jpg'),
+  turkish_pasta: require('../../assets/recipes/turkish_pasta.jpg'),
+  cottage_cheese_pasta: require('../../assets/recipes/cottage_cheese_pasta.jpg'),
+  cabbage_roll_skillet: require('../../assets/recipes/cabbage_roll_skillet.jpg'),
+  dumpling_bake: require('../../assets/recipes/dumpling_bake.jpg'),
 };
