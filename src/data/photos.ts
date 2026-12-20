@@ -174,4 +174,11 @@ export const PHOTOS: Record<string, number> = {
   chicken_biryani: require('../../assets/recipes/chicken_biryani.jpg'),
   jollof_rice: require('../../assets/recipes/jollof_rice.jpg'),
   misir_wot: require('../../assets/recipes/misir_wot.jpg'),
+  lomo_saltado: require('../../assets/recipes/lomo_saltado.jpg'),
+  pad_kra_pao: require('../../assets/recipes/pad_kra_pao.jpg'),
+  mapo_tofu: require('../../assets/recipes/mapo_tofu.jpg'),
+  bibimbap: require('../../assets/recipes/bibimbap.jpg'),
+  jerk_chicken: require('../../assets/recipes/jerk_chicken.jpg'),
+  chicken_adobo: require('../../assets/recipes/chicken_adobo.jpg'),
+  mujadara: require('../../assets/recipes/mujadara.jpg'),
 };
