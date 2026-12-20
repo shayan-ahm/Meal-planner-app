@@ -339,6 +339,7 @@ function unitLabel(u: string, q: number) {
   if (u === 'lb' || u === 'oz' || u === 'tbsp' || u === 'tsp' || (u === 'cup' && q <= 1)) return u;
   if (u === 'cup') return 'cups';
   if (u === 'bunch') return q > 1 ? 'bunches' : 'bunch';
+  if (u === 'pinch') return q > 1 ? 'pinches' : 'pinch';
   if (u === 'inch') return 'in';
   if (u === 'clove' || u === 'can' || u === 'slice' || u === 'head') return q > 1 ? u + 's' : u;
   return u;
@@ -548,6 +549,33 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
 
 const ADJ = new Set('yellow fresh baby firm ground long-grain dry shredded grated crumbled frozen rolled red sandwich boneless peeled smoked sirloin basil crushed extra fillets chunks green'.split(' '));
 
+const ALIAS: Record<string, string[]> = { mayo: ['mayo'], basil: ['basil'] };
+const CHEESES = new Set(['cheddar', 'mozzarella', 'cheese_slices', 'fresh_mozzarella', 'parmesan', 'feta', 'halloumi', 'paneer', 'ricotta', 'goat_cheese']);
+
+// Ingredients that must be named in full to count ("fish sauce", not just "fish").
+const MATCH: Record<string, string> = {
+  sesame_oil: 'sesame oil', fish_sauce: 'fish sauce', soy_sauce: 'soy sauce|soy', rice_vinegar: 'rice vinegar|vinegar',
+  red_wine_vinegar: 'vinegar', chili_powder: 'chili powder', chili_flakes: 'chili flakes', chili_crisp: 'chili crisp',
+  curry_paste: 'curry paste', green_curry_paste: 'curry paste', tomato_paste: 'tomato paste', coconut_milk: 'coconut milk',
+  peanut_butter: 'peanut butter', cream_cheese: 'cream cheese', sour_cream: 'sour cream', cottage_cheese: 'cottage cheese',
+  bbq_sauce: 'bbq sauce|bbq|sauce', worcestershire: 'worcestershire', italian_seasoning: 'italian seasoning', garam_masala: 'garam masala',
+  green_onion: 'green onions?', red_onion: 'red onions?|onions?', green_beans: 'green beans|beans', egg_noodles: 'egg noodles|noodles',
+  rice_noodles: 'rice noodles|noodles', bean_sprouts: 'bean sprouts|sprouts', sun_dried_tomatoes: 'sun-dried tomato(?:es)?',
+  canned_tomato: 'tomato(?:es)?', pasta: 'pasta|spaghetti|macaroni|fettuccine|lasagna', bell_pepper: 'peppers?', brown_sugar: 'sugar', nori: 'seaweed|nori', marinara: 'marinara',
+  enchilada_sauce: 'enchilada sauce|sauce', black_beans: 'black beans|beans?', kidney_beans: 'kidney beans|beans', cannellini: 'cannellini|beans',
+};
+// Phrases that name one ingredient, so they don't count for its look-alikes.
+const OTHERS: [RegExp, string][] = ([
+  ['sesame oil', 'sesame_oil'], ['fish sauce', 'fish_sauce'], ['soy sauce', 'soy_sauce'], ['rice vinegar', 'rice_vinegar'],
+  ['red wine vinegar', 'red_wine_vinegar'], ['chili powder', 'chili_powder'], ['chili flakes', 'chili_flakes'], ['chili crisp', 'chili_crisp'],
+  ['(?:green )?curry paste', 'curry_paste|green_curry_paste'], ['tomato paste', 'tomato_paste'], ['coconut milk', 'coconut_milk'], ['peanut butter', 'peanut_butter'],
+  ['cream cheese', 'cream_cheese'], ['sour cream', 'sour_cream'], ['cottage cheese', 'cottage_cheese'], ['green onions?', 'green_onion'],
+  ['red onions?', 'red_onion'], ['green beans', 'green_beans'], ['egg noodles', 'egg_noodles'], ['rice noodles', 'rice_noodles'],
+  ['bean sprouts', 'bean_sprouts'], ['sun-dried tomato(?:es)?', 'sun_dried_tomatoes'], ['(?:canned|crushed|diced) (?:[a-z]+ )?tomato(?:es)?', 'canned_tomato'],
+  ['cauliflower rice', 'cauliflower'], ['black beans', 'black_beans'], ['kidney beans', 'kidney_beans'], ['scrambled eggs', ''],
+  ['(?:salt (?:and|or)|pinch of|black|more|of) pepper', ''], ['pasta water', ''], ['pineapple can', ''],
+] as [string, string][]).map(([p, o]) => [new RegExp('\\b' + p + '\\b', 'g'), o]);
+
 const FRAC: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
 const NUM = '(?:\\d+(?:\\.\\d+)?(?: ?[½¼¾⅓⅔⅛])?|[½¼¾⅓⅔⅛])';
 const UNIT = '(?:tbsp|tsp|cups?|ml|g|kg|oz|lb|cans?|cloves?)';
@@ -562,7 +590,9 @@ const plural = (u: string, q: number) => (/^(cup|can|clove)s?$/.test(u) ? u.repl
 export function scaleStep(step: string, servings: number): string {
   const f = servings / 2;
   if (f === 1) return step;
-  return step.replace(/\([^)]*\)|[^(]+/g, (part) => (part.startsWith('(') && /each|muffin|tin/.test(part) ? part : part.replace(AMOUNT, (_m, a: string, b: string | undefined, u: string) => {
+  return step.replace(/\([^)]*\)|[^(]+/g, (part) => (part.startsWith('(') && /each|muffin|tin/.test(part) ? part : part.replace(AMOUNT, (m: string, a: string, b: string | undefined, u: string, at: number, all: string) => {
+    // Salt for the pasta water stays the same: the pot of water doesn't grow with the servings.
+    if (u === 'tbsp' && all.startsWith(' salt', at + m.length)) return m;
     const x = num(a) * f, y = b ? num(b) * f : 0;
     return `${fmt(x)}${b ? ` to ${fmt(y)}` : ''} ${plural(u, y || x)}`;
   })));
@@ -578,17 +608,18 @@ export function stepIngredients(r: Recipe, step: string, servings: number, units
     const g = ing(id);
     if (!g) continue;
     const words = g.name.toLowerCase().replace(/\(.*?\)|,.*$/g, '').split(/[\s-]+/).filter((w) => w.length > 2 && !ADJ.has(w));
-    const rx = words.map((w) => '(?:' + w + '|' + w.replace(/e?s$/, '') + ')(?:e?s)?').join('|');
-    // "canned tomatoes" is the can, not the fresh tomatoes.
-    // Tell the tomatoes apart: "canned tomatoes" is the can, "tomato paste" the paste, and when a
-    // recipe has fresh tomatoes too, the can is only the one called canned or crushed.
+    // Words people use for the same thing: "the mayo", "the cheese" (when the recipe has one cheese), "basil".
+    const cheeses = r.i.filter(([x]) => CHEESES.has(x)).length;
+    if (ALIAS[id]) words.push(...ALIAS[id]);
+    if (CHEESES.has(id) && cheeses === 1) words.push('cheese');
+    // Sesame oil is "the oil" when it's the only oil.
+    const rx = (id === 'sesame_oil' && !r.i.some(([x]) => x === 'olive_oil') ? 'sesame oil|oil' : MATCH[id]) || words.map((w) => '(?:' + w + '|' + w.replace(/e?s$/, '') + ')(?:e?s)?').join('|');
+    // Tell look-alikes apart: "sesame oil" is not the olive oil, "rice vinegar" not the rice, "salt and
+    // pepper" not the bell pepper. Each phrase only counts for the ingredient it names.
     let tt = t;
-    if (id !== 'tomato_paste') tt = tt.replace(/\btomato paste\b/g, '');
-    if (id !== 'sun_dried_tomatoes') tt = tt.replace(/\bsun-dried tomato(?:es)?\b/g, '');
-    const canned = /\b(?:canned|crushed|diced) (?:[a-z]+ )?tomato(?:es)?\b/g;
-    if (id === 'canned_tomato' && r.i.some(([x]) => x === 'tomato')) tt = canned.test(tt) ? tt : '';
-    else if (id !== 'canned_tomato') tt = tt.replace(canned, '');
-    if (id === 'tomato_paste' && !/\bpaste\b/.test(tt)) continue;
+    for (const [phrase, owner] of OTHERS) if (!owner.split('|').includes(id)) tt = tt.replace(phrase, ' ');
+    // When a recipe has fresh tomatoes too, the can is only the one called canned or crushed.
+    if (id === 'canned_tomato' && r.i.some(([x]) => x === 'tomato') && !/\b(?:canned|crushed|diced) (?:[a-z]+ )?tomato/.test(t)) continue;
     if (!rx || !new RegExp('\\b(' + rx + ')\\b').test(tt)) continue;
     const name = g.name.toLowerCase().replace(/,.*$/, '').replace(/ \(dry\)/, '');
     const said = tt.match(new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT}) (?:of (?:the )?)?(?:[a-z]+ )?(?:${rx})\\b(?! water)`));
