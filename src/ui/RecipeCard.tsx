@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
 import { info } from '../lib/logic';
@@ -9,7 +10,7 @@ import { Heart, Photo, Tag, tap } from './kit';
 import { C, F, shadow } from './theme';
 
 /** Grid card with a one-tap "+" to add the meal to the plan. */
-export function RecipeCard({ r }: { r: Recipe }) {
+export function RecipeCard({ r, note }: { r: Recipe; note?: ReactNode }) {
   const { state, update } = useStore();
   const { pro, need } = usePro();
   const f = info(r);
@@ -25,7 +26,8 @@ export function RecipeCard({ r }: { r: Recipe }) {
           <Text style={s.title} numberOfLines={2}>{r.n}</Text>
           <Text style={s.facts}>{r.t} min{f.macro ? ` · ${f.macro.kcal} kcal` : ''}</Text>
           {stars > 0 && <Text style={s.stars}>{'★'.repeat(stars)}<Text style={{ color: C.line }}>{'★'.repeat(5 - stars)}</Text></Text>}
-          {tags.length > 0 && <View style={s.tags}>{tags.map((t) => <Tag key={t} label={t} alt={t === 'High protein'} />)}</View>}
+          {note}
+          {!note && tags.length > 0 && <View style={s.tags}>{tags.map((t) => <Tag key={t} label={t} alt={t === 'High protein'} />)}</View>}
         </View>
       </Pressable>
       <Heart id={r.id} from="card" size={24} onPhoto style={s.heart} />

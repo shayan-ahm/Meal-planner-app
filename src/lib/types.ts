@@ -79,6 +79,8 @@ export type AppState = {
   fridge?: string[];
   /** "Plan my week": on, how many meals to have, and when it last ran (ms). */
   week?: { on: boolean; n: number; last: number };
+  /** Recipes filter picked right now (not kept when the app restarts). */
+  filter?: import('./logic').RecipeFilter;
   /** how many meals "Pick for me" adds at a time */
   pickN: number;
   /** recipe ids the person hearted */

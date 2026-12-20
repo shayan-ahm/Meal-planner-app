@@ -83,7 +83,7 @@ export default function GroceryList() {
           <View style={s.empty}>
             <Text style={s.emptyTitle}>Your list is empty</Text>
             <Muted style={{ textAlign: 'center' }}>It builds itself from your meals. Add a few meals first.</Muted>
-            <Button title="Choose meals" onPress={() => router.navigate('/recipes')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
+            <Button title="Choose meals" onPress={() => router.navigate('/recipes?cat=all')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
           </View>
         ) : (
           <View style={s.head}>

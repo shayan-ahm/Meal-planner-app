@@ -107,7 +107,7 @@ export default function Cook() {
           kind="ghost"
           onPress={() => { track('favourite_toggled', { recipe: r.id, on: !state.favs.includes(r.id), from: 'cook' }); update(actions.toggleFav(r.id)); }}
         />
-        <Muted>Favourites are easy to find again under “My favourites” in Recipes.</Muted>
+        <Muted>Favourites are easy to find again under Favourites in Recipes.</Muted>
         {entry && <Muted>Marked as cooked, so it’s off your grocery list.</Muted>}
       </>
     );

@@ -31,6 +31,7 @@ function normalize(raw: unknown): AppState {
     pickN: typeof s.pickN === 'number' ? s.pickN : d.pickN,
     // Older saves had no hearts: start with the meals rated 4 or 5 stars.
     favs: Array.isArray(s.favs) ? s.favs : Object.entries(s.reviews || {}).filter(([, v]) => v.stars >= 4).map(([k]) => k),
+    filter: undefined,
     prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
 }

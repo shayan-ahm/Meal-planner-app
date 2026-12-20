@@ -1,88 +1,93 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { AVOID, CATEGORIES, RECIPES } from '../../data/recipes';
-import { fits, HAVE_GROUPS, listModel, haveCount, matchCategory, prefRank, prefSummary, searchText, shortName, usesWhatIHave } from '../../lib/logic';
+import { AVOID, RECIPES } from '../../data/recipes';
+import { EMPTY_FILTER, filterChips, fits, listModel, matchFilter, prefRank, prefSummary, searchText, type RecipeFilter } from '../../lib/logic';
 import { track } from '../../lib/analytics';
 import { recipeSeed } from '../../lib/shuffle';
 import { usePro } from '../../lib/premium';
 import { useStore } from '../../lib/store';
-import { Button, Chip, H2, Muted, tap } from '../../ui/kit';
+import { H2, Muted, tap } from '../../ui/kit';
 import { RecipeCard } from '../../ui/RecipeCard';
 import { TopBar } from '../../ui/Screen';
 import { C, F, shadow } from '../../ui/theme';
 
-const IN_SETTINGS = ['hp', 'loCal', 'vegan', 'keto', 'loC', 'gf', 'df'];
 const AVOID_NAMES = Object.fromEntries(AVOID.map(([k, l]) => [k, l]));
 
 export default function Recipes() {
   const { state, update } = useStore();
   const { need } = usePro();
-  const fridge = useMemo(() => state.fridge || [], [state.fridge]);
   const [q, setQ] = useState('');
+  const F = state.filter || EMPTY_FILTER;
+  const setF = (f: RecipeFilter) => update((st) => ({ ...st, filter: f }));
   const params = useLocalSearchParams<{ cat?: string }>();
-  const [cat, setCat] = useState(params.cat || 'all');
-  // A shortcut like "My favourites" on My meals opens this tab with ?cat=fav. Apply it once.
+  // Links from other screens: ?cat=fav opens Favourites, ?cat=all starts fresh.
   useFocusEffect(useCallback(() => {
-    if (params.cat) { setCat(params.cat); router.setParams({ cat: undefined }); }
-  }, [params.cat]));
+    if (!params.cat) return;
+    if (params.cat === 'fav') router.push('/favourites');
+    else update((st) => ({ ...st, filter: undefined }));
+    router.setParams({ cat: undefined });
+  }, [params.cat, update]));
+  // Tapping the Recipes tab starts on all recipes, so a filter never quietly stays on.
+  const navigation = useNavigation();
+  useEffect(() => navigation.addListener('tabPress' as never, () => update((st) => ({ ...st, filter: undefined }))), [navigation, update]);
   const [all, setAll] = useState(false);
   const P = state.prefs;
   const chosen = state.plan.length;
   const toGet = chosen ? listModel(state).toGet : 0;
-  // "My favourites" comes first, and only once there is at least one.
-  // The chips are for "what do I feel like": kinds of meals. Diet and nutrition (vegan, keto,
-  // high protein, gluten-free...) live in Settings, so they aren't repeated here.
-  const cats = useMemo((): [string, string, string][] => [...CATEGORIES.filter(([k]) => k === 'fav'), ['have', '🧺', 'Use what I have'], ...CATEGORIES.filter(([k]) => k !== 'fav' && !IN_SETTINGS.includes(k))], []);
   // New random order every time the Recipes tab opens, so people see variety.
   const [seed, setSeed] = useState(recipeSeed);
   useFocusEffect(useCallback(() => { setSeed(recipeSeed()); }, []));
   const hidden = RECIPES.filter((r) => !fits(r, P)).length;
   const mine = useMemo(() => prefSummary(P, AVOID_NAMES), [P]);
-  // How many recipes each shortcut has for this person. Empty shortcuts are hidden.
-  const counts = useMemo(() => {
-    const fav = (id: string) => state.favs.includes(id);
-    const pool = RECIPES.filter((r) => all || fits(r, P));
-    return { ...Object.fromEntries(cats.map(([k]) => [k, pool.filter((r) => matchCategory(r, k, fav)).length])), all: pool.length } as Record<string, number>;
-  }, [cats, all, P, state.favs]);
-  // Shortcuts with no recipes are hidden, and so are ones that would show everything (Veggie for a vegetarian).
-  const shown = cats.filter(([k]) => (k === 'fav' ? state.favs.length > 0 : k === 'have' || (counts[k] > 0 && counts[k] < counts.all)) || k === cat);
+  const chips = filterChips(F);
 
   const list = useMemo(() => {
-    const fav = (id: string) => state.favs.includes(id);
     const qq = q.trim().toLowerCase();
     // Shuffle, but keep the broad order: favourite cuisines first, main meals before breakfast and snacks.
     const key = (id: string) => { let h = Math.floor(seed * 2 ** 31); for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
     const bucket = (r: (typeof RECIPES)[number]) => Math.floor(prefRank(r, P) / 1000);
-    // "Use what I have": meals that use the most of your ingredients first.
-    if (cat === 'have') {
-      return RECIPES.filter((r) => (all || fits(r, P)) && usesWhatIHave(r, fridge) && (!qq || searchText(r).includes(qq)))
-        .sort((a, b) => haveCount(b, fridge) - haveCount(a, fridge) || a.i.length - b.i.length || key(a.id) - key(b.id));
-    }
-    return RECIPES.filter((r) => (all || fits(r, P)) && matchCategory(r, cat, fav) && (!qq || searchText(r).includes(qq)))
+    return RECIPES.filter((r) => (all || fits(r, P)) && matchFilter(r, F) && (!qq || searchText(r).includes(qq)))
       .sort((a, b) => bucket(a) - bucket(b) || key(a.id) - key(b.id));
-  }, [q, cat, all, P, state, seed, fridge]);
-  // The ingredient picker is open until the person taps "Show meals"; it opens on its own when nothing is picked.
-  const [openPick, setHaveOpen] = useState(false);
-  const haveOpen = openPick || fridge.length === 0;
-  const toggleHave = (id: string) => { tap(); setHaveOpen(true); update((st) => { const f = st.fridge || []; return { ...st, fridge: f.includes(id) ? f.filter((x) => x !== id) : [...f, id] }; }); };
+  }, [q, all, P, F, seed]);
 
-  const title = cat !== 'all' ? cats.find((c) => c[0] === cat)?.[2] || '' : '';
+  const removeChip = (g: keyof RecipeFilter, k: string) => {
+    tap();
+    setF(g === 'time' ? { ...F, time: 0 } : { ...F, [g]: (F[g] as string[]).filter((x) => x !== k) });
+  };
 
   const header = (
     <View style={{ gap: 12, paddingBottom: 4 }}>
-      <TextInput
-        value={q}
-        onChangeText={setQ}
-        placeholder="Search recipes or ingredients"
-        placeholderTextColor={C.muted}
-        style={s.search}
-        returnKeyType="search"
-        clearButtonMode="while-editing"
-        accessibilityLabel="Search recipes"
-      />
-      {/* A quiet line that shows the person's preferences and opens them (only once they have some). */}
+      <View style={s.searchRow}>
+        <TextInput
+          value={q}
+          onChangeText={setQ}
+          placeholder="Search recipes"
+          placeholderTextColor={C.muted}
+          style={s.search}
+          returnKeyType="search"
+          clearButtonMode="while-editing"
+          accessibilityLabel="Search recipes"
+        />
+        <Pressable accessibilityRole="button" accessibilityLabel={chips.length ? `Filter, ${chips.length} on` : 'Filter'} onPress={() => { tap(); router.push('/filter'); }} style={({ pressed }) => [s.filterBtn, pressed && { opacity: 0.7 }]}>
+          <Ionicons name="options-outline" size={18} color={C.leaf} />
+          <Text style={s.filterText}>Filter</Text>
+          {chips.length > 0 && <View style={s.badge}><Text style={s.badgeText}>{chips.length}</Text></View>}
+        </Pressable>
+      </View>
+      {/* Two clear ways in: meals you love, and meals from what's in your kitchen. */}
+      <View style={s.tiles}>
+        <Pressable accessibilityRole="button" onPress={() => { tap(); track('favourites_opened', { count: state.favs.length }); router.push('/favourites'); }} style={({ pressed }) => [s.tile, s.tileFav, pressed && { opacity: 0.8 }]}>
+          <Text style={s.tileTitle}>♥ Favourites</Text>
+          <Text style={s.tileSub} numberOfLines={1}>{state.favs.length ? `${state.favs.length} ${state.favs.length === 1 ? 'meal' : 'meals'}` : 'Tap ♡ to save meals'}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => { tap(); if (!need('have')) return; track('have_opened', { picked: (state.fridge || []).length }); router.push('/have'); }} style={({ pressed }) => [s.tile, s.tileHave, pressed && { opacity: 0.8 }]}>
+          <Text style={s.tileTitle}>🧺 What I have</Text>
+          <Text style={s.tileSub} numberOfLines={1}>{(state.fridge || []).length ? `${(state.fridge || []).length} things at home` : 'Cook from your kitchen'}</Text>
+        </Pressable>
+      </View>
+      {/* A quiet line that shows the person's settings and opens them (only once they have some). */}
       {(mine.length > 0 || hidden > 0) && <View style={s.fitbar}>
         <Pressable accessibilityRole="button" accessibilityLabel="Edit my settings" onPress={() => { tap(); router.push('/preferences'); }} style={s.prefLine}>
           <Ionicons name={mine.length ? 'options-outline' : 'sparkles-outline'} size={16} color={C.leaf} />
@@ -97,46 +102,20 @@ export default function Recipes() {
           </Pressable>
         )}
       </View>}
-      {/* Shortcuts: one row of chips that scrolls sideways. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }} style={{ marginHorizontal: -16 }}>
-        {shown.map(([k, e, l]) => {
-          const on = cat === k;
-          return (
-            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${l}, ${counts[k] || 0} recipes`} onPress={() => { tap(); if (!on && k === 'have' && !need('have')) return; if (!on) track('recipes_filtered', { category: k }); setHaveOpen(false); setCat(on ? 'all' : k); }} style={[s.cat, on && s.catOn]}>
-              <Text style={{ fontSize: 15 }}>{e}</Text>
-              <Text style={[s.catText, on && { color: C.leafInk }]} numberOfLines={1}>{l}</Text>
+      {chips.length > 0 && (
+        <View style={s.chips}>
+          {chips.map(([g, k, l]) => (
+            <Pressable key={g + k} accessibilityRole="button" accessibilityLabel={`Remove ${l}`} onPress={() => removeChip(g, k)} style={s.on}>
+              <Text style={s.onText}>{l}</Text>
+              <Ionicons name="close" size={14} color={C.leaf} />
             </Pressable>
-          );
-        })}
-      </ScrollView>
-      {cat === 'have' && (haveOpen ? (
-        <View style={s.have}>
-          <Text style={s.haveTitle}>What do you have at home?</Text>
-          {HAVE_GROUPS.map(([g, ids]) => (
-            <View key={g} style={{ gap: 6 }}>
-              <Text style={s.haveSub}>{g}</Text>
-              <View style={s.haveChips}>
-                {ids.map((id) => <Chip key={id} label={shortName(id)} on={fridge.includes(id)} onPress={() => toggleHave(id)} />)}
-              </View>
-            </View>
           ))}
-          {fridge.length > 0 && (
-            <View style={s.haveFoot}>
-              <Pressable hitSlop={8} onPress={() => { tap(); update((st) => ({ ...st, fridge: [] })); }}><Text style={s.showAll}>Clear all</Text></Pressable>
-              <Button title={list.length ? `Show ${list.length} ${list.length === 1 ? 'meal' : 'meals'}` : 'No meals yet'} style={{ flex: 1 }} onPress={() => { tap(); setHaveOpen(false); }} />
-            </View>
-          )}
+          <Pressable hitSlop={8} accessibilityRole="button" onPress={() => { tap(); setF(EMPTY_FILTER); }} style={{ paddingVertical: 6, paddingHorizontal: 4 }}>
+            <Text style={s.showAll}>Clear</Text>
+          </Pressable>
         </View>
-      ) : (
-        <Pressable style={s.haveShut} accessibilityRole="button" accessibilityLabel="Change what I have" onPress={() => { tap(); setHaveOpen(true); }}>
-          <Text style={s.haveList} numberOfLines={2}><Text style={{ fontFamily: F.semibold }}>You have: </Text>{fridge.map(shortName).join(', ')}</Text>
-          <Text style={s.showAll}>Change</Text>
-        </Pressable>
-      ))}
-      <View style={s.resHead}>
-        <H2 style={{ flex: 1 }}>{cat === 'have' ? (fridge.length ? 'Meals that use them' : 'Pick a few above') : title || 'All recipes'} {(cat !== 'have' || fridge.length > 0) && <Text style={s.count}>{list.length}</Text>}</H2>
-        {!!title && <Chip label="Clear" onPress={() => setCat('all')} />}
-      </View>
+      )}
+      <H2>{chips.length || q ? `${list.length} ${list.length === 1 ? 'recipe' : 'recipes'}` : 'All recipes'} {!chips.length && !q && <Text style={s.count}>{list.length}</Text>}</H2>
     </View>
   );
 
@@ -152,9 +131,7 @@ export default function Recipes() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
-        ListEmptyComponent={cat === 'have' ? (fridge.length ? <Muted>No meals use these yet. Try adding a protein or a vegetable.</Muted> : undefined) : cat === 'fav' && !q
-          ? <View style={s.favEmpty}><Text style={{ fontSize: 28 }}>♡</Text><Text style={s.favEmptyTitle}>No favourites yet</Text><Muted style={{ textAlign: 'center' }}>Tap the heart on any recipe to keep it here.</Muted></View>
-          : <Muted>No recipes match. Try another category{hidden && !all ? ' or tap Show all' : ''}.</Muted>}
+        ListEmptyComponent={<Muted>No recipes match. Try removing a filter{hidden && !all ? ' or tap Show all' : ''}.</Muted>}
         renderItem={({ item, index }) => (
           <>
             <RecipeCard r={item} />
@@ -185,24 +162,25 @@ const s = StyleSheet.create({
   nextMain: { backgroundColor: C.leaf },
   nextSoft: { backgroundColor: C.leafSoft },
   nextText: { fontFamily: F.semibold, fontSize: 15 },
-  search: { borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 12, fontFamily: F.body, fontSize: 15, color: C.ink },
+  searchRow: { flexDirection: 'row', gap: 8 },
+  filterBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, borderColor: C.leaf, backgroundColor: C.leafSoft },
+  filterText: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
+  badge: { position: 'absolute', top: -7, right: -7, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.leaf, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  badgeText: { fontFamily: F.semibold, fontSize: 11, color: C.leafInk },
+  tiles: { flexDirection: 'row', gap: 10 },
+  tile: { flex: 1, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 12, gap: 2, ...shadow },
+  tileFav: { backgroundColor: '#FDECEC' },
+  tileHave: { backgroundColor: C.leafSoft },
+  tileTitle: { fontFamily: F.display, fontSize: 16, color: C.ink },
+  tileSub: { fontFamily: F.body, fontSize: 12, color: C.muted },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  on: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1.5, borderColor: C.leaf, backgroundColor: C.leafSoft },
+  onText: { fontFamily: F.semibold, fontSize: 13, color: C.leaf },
+  search: { flex: 1, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 12, fontFamily: F.body, fontSize: 15, color: C.ink },
   fitbar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   prefLine: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: C.soft },
   prefText: { flex: 1, fontFamily: F.medium, fontSize: 13, color: C.ink },
   prefLead: { fontFamily: F.semibold, color: C.leaf },
   showAll: { fontFamily: F.semibold, fontSize: 13, color: C.leaf },
-  cat: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 14, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 99 },
-  catOn: { backgroundColor: C.leaf, borderColor: C.leaf },
-  catText: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
-  favEmpty: { alignItems: 'center', gap: 4, paddingVertical: 32 },
-  favEmptyTitle: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
-  resHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  have: { gap: 10, backgroundColor: C.surface, borderRadius: 16, padding: 14 },
-  haveTitle: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
-  haveSub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted },
-  haveFoot: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
-  haveShut: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
-  haveList: { flex: 1, fontFamily: F.body, fontSize: 14, lineHeight: 19, color: C.ink },
-  haveChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   count: { fontFamily: F.body, fontSize: 13, color: C.muted },
 });
