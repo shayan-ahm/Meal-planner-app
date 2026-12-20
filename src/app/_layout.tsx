@@ -50,6 +50,9 @@ function Root() {
         <Stack.Screen name="recipe/[id]" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="cook/[id]" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="preferences" options={{ presentation: 'modal', title: 'Settings' }} />
+        <Stack.Screen name="filter" options={{ presentation: 'modal', headerShown: false }} />
+        <Stack.Screen name="favourites" options={{ title: 'Favourites', headerBackTitle: 'Recipes' }} />
+        <Stack.Screen name="have" options={{ title: 'What I have', headerBackTitle: 'Recipes' }} />
         <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="saved" options={{ presentation: 'modal', title: 'Saved plans' }} />
         <Stack.Screen name="past" options={{ presentation: 'modal', title: 'Past meals' }} />
