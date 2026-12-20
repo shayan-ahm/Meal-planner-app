@@ -42,10 +42,11 @@ export const FREE_MEALS = 3;
 export const FREE_PAST = 2;
 
 /** Why the paywall was opened. Each one leads the paywall with the matching benefit. */
-export type ProReason = 'meals' | 'week' | 'nutrition' | 'have' | 'past' | 'settings';
+export type ProReason = 'meals' | 'week' | 'nutrition' | 'have' | 'past' | 'settings' | 'advanced';
 
-export const PRO_BENEFITS: { key: ProReason; icon: 'restaurant-outline' | 'calendar-outline' | 'nutrition-outline' | 'basket-outline' | 'time-outline'; title: string; text: string }[] = [
+export const PRO_BENEFITS: { key: ProReason; icon: 'restaurant-outline' | 'calendar-outline' | 'nutrition-outline' | 'basket-outline' | 'time-outline' | 'locate-outline'; title: string; text: string }[] = [
   { key: 'meals', icon: 'restaurant-outline', title: 'Plan as many meals as you like', text: 'Free plan: 3 at a time.' },
+  { key: 'advanced', icon: 'locate-outline', title: 'Daily targets and variety', text: 'Hit your calories and protein, no repeats too soon, portions sized for you.' },
   { key: 'week', icon: 'calendar-outline', title: 'Plan my week, automatically', text: 'New meals every Sunday and a reminder to shop.' },
   { key: 'nutrition', icon: 'nutrition-outline', title: 'Nutrition targets', text: 'Calories, protein, carbs, fat, fiber and sugar per serving.' },
   { key: 'have', icon: 'basket-outline', title: 'Use what I have', text: 'Meals that use up what’s already in your kitchen.' },

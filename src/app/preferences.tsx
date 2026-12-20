@@ -1,58 +1,20 @@
 // Settings (file kept as preferences): a few friendly cards. Everything is optional; recipes and "Pick for me" follow it.
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
+import { AVOID, CUISINES, RECIPES } from '../data/recipes';
 import { analyticsConfigured, track } from '../lib/analytics';
-import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
+import { COVERED_BY_DIET, defaultPrefs, fits } from '../lib/logic';
 import { usePro } from '../lib/premium';
 import { useStore } from '../lib/store';
-import { setWeeklyReminder } from '../lib/weekly';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, Stepper, T, tap } from '../ui/kit';
 import { DietPicker } from '../ui/DietPicker';
-import { Slider } from '../ui/Slider';
+import { Card, Chips, Segments, toggle } from '../ui/SettingsKit';
 import { C, F, shadow } from '../ui/theme';
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
-function Card({ icon, title, hint, children }: { icon: IconName; title: string; hint?: string; children: ReactNode }) {
-  return (
-    <View style={s.card}>
-      <View style={s.cardHead}>
-        <View style={s.icon}><Ionicons name={icon} size={18} color={C.leaf} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.cardTitle} accessibilityRole="header">{title}</Text>
-          {!!hint && <Text style={s.hint}>{hint}</Text>}
-        </View>
-      </View>
-      {children}
-    </View>
-  );
-}
-
-const Chips = ({ children }: { children: ReactNode }) => <View style={s.chips}>{children}</View>;
-const Sub = ({ children }: { children: ReactNode }) => <Text style={s.sub}>{children}</Text>;
-
-/** Two to five options side by side, one picked. */
-function Segments<V extends string | number>({ value, options, onChange }: { value: V; options: [V, string][]; onChange: (v: V) => void }) {
-  return (
-    <View style={s.seg}>
-      {options.map(([v, l]) => {
-        const on = v === value;
-        return (
-          <Pressable key={String(v)} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); onChange(v); }} style={[s.segItem, on && s.segOn]}>
-            <Text style={[s.segText, on && s.segTextOn]} numberOfLines={1}>{l}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 /** One leave-out list, most common first. */
 const LEAVE_OUT = ['beef', 'pork', 'fish', 'shellfish', 'eggs', 'dairy', 'gluten', 'peanuts', 'treenuts', 'soy', 'sesame', 'mushrooms', 'spicy', 'cilantro', 'coconut', 'onion'];
 const AVOID_ICON: Record<string, string> = {
@@ -60,9 +22,13 @@ const AVOID_ICON: Record<string, string> = {
   pork: '🐖', beef: '🐄', mushrooms: '🍄', spicy: '🌶️', cilantro: '🌿', coconut: '🥥', onion: '🧅',
 };
 
-export default function Preferences() {
+/**
+ * Also the first-launch welcome screen (welcome.tsx): same cards, a welcome line instead of Reset,
+ * and Start instead of Done. Skip sits at the top of that screen.
+ */
+export default function Preferences({ welcome }: { welcome?: { onDone: () => void } } = {}) {
   const { state, update } = useStore();
-  const { live, pro, need } = usePro();
+  const { live } = usePro();
   // Every change saves by itself (a short pause first, so dragging a slider stays smooth).
   const [P, setP] = useState<Prefs>(state.prefs);
   const [hh, setHh] = useState(state.hh);
@@ -94,21 +60,18 @@ export default function Preferences() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Coming back from Advanced: pick up what was changed there (it saves straight to the app).
+  const stateRef = useRef(state);
+  useEffect(() => { stateRef.current = state; }, [state]);
+  const seen = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (!seen.current) { seen.current = true; return; }
+    setP(stateRef.current.prefs);
+  }, []));
   const reset = () => { tap(); setBeforeReset({ P, hh }); setP(defaultPrefs()); setHh(2); };
   const undoReset = () => { tap(); if (beforeReset) { setP(beforeReset.P); setHh(beforeReset.hh); } setBeforeReset(null); };
   const insets = useSafeAreaInsets();
   const stats = state.analytics !== false;
-  const week = state.week || { on: false, n: 4, last: 0 };
-  const [noReminder, setNoReminder] = useState(false);
-  // Saved right away, like the Privacy switch.
-  const setWeek = (on: boolean, n = week.n) => {
-    if (on && !week.on && !need('week')) return;
-    update((st) => ({ ...st, week: { on, n, last: on && !week.on ? Date.now() : (st.week?.last || 0) } }));
-    if (on !== week.on) {
-      track(on ? 'weekly_plan_on' : 'weekly_plan_off', { meals: n });
-      setWeeklyReminder(on).then((ok) => setNoReminder(on && !ok));
-    }
-  };
   const set = (patch: Partial<Prefs>) => setP({ ...P, ...patch });
   const meals = RECIPES;
   const fitCount = useMemo(() => meals.filter((r) => fits(r, P)).length, [meals, P]);
@@ -121,12 +84,19 @@ export default function Preferences() {
   return (
     <View style={{ flex: 1, backgroundColor: C.surface }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 110 + insets.bottom }}>
-        <View style={s.intro}>
-          <Text style={s.introText}>These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.</Text>
-          <Pressable hitSlop={10} accessibilityRole="button" onPress={beforeReset ? undoReset : reset}>
-            <Text style={s.reset}>{beforeReset ? 'Undo reset' : 'Reset'}</Text>
-          </Pressable>
-        </View>
+        {welcome ? (
+          <View style={{ gap: 4, paddingHorizontal: 4 }}>
+            <Text style={s.welcomeTitle}>Welcome to Mealset</Text>
+            <Text style={s.introText}>Set what you like, or skip. Everything is optional and you can change it any time in Settings.</Text>
+          </View>
+        ) : (
+          <View style={s.intro}>
+            <Text style={s.introText}>These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.</Text>
+            <Pressable hitSlop={10} accessibilityRole="button" onPress={beforeReset ? undoReset : reset}>
+              <Text style={s.reset}>{beforeReset ? 'Undo reset' : 'Reset'}</Text>
+            </Pressable>
+          </View>
+        )}
 
         {live && <ProCard />}
 
@@ -144,64 +114,8 @@ export default function Preferences() {
           <Chips>{LEAVE_OUT.filter((k) => !covered.includes(k)).map((k) => avoidChip(AVOID.find((x) => x[0] === k)!))}</Chips>
         </Card>
 
-        <Card icon="timer" title="Quick and easy">
-          <Sub>Time to cook</Sub>
-          <Segments value={P.maxT} onChange={(v) => set({ maxT: v })} options={[[0, 'Any'], [20, '20 min'], [30, '30 min'], [45, '45 min']]} />
-          <Sub>Ingredients to buy</Sub>
-          <Segments value={P.maxIng} onChange={(v) => set({ maxIng: v })} options={[[0, 'Any'], [5, '5 or fewer'], [7, '7 or fewer']]} />
-          <Sub>My kitchen has</Sub>
-          <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
-        </Card>
-
-        <Card icon="nutrition" title="Nutrition" hint={pro ? 'Per serving. Slide to set a limit, or tick Any for none.' : 'Set calories, protein, carbs, fat, fiber and sugar per serving.'}>
-          {!pro && (
-            <View style={s.row}>
-              <Button title="Unlock with Pro" kind="ghost" style={{ flex: 1 }} onPress={() => need('nutrition')} />
-              {/* Limits set while on Pro stay until cleared (keto's carb limit belongs to the Diet card). */}
-              {NUTRITION_SLIDERS.some((n) => P[n.k] && !(n.k === 'maxCarb' && P.maxCarb <= 20)) && (
-                <Button title="Clear limits" kind="link" onPress={() => set(Object.fromEntries(NUTRITION_SLIDERS.filter((n) => !(n.k === 'maxCarb' && P.maxCarb <= 20)).map((n) => [n.k, 0])))} />
-              )}
-            </View>
-          )}
-          {pro && NUTRITION_SLIDERS.map((n) => {
-            const any = !P[n.k];
-            const v = any ? n.start : nutGet(P, n);
-            return (
-              <View key={n.k} style={s.nutRow}>
-                <View style={s.levelHead}>
-                  <Text style={s.nutName}>{n.name}</Text>
-                  {any ? <Text style={s.nutOff}>No limit</Text> : (
-                    <Text style={s.nutVal}><Text style={s.nutWord}>{nutWord(n, v)}</Text>  {nutText(n, v)}</Text>
-                  )}
-                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: any }} hitSlop={8} style={s.anyBox}
-                    onPress={() => { tap(); set({ [n.k]: any ? nutSet(n, n.start) : 0 }); }}>
-                    <Ionicons name={any ? 'checkbox' : 'square-outline'} size={20} color={any ? C.leaf : C.muted} />
-                    <Text style={s.anyText}>Any</Text>
-                  </Pressable>
-                </View>
-                <Slider label={n.name} value={v} min={n.min} max={n.max} step={n.step} disabled={any}
-                  onChange={(x) => set({ [n.k]: nutSet(n, x) })} />
-              </View>
-            );
-          })}
-        </Card>
-
         <Card icon="earth" title="Favourite cuisines" hint="Shown first. You still see the rest.">
           <Chips>{CUISINES.map((c) => <Chip key={c} label={c} on={P.cui.includes(c)} onPress={() => set({ cui: toggle(P.cui, c) })} />)}</Chips>
-        </Card>
-
-        <Card icon="calendar" title="Plan my week" hint={week.on ? 'Meals you haven’t cooked stay. We add new ones up to this number and remind you to shop.' : 'We pick new meals for you every Sunday and remind you to shop.'}>
-          <View style={s.row}>
-            <Switch value={week.on} onValueChange={(on) => setWeek(on)} trackColor={{ true: C.leaf, false: C.line }} />
-            <T style={{ flex: 1, fontSize: 14 }}>New meals every Sunday</T>
-          </View>
-          {week.on && (
-            <View style={s.row}>
-              <Stepper value={week.n} min={1} max={10} label={`${week.n} meals a week`} onChange={(n) => setWeek(true, n)} />
-            </View>
-          )}
-          {week.on && !pro && <Text style={s.note}>Plan my week is part of Mealset Pro, so it’s paused for now.</Text>}
-          {week.on && noReminder && <Text style={s.note}>Reminders are off for Mealset in your iPhone Settings, so we’ll just plan your meals.</Text>}
         </Card>
 
         <Card icon="scale" title="Units" hint="For meat, fish and produce weights.">
@@ -225,16 +139,37 @@ export default function Preferences() {
             </View>
           </Card>
         )}
+
+        <AdvancedRow onPress={() => { tap(); commit(); router.push('/advanced'); }} />
       </ScrollView>
 
       <View style={[s.bar, { paddingBottom: 12 + insets.bottom }]}>
         <Text style={[s.count, fitCount === 0 && { color: C.warn }]}>
           {fitCount === 0 ? 'No recipes fit. Try removing something.' : `${fitCount} of ${meals.length} recipes fit you`}
         </Text>
-        <Button title="Done" big onPress={() => { tap(); router.back(); }} />
+        <Button title={welcome ? 'Start' : 'Done'} big onPress={() => { tap(); if (welcome) { commit(); welcome.onDone(); } else router.back(); }} />
         <Text style={s.saved}>Changes are saved as you go.</Text>
       </View>
     </View>
+  );
+}
+
+/** The way into Advanced (Pro): targets, variety, portions, Plan my week, nutrition limits, Quick and easy. */
+function AdvancedRow({ onPress }: { onPress: () => void }) {
+  const { state } = useStore();
+  const on = [state.targets?.on && 'Targets', state.variety && (state.variety.prot || state.variety.cui || state.variety.meal) && 'Variety', state.portion?.on && 'My portion', state.week?.on && 'Plan my week'].filter(Boolean) as string[];
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Advanced, Pro" onPress={onPress} style={({ pressed }) => [s.adv, pressed && { opacity: 0.7 }]}>
+      <View style={s.icon}><Ionicons name="sparkles" size={18} color={C.leaf} /></View>
+      <View style={{ flex: 1 }}>
+        <View style={s.row}>
+          <Text style={s.cardTitle}>Advanced</Text>
+          <Text style={s.proTag}>PRO</Text>
+        </View>
+        <Text style={s.hint} numberOfLines={2}>{on.length ? `On: ${on.join(', ')}` : 'Targets, variety, portions and more'}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={20} color={C.muted} />
+    </Pressable>
   );
 }
 
@@ -262,31 +197,16 @@ function ProCard() {
 
 const s = StyleSheet.create({
   intro: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 4 },
+  welcomeTitle: { fontFamily: F.displayBold, fontSize: 26, color: C.ink },
   introText: { flex: 1, fontFamily: F.body, fontSize: 14, lineHeight: 20, color: C.muted },
   reset: { fontFamily: F.semibold, fontSize: 14, color: C.leaf, paddingTop: 1 },
-  card: { backgroundColor: C.bg, borderRadius: 18, padding: 16, gap: 12, ...shadow },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontFamily: F.display, fontSize: 18, lineHeight: 22, color: C.ink },
   hint: { fontFamily: F.body, fontSize: 13, lineHeight: 18, color: C.muted, marginTop: 1 },
-  sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted, marginBottom: -4 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  seg: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 10, padding: 2, borderWidth: 1, borderColor: C.line },
-  segItem: { flex: 1, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center' },
-  segOn: { backgroundColor: C.leaf },
-  segText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
-  segTextOn: { color: C.leafInk, fontFamily: F.semibold },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 8, paddingHorizontal: 16, paddingTop: 10, backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line },
-  nutRow: { gap: 2 },
-  nutName: { flex: 1, fontFamily: F.semibold, fontSize: 15, color: C.ink },
-  nutOff: { fontFamily: F.body, fontSize: 13, color: C.muted },
-  nutVal: { fontFamily: F.body, fontSize: 13, color: C.ink },
-  nutWord: { fontFamily: F.semibold, color: C.leaf },
-  anyBox: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12 },
-  anyText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
-  note: { fontFamily: F.body, fontSize: 12, color: C.leaf },
-  levelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   saved: { fontFamily: F.body, fontSize: 12, color: C.muted, textAlign: 'center', marginTop: -2 },
+  adv: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.bg, borderRadius: 18, padding: 16, borderWidth: 1.5, borderColor: C.leaf, ...shadow },
+  proTag: { fontFamily: F.semibold, fontSize: 11, letterSpacing: 0.4, color: C.leaf, backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 2, paddingHorizontal: 8, overflow: 'hidden' },
   count: { fontFamily: F.medium, fontSize: 13, color: C.muted, textAlign: 'center' },
 });

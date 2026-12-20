@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { fits, info, listModel, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
+import { dayTotals, fits, info, listModel, pickForMe, portionOf, recipe, servingsFor, shoppingCount, swapMeal } from '../../lib/logic';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
@@ -17,7 +17,8 @@ export default function MyMeals() {
   const { state, ready, update } = useStore();
   const { pro, need } = usePro();
   const plan = state.plan.filter((e) => recipe(e.r));
-  const items = shoppingCount(plan);
+  const items = shoppingCount(plan, state);
+  const totals = dayTotals({ ...state, plan });
   const macros = plan.map((e) => info(recipe(e.r)!).macro).filter(Boolean) as { kcal: number; prot: number }[];
   // First launch: show the short guide once.
   useEffect(() => { if (!state.intro) router.push('/welcome'); }, [state.intro]);
@@ -110,7 +111,7 @@ export default function MyMeals() {
     update(actions.newSet(fresh));
     setRenewOpen(false);
     setNote('');
-    if (how === 'choose') router.navigate('/recipes');
+    if (how === 'choose') router.navigate('/recipes?cat=all');
   };
   // "Plan my week": the first time the app is opened after Sunday starts, meals not cooked
   // yet stay, cooked ones go to Past meals, and new picks fill the list up to the set number.
@@ -152,9 +153,21 @@ export default function MyMeals() {
         <View style={s.head}>
           <View style={{ flex: 1, gap: 2 }}>
             <H2>{plan.length ? `My meals (${plan.length})` : 'My meals'}</H2>
-            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length ? ` · about ${avg('kcal')} kcal, ${avg('prot')}g protein each` : ''}</Text>}
+            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length && !totals ? ` · about ${avg('kcal')} kcal, ${avg('prot')}g protein each` : ''}</Text>}
           </View>
         </View>
+
+        {/* Advanced: one slim line with an average day against the targets. Only when Daily targets is on. */}
+        {!!totals && (
+          <Pressable accessibilityRole="button" accessibilityLabel={`A day: ${totals.day.kcal} calories, ${totals.day.prot} grams protein. ${totals.status}. Open details`}
+            onPress={() => { tap(); track('totals_opened', { ok: totals.ok }); router.push('/totals'); }}
+            style={({ pressed }) => [s.totals, pressed && { opacity: 0.7 }]}>
+            <Ionicons name="locate" size={16} color={C.leaf} />
+            <Text style={s.totalsText} numberOfLines={1}>A day: <Text style={s.totalsBold}>{totals.day.kcal.toLocaleString()}</Text> kcal · <Text style={s.totalsBold}>{totals.day.prot}g</Text> protein</Text>
+            <Text style={[s.totalsStatus, !totals.ok && { color: C.muted }]} numberOfLines={1}>{totals.ok ? '✓ On target' : totals.status}</Text>
+            <Ionicons name="chevron-forward" size={16} color={C.muted} />
+          </Pressable>
+        )}
 
         <Steps />
 
@@ -168,7 +181,7 @@ export default function MyMeals() {
 
         {plan.length > 0 && !showRenew && (
           <View style={s.tools}>
-            <Tool icon="add" label="Add" onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes'); }} />
+            <Tool icon="add" label="Add" onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes?cat=all'); }} />
             <Tool icon="shuffle" label="Pick for me" onPress={pick} />
             <Tool icon="refresh" label="New set" onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} />
             <Tool icon="trash-outline" label="Clear all" onPress={() => renew('clear')} muted />
@@ -195,7 +208,7 @@ export default function MyMeals() {
           <View style={s.empty}>
             <Text style={s.emptyTitle}>No meals yet</Text>
             <Muted>Add a few meals and we’ll make one grocery list for all of them.</Muted>
-            <Button title="Add meals" big onPress={() => router.navigate('/recipes')} />
+            <Button title="Add meals" big onPress={() => router.navigate('/recipes?cat=all')} />
             <View style={s.pickRow}>
               <Button title={`Pick ${Math.min(state.pickN, mealRoom(state, pro))} for me`} kind="ghost" style={{ flex: 1 }} onPress={pick} />
               <PickCount />
@@ -206,6 +219,7 @@ export default function MyMeals() {
         {[...plan].sort((a, b) => Number(!!a.cooked) - Number(!!b.cooked)).map((e) => {
           const r = recipe(e.r)!;
           const m = info(r).macro;
+          const portion = portionOf(state, r);
           const open = () => router.push(`/recipe/${r.id}`);
           return (
             <View key={e.r} style={[s.slot, e.cooked && { opacity: 0.7 }]}>
@@ -228,13 +242,14 @@ export default function MyMeals() {
                     hitSlop={6}
                     accessibilityRole="button"
                     accessibilityLabel={`${e.cooked ? 'Cook again' : 'Cook'} ${r.n}`}
-                    onPress={() => { tap(); track('cook_started', { recipe: r.id, from: 'my_meals', in_plan: true }); router.push(`/cook/${r.id}?s=${e.s}`); }}
-                    style={({ pressed }) => [s.cook, pressed && { opacity: 0.7 }]}
+                    onPress={() => { tap(); track('cook_started', { recipe: r.id, from: 'my_meals', in_plan: true }); router.push(`/cook/${r.id}?s=${servingsFor(state, e)}`); }}
+                    style={({ pressed }) => [s.cook, e.cooked && s.cookSoft, pressed && { opacity: 0.7 }]}
                   >
-                    <Ionicons name="play" size={13} color={C.leaf} />
-                    <Text style={s.cookText}>{e.cooked ? 'Cook again' : 'Cook'}</Text>
+                    <Ionicons name="play" size={16} color={e.cooked ? C.leaf : C.leafInk} />
+                    <Text style={[s.cookText, e.cooked && { color: C.leaf }]}>{e.cooked ? 'Cook again' : 'Cook'}</Text>
                   </Pressable>
                 </View>
+                {portion !== 1 && !e.cooked && <Text style={s.portion}>Your portion ×{portion}</Text>}
                 <View style={s.bottom}>
                   <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, v))} />
                   <View style={{ flex: 1 }} />
@@ -289,9 +304,9 @@ function Steps() {
   const cooked = plan.filter((e) => e.cooked).length;
   const next = plan.find((e) => !e.cooked);
   const steps: { key: string; label: string; sub: string; done: boolean; go: () => void }[] = [
-    { key: 'choose', label: 'Choose', sub: plan.length ? `${plan.length} ${plan.length === 1 ? 'meal' : 'meals'}` : 'Pick meals', done: plan.length > 0, go: () => router.navigate('/recipes') },
+    { key: 'choose', label: 'Choose', sub: plan.length ? `${plan.length} ${plan.length === 1 ? 'meal' : 'meals'}` : 'Pick meals', done: plan.length > 0, go: () => router.navigate('/recipes?cat=all') },
     { key: 'shop', label: 'Shop', sub: !plan.length ? 'Grocery list' : toGet ? `${toGet} to buy` : 'All bought', done: plan.length > 0 && toGet === 0, go: () => router.navigate('/list') },
-    { key: 'cook', label: 'Cook', sub: plan.length ? `${cooked} of ${plan.length} cooked` : 'Step by step', done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes')) },
+    { key: 'cook', label: 'Cook', sub: plan.length ? `${cooked} of ${plan.length} cooked` : 'Step by step', done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${servingsFor(state, next)}`) : router.navigate('/recipes?cat=all')) },
   ];
   const current = steps.findIndex((x) => !x.done);
   return (
@@ -388,10 +403,17 @@ const s = StyleSheet.create({
   stepLabel: { fontFamily: F.semibold, fontSize: 14, color: C.muted },
   stepSub: { fontFamily: F.body, fontSize: 12, color: C.muted },
   mid: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cook: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 12 },
-  cookText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
+  // Solid green and roomy: the main thing to tap on a meal. Soft once it's been cooked.
+  cook: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 99, paddingVertical: 9, paddingHorizontal: 18, minHeight: 40 },
+  cookSoft: { backgroundColor: C.leafSoft },
+  cookText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
+  totals: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.leafSoft, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 12 },
+  totalsText: { flexShrink: 1, fontFamily: F.medium, fontSize: 13.5, color: C.ink },
+  totalsBold: { fontFamily: F.semibold },
+  totalsStatus: { marginLeft: 'auto', fontFamily: F.semibold, fontSize: 13, color: C.leaf },
+  portion: { alignSelf: 'flex-start', fontFamily: F.semibold, fontSize: 12, color: C.leaf, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderRadius: 99, paddingVertical: 2, paddingHorizontal: 8, overflow: 'hidden', marginTop: -2 },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
 });

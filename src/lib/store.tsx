@@ -2,13 +2,14 @@
 // Later, accounts and sync can be added here without touching the screens.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { defaultPrefs, NUTRITION_SLIDERS, snapTo } from './logic';
+import { DEFAULT_PORTION, DEFAULT_TARGETS, DEFAULT_VARIETY, defaultPrefs, NUTRITION_SLIDERS, snapTo } from './logic';
 import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
 
 export const defaults = (): AppState => ({
   v: 1, hh: 2, plan: [], checks: {}, have: {}, extras: [], reviews: {}, saved: [], pickN: 2, favs: [], intro: false, analytics: true, cooks: 0, prefs: defaultPrefs(),
+  targets: { ...DEFAULT_TARGETS }, variety: { ...DEFAULT_VARIETY }, portion: { ...DEFAULT_PORTION },
 });
 
 function normalize(raw: unknown): AppState {
@@ -25,6 +26,9 @@ function normalize(raw: unknown): AppState {
     past: Array.isArray(s.past) ? s.past : [],
     fridge: Array.isArray(s.fridge) ? s.fridge : [],
     week: s.week && typeof s.week.on === 'boolean' ? s.week : { on: false, n: 4, last: 0 },
+    targets: { ...DEFAULT_TARGETS, ...(s.targets || {}) },
+    variety: { ...DEFAULT_VARIETY, ...(s.variety || {}) },
+    portion: { ...DEFAULT_PORTION, ...(s.portion || {}) },
     checks: s.checks || {},
     have: s.have || {},
     reviews: s.reviews || {},
@@ -99,7 +103,7 @@ export const actions = {
     ...s, plan: s.plan.map((p) => (p.r === id ? { ...p, s: Math.max(1, Math.min(12, servings)) } : p)),
   }),
   markCooked: (id: string) => (s: AppState): AppState => ({
-    ...s, plan: s.plan.map((p) => (p.r === id ? { ...p, cooked: true } : p)),
+    ...s, plan: s.plan.map((p) => (p.r === id ? { ...p, cooked: true, at: Date.now() } : p)),
   }),
   /** Counts every meal finished in cook mode, planned or not. */
   countCook: () => (s: AppState): AppState => ({ ...s, cooks: (s.cooks || 0) + 1 }),
@@ -116,7 +120,7 @@ export const actions = {
    */
   weekly: (plan: PlanEntry[]) => (s: AppState): AppState => {
     const cooked = s.plan.filter((e) => e.cooked);
-    const past = cooked.length ? [{ at: Date.now(), meals: cooked.map((p) => ({ r: p.r, s: p.s, cooked: true })) }, ...(s.past || [])].slice(0, 30) : s.past;
+    const past = cooked.length ? [{ at: Date.now(), meals: cooked.map((p) => ({ r: p.r, s: p.s, cooked: true, at: p.at })) }, ...(s.past || [])].slice(0, 30) : s.past;
     const changed = plan.length !== s.plan.length || cooked.length > 0;
     return {
       ...s, plan, past, week: { on: true, n: s.week?.n || 4, last: Date.now() },
@@ -162,7 +166,7 @@ export const actions = {
 function archive(s: AppState): PastSet[] {
   const past = s.past || [];
   if (!s.plan.length) return past;
-  return [{ at: Date.now(), meals: s.plan.map((p) => ({ r: p.r, s: p.s, cooked: p.cooked })) }, ...past].slice(0, 30);
+  return [{ at: Date.now(), meals: s.plan.map((p) => ({ r: p.r, s: p.s, cooked: p.cooked, at: p.at })) }, ...past].slice(0, 30);
 }
 
 export const isFav = (s: AppState, id: string) => s.favs.includes(id);
