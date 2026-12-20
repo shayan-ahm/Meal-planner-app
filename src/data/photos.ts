@@ -177,4 +177,7 @@ export const PHOTOS: Record<string, number> = {
   harissa_chicken_traybake: require('../../assets/recipes/harissa_chicken_traybake.jpg'),
   chicken_salad_wraps: require('../../assets/recipes/chicken_salad_wraps.jpg'),
   lentil_sloppy_joes: require('../../assets/recipes/lentil_sloppy_joes.jpg'),
+  shrimp_cauli_fried_rice: require('../../assets/recipes/shrimp_cauli_fried_rice.jpg'),
+  sweet_potato_hash: require('../../assets/recipes/sweet_potato_hash.jpg'),
+  turkey_zoodle_bolognese: require('../../assets/recipes/turkey_zoodle_bolognese.jpg'),
 };
