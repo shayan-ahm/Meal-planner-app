@@ -344,6 +344,33 @@ function unitLabel(u: string, q: number) {
   return u;
 }
 
+/** Cans come in many sizes, so every can says which one: [metric, imperial] for one can. */
+const CAN_SIZE: Record<string, [number, string, number, string]> = {
+  canned_tomato: [400, 'g', 14, 'oz'],
+  black_beans: [425, 'g', 15, 'oz'], chickpeas: [425, 'g', 15, 'oz'], kidney_beans: [425, 'g', 15, 'oz'], cannellini: [425, 'g', 15, 'oz'],
+  coconut_milk: [400, 'ml', 13.5, 'fl oz'],
+  tuna: [140, 'g', 5, 'oz'],
+  enchilada_sauce: [284, 'ml', 10, 'fl oz'],
+};
+
+function canSize(id: string, q: number, units: Prefs['units']): string {
+  const c = CAN_SIZE[id];
+  if (!c) return '';
+  const [m, mu, i, iu] = units === 'imperial' ? [c[2], c[3], c[0], c[1]] : [c[0], c[1], c[2], c[3]];
+  const size = `${m} ${mu} / ${i} ${iu}`;
+  if (q > 1.01) return ` (${size} each)`;
+  if (q > 0.99) return ` (${size})`;
+  // Part of a can: say how much that is.
+  const part = (x: number, u: string) => (u === 'oz' || u === 'fl oz' ? Math.round(x * q * 2) / 2 : Math.round((x * q) / 10) * 10) + ' ' + u;
+  return ` (about ${part(m, mu)} / ${part(i, iu)})`;
+}
+
+/** "2 tomatoes", "1 lime": names of things counted one by one, plural when there are more than one. */
+export function countName(g: Ingredient, q: number, name = g.name.toLowerCase()): string {
+  if (g.unit || q <= 1.01 || /s$|s \(|zucchini|bread$/.test(name)) return name;
+  return name.replace(/(\w+)$/, (w) => (/[^aeiou]o$/.test(w) && w !== 'avocado' ? w + 'es' : /(ch|sh|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'));
+}
+
 export function qtyText(g: Ingredient, q: number, units: Prefs['units']): string {
   if (units !== 'imperial' && (g.unit === 'lb' || g.unit === 'oz')) {
     let gr = q * (g.unit === 'lb' ? 453.6 : 28.35);
@@ -351,7 +378,7 @@ export function qtyText(g: Ingredient, q: number, units: Prefs['units']): string
     gr = gr >= 100 ? Math.round(gr / 50) * 50 : Math.max(10, Math.round(gr / 10) * 10);
     return gr + ' g';
   }
-  return fmt(q) + (g.unit ? ' ' + unitLabel(g.unit, q) : '');
+  return fmt(q) + (g.unit ? ' ' + unitLabel(g.unit, q) : '') + (g.unit === 'can' ? canSize(g.id, q, units) : '');
 }
 
 /**
@@ -367,7 +394,8 @@ export function buyText(g: Ingredient, q: number, units: Prefs['units']): string
   switch (g.unit) {
     case 'clove': return `${n('head', packs)} (${need})`;
     case 'inch': return `1 piece (${need})`;
-    case 'bunch': case 'head': case 'can': return `${up} ${unitLabel(g.unit, up)}`;
+    case 'bunch': case 'head': return `${up} ${unitLabel(g.unit, up)}`;
+    case 'can': return `${up} ${unitLabel(g.unit, up)}${canSize(g.id, up, units)}`;
     case '': return String(up);
     case 'slice': return `${n(g.id === 'bread' ? 'loaf' : 'pack', packs).replace('loafs', 'loaves')} (${need})`;
     case 'tbsp': case 'tsp': return g.staple ? need : `${n('jar', packs)} (${need})`;
@@ -377,7 +405,9 @@ export function buyText(g: Ingredient, q: number, units: Prefs['units']): string
 
 export const ingredientLine = (id: string, q: number, servings: number, units: Prefs['units']) => {
   const g = ing(id);
-  return g ? `${qtyText(g, (q * servings) / 2, units)} ${g.name.toLowerCase()}` : id;
+  if (!g) return id;
+  const x = (q * servings) / 2;
+  return `${qtyText(g, x, units)} ${countName(g, x)}`;
 };
 
 export function subsFor(id: string, avoid: string[]): string {
@@ -549,13 +579,25 @@ export function stepIngredients(r: Recipe, step: string, servings: number, units
     if (!g) continue;
     const words = g.name.toLowerCase().replace(/\(.*?\)|,.*$/g, '').split(/[\s-]+/).filter((w) => w.length > 2 && !ADJ.has(w));
     const rx = words.map((w) => '(?:' + w + '|' + w.replace(/e?s$/, '') + ')(?:e?s)?').join('|');
-    if (!rx || !new RegExp('\\b(' + rx + ')\\b').test(t)) continue;
+    // "canned tomatoes" is the can, not the fresh tomatoes.
+    // Tell the tomatoes apart: "canned tomatoes" is the can, "tomato paste" the paste, and when a
+    // recipe has fresh tomatoes too, the can is only the one called canned or crushed.
+    let tt = t;
+    if (id !== 'tomato_paste') tt = tt.replace(/\btomato paste\b/g, '');
+    if (id !== 'sun_dried_tomatoes') tt = tt.replace(/\bsun-dried tomato(?:es)?\b/g, '');
+    const canned = /\b(?:canned|crushed|diced) (?:[a-z]+ )?tomato(?:es)?\b/g;
+    if (id === 'canned_tomato' && r.i.some(([x]) => x === 'tomato')) tt = canned.test(tt) ? tt : '';
+    else if (id !== 'canned_tomato') tt = tt.replace(canned, '');
+    if (id === 'tomato_paste' && !/\bpaste\b/.test(tt)) continue;
+    if (!rx || !new RegExp('\\b(' + rx + ')\\b').test(tt)) continue;
     const name = g.name.toLowerCase().replace(/,.*$/, '').replace(/ \(dry\)/, '');
-    const said = t.match(new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT}) (?:of (?:the )?)?(?:[a-z]+ )?(?:${rx})\\b(?! water)`));
+    const said = tt.match(new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT}) (?:of (?:the )?)?(?:[a-z]+ )?(?:${rx})\\b(?! water)`));
+    if (said && said[3].startsWith('can')) { out.push(qtyText(g, num(said[1]) * servings / 2, units) + ' ' + name); continue; }
     if (said) { out.push(scaleStep(`${said[1]}${said[2] ? ` to ${said[2]}` : ''} ${said[3]}`, servings) + ' ' + name); continue; }
-    if (new RegExp(`(?:rest|remaining|last) (?:of )?(?:the )?(?:[a-z]+ )?(?:${rx})\\b`).test(t)) { out.push('rest of the ' + name); continue; }
-    const part = new RegExp(`\\bhalf (?:of )?the (?:[a-z]+ )?(?:${rx})\\b`).test(t) ? 0.5 : 1;
-    out.push((g.staple && g.unit === 'tsp' ? '' : qtyText(g, (q * servings * part) / 2, units) + ' ') + name);
+    if (new RegExp(`(?:rest|remaining|last) (?:of )?(?:the )?(?:[a-z]+ )?(?:${rx})\\b`).test(tt)) { out.push('rest of the ' + name); continue; }
+    const part = new RegExp(`\\bhalf (?:of )?the (?:[a-z]+ )?(?:${rx})\\b`).test(tt) ? 0.5 : 1;
+    const x = (q * servings * part) / 2;
+    out.push((g.staple && g.unit === 'tsp' ? '' : qtyText(g, x, units) + ' ') + countName(g, x, name));
   }
   return out;
 }
