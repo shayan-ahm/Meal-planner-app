@@ -246,7 +246,7 @@ export const EMPTY_FILTER: RecipeFilter = { time: 0, prot: [], kind: [], goal: [
 type Opt = [string, string, string];
 /** Each group: [key, emoji, label]. Within a group any one may match; every group used must match. */
 export const FILTER_GROUPS: { k: 'prot' | 'kind' | 'goal' | 'cook'; title: string; opts: Opt[] }[] = [
-  { k: 'prot', title: 'Main ingredient', opts: [['Chicken', '🍗', 'Chicken'], ['Fish & seafood', '🐟', 'Fish'], ['Meat', '🥩', 'Meat'], ['Eggs', '🥚', 'Eggs'], ['Beans & lentils', '🫘', 'Beans & lentils'], ['Tofu', '🧈', 'Tofu'], ['Veggie-packed', '🥦', 'Veggie']] },
+  { k: 'prot', title: 'Main ingredient', opts: [['Chicken', '🍗', 'Chicken'], ['Beef', '🥩', 'Beef'], ['Pork', '🐖', 'Pork'], ['Turkey', '🦃', 'Turkey'], ['Fish', '🐟', 'Fish'], ['Shrimp', '🦐', 'Shrimp'], ['Eggs', '🥚', 'Eggs'], ['Beans & lentils', '🫘', 'Beans & lentils'], ['Tofu', '🧈', 'Tofu'], ['Veggie-packed', '🥦', 'Veggie']] },
   { k: 'kind', title: 'Kind of meal', opts: [['bowls', '🥣', 'Bowls'], ['pasta', '🍝', 'Pasta & noodles'], ['tacos', '🌮', 'Tacos & wraps'], ['soups', '🍲', 'Soups & curries'], ['salads', '🥬', 'Salads'], ['onepan', '🫕', 'One pan'], ['Breakfast', '🍳', 'Breakfast'], ['Snack', '🍎', 'Snacks']] },
   { k: 'goal', title: 'Goal', opts: [['hp', '💪', 'High protein'], ['loCal', '🥗', 'Light'], ['loC', '🥑', 'Low carb']] },
   { k: 'cook', title: 'Cooking', opts: [['Air fryer', '💨', 'Air fryer'], ['Oven', '🔥', 'Oven'], ['No cooking', '🥪', 'No cooking']] },
