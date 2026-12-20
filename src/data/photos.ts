@@ -170,4 +170,8 @@ export const PHOTOS: Record<string, number> = {
   chia_protein_oats: require('../../assets/recipes/chia_protein_oats.jpg'),
   egg_bites: require('../../assets/recipes/egg_bites.jpg'),
   salmon_rice_bowl: require('../../assets/recipes/salmon_rice_bowl.jpg'),
+  gochujang_tofu: require('../../assets/recipes/gochujang_tofu.jpg'),
+  miso_salmon: require('../../assets/recipes/miso_salmon.jpg'),
+  chili_crisp_shrimp: require('../../assets/recipes/chili_crisp_shrimp.jpg'),
+  dense_bean_salad: require('../../assets/recipes/dense_bean_salad.jpg'),
 };
