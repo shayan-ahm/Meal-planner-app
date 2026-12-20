@@ -196,4 +196,9 @@ export const PHOTOS: Record<string, number> = {
   chicken_congee: require('../../assets/recipes/chicken_congee.jpg'),
   ham_cheese_omelette: require('../../assets/recipes/ham_cheese_omelette.jpg'),
   chilaquiles: require('../../assets/recipes/chilaquiles.jpg'),
+  yogurt_bark: require('../../assets/recipes/yogurt_bark.jpg'),
+  choc_avocado_mousse: require('../../assets/recipes/choc_avocado_mousse.jpg'),
+  tiramisu: require('../../assets/recipes/tiramisu.jpg'),
+  lava_cakes: require('../../assets/recipes/lava_cakes.jpg'),
+  apple_crumble: require('../../assets/recipes/apple_crumble.jpg'),
 };
