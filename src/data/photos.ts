@@ -169,4 +169,9 @@ export const PHOTOS: Record<string, number> = {
   burger_lettuce_wraps: require('../../assets/recipes/burger_lettuce_wraps.jpg'),
   fajita_cauli_bowl: require('../../assets/recipes/fajita_cauli_bowl.jpg'),
   harissa_chicken_veg: require('../../assets/recipes/harissa_chicken_veg.jpg'),
+  ghormeh_sabzi: require('../../assets/recipes/ghormeh_sabzi.jpg'),
+  zereshk_polo: require('../../assets/recipes/zereshk_polo.jpg'),
+  chicken_biryani: require('../../assets/recipes/chicken_biryani.jpg'),
+  jollof_rice: require('../../assets/recipes/jollof_rice.jpg'),
+  misir_wot: require('../../assets/recipes/misir_wot.jpg'),
 };
