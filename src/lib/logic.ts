@@ -3,7 +3,7 @@
 import { ADDED_SUGAR, FIBER_SUGAR } from '../data/fiber';
 import {
   ABOUT, AISLES, AVOID_KEYWORDS, AVOID_TAGS, DIET_TAGS, INGREDIENTS, META,
-  NUTRITION, PROTEINS, RECIPES, SUBS,
+  NUTRITION, PROTEINS, RECIPES, RETIRED, SUBS,
 } from '../data/recipes';
 import type { AppState, Ingredient, PlanEntry, Prefs, Recipe } from './types';
 
@@ -13,7 +13,10 @@ export const ing = (id: string): Ingredient | null => {
 };
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
-export const recipe = (id: string) => BY_ID.get(id);
+/** A recipe by id. A retired id gives the recipe that replaced it. */
+export const recipe = (id: string) => BY_ID.get(id) || BY_ID.get(RETIRED[id]);
+/** The current id for a saved one (retired recipes point to their twin). */
+export const liveId = (id: string) => (BY_ID.has(id) ? id : RETIRED[id] || id);
 
 export type Macro = { kcal: number; prot: number; carb: number; fat: number; fib: number; sug: number; added: number };
 export type Info = {
@@ -30,7 +33,7 @@ export type Info = {
   macro: Macro | null;
   labels: string[];
   protein: string;
-  type: 'Breakfast' | 'Meal' | 'Snack';
+  type: 'Breakfast' | 'Meal' | 'Snack' | 'Dessert';
   meals: string[];
   eq: string[];
   cui: string;
@@ -42,9 +45,10 @@ export type Info = {
 const NOT_PALEO = new Set(('bread tortillas rice pasta oats quinoa rice_noodles egg_noodles corn pita naan burger_buns breadcrumbs flour cornstarch dumplings '
   + 'black_beans chickpeas lentils kidney_beans cannellini hummus frozen_peas edamame tofu tempeh soy_sauce miso peanuts peanut_butter '
   + 'milk greek_yogurt butter cheddar parmesan feta mozzarella fresh_mozzarella halloumi cream_cheese cream paneer sour_cream cheese_slices ricotta cottage_cheese '
-  + 'brown_sugar ketchup bbq_sauce mayo gochujang enchilada_sauce curry_paste pesto').split(' '));
-const TYPE: Record<string, Info['type']> = { B: 'Breakfast', L: 'Meal', D: 'Meal', S: 'Snack' };
-const MEAL_NAME: Record<string, string> = { B: 'Breakfast', L: 'Lunch', D: 'Dinner', S: 'Snack' };
+  + 'brown_sugar ketchup bbq_sauce mayo gochujang enchilada_sauce curry_paste pesto '
+  + 'chili_bean_paste oyster_sauce corn_tortillas couscous rice_paper green_lentils sugar dark_chocolate ladyfingers mascarpone').split(' '));
+const TYPE: Record<string, Info['type']> = { B: 'Breakfast', L: 'Meal', D: 'Meal', S: 'Snack', T: 'Dessert' };
+const MEAL_NAME: Record<string, string> = { B: 'Breakfast', L: 'Lunch', D: 'Dinner', S: 'Snack', T: 'Dessert' };
 
 const cache = new Map<string, Info>();
 export function info(r: Recipe): Info {
@@ -248,7 +252,7 @@ export function matchCategory(r: Recipe, k: string, fav: (id: string) => boolean
     case 'keto': return f.keto;
     case 'gf': return !f.avoids.has('gluten');
     case 'df': return !f.avoids.has('dairy');
-    case 'Breakfast': case 'Snack': return f.type === k;
+    case 'Breakfast': case 'Snack': case 'Dessert': return f.type === k;
     case 'fav': return fav(r.id);
     case 'Air fryer': case 'Oven': case 'No cooking': return f.eq.includes(k);
     case 'bowls': case 'pasta': case 'tacos': case 'soups': case 'salads': case 'onepan': return dishTypes(r).has(k);
@@ -264,7 +268,7 @@ type Opt = [string, string, string];
 /** Each group: [key, emoji, label]. Within a group any one may match; every group used must match. */
 export const FILTER_GROUPS: { k: 'prot' | 'kind' | 'goal' | 'cook'; title: string; opts: Opt[] }[] = [
   { k: 'prot', title: 'Main ingredient', opts: [['Chicken', '🍗', 'Chicken'], ['Beef', '🥩', 'Beef'], ['Pork', '🐖', 'Pork'], ['Turkey', '🦃', 'Turkey'], ['Fish', '🐟', 'Fish'], ['Shrimp', '🦐', 'Shrimp'], ['Eggs', '🥚', 'Eggs'], ['Beans & lentils', '🫘', 'Beans & lentils'], ['Tofu', '🧈', 'Tofu'], ['Veggie-packed', '🥦', 'Veggie']] },
-  { k: 'kind', title: 'Kind of meal', opts: [['bowls', '🥣', 'Bowls'], ['pasta', '🍝', 'Pasta & noodles'], ['tacos', '🌮', 'Tacos & wraps'], ['soups', '🍲', 'Soups & curries'], ['salads', '🥬', 'Salads'], ['onepan', '🫕', 'One pan'], ['Breakfast', '🍳', 'Breakfast'], ['Snack', '🍎', 'Snacks']] },
+  { k: 'kind', title: 'Kind of meal', opts: [['bowls', '🥣', 'Bowls'], ['pasta', '🍝', 'Pasta & noodles'], ['tacos', '🌮', 'Tacos & wraps'], ['soups', '🍲', 'Soups & curries'], ['salads', '🥬', 'Salads'], ['onepan', '🫕', 'One pan'], ['Breakfast', '🍳', 'Breakfast'], ['Snack', '🍎', 'Snacks'], ['Dessert', '🍰', 'Desserts']] },
   { k: 'goal', title: 'Goal', opts: [['hp', '💪', 'High protein'], ['loCal', '🥗', 'Light'], ['loC', '🥑', 'Low carb']] },
   { k: 'cook', title: 'Cooking', opts: [['Air fryer', '💨', 'Air fryer'], ['Oven', '🔥', 'Oven'], ['No cooking', '🥪', 'No cooking']] },
 ];
@@ -324,6 +328,9 @@ export function sharedFor(r: Recipe, n: Record<string, number>) {
   return r.i.filter(([id]) => { const g = ing(id); return g && !g.staple && n[id]; }).length;
 }
 
+/** Cooking time: "45 min", "1 h 15 min", "4 h". */
+export const timeText = (t: number) => (t < 60 ? `${t} min` : `${Math.floor(t / 60)} h${t % 60 ? ` ${t % 60} min` : ''}`);
+
 export function fmt(q: number): string {
   const w = Math.floor(q + 1e-9), f = q - w;
   const fr: [number, string][] = [[0.25, '¼'], [0.33, '⅓'], [0.5, '½'], [0.67, '⅔'], [0.75, '¾']];
@@ -368,7 +375,10 @@ function canSize(id: string, q: number, units: Prefs['units']): string {
 
 /** "2 tomatoes", "1 lime": names of things counted one by one, plural when there are more than one. */
 export function countName(g: Ingredient, q: number, name = g.name.toLowerCase()): string {
-  if (g.unit || q <= 1.01 || /s$|s \(|zucchini|bread$/.test(name)) return name;
+  if (g.unit) return name;
+  // One of something sold in a bag of many: "1 carrot", "1 egg", "1 bay leaf".
+  if (q <= 1.01) return name.replace(/(\w+)$/, (w) => (/ves$/.test(w) ? w.slice(0, -3) + 'f' : /[^aeiou]ies$/.test(w) ? w.slice(0, -3) + 'y' : /[^s]s$/.test(w) ? w.slice(0, -1) : w));
+  if (/s$|s \(|zucchini|bread$/.test(name)) return name;
   return name.replace(/(\w+)$/, (w) => (/[^aeiou]o$/.test(w) && w !== 'avocado' ? w + 'es' : /(ch|sh|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'));
 }
 
@@ -547,7 +557,7 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
 
 /* ---------- Cook mode ---------- */
 
-const ADJ = new Set('yellow fresh baby firm ground long-grain dry shredded grated crumbled frozen rolled red sandwich boneless peeled smoked sirloin basil crushed extra fillets chunks green'.split(' '));
+const ADJ = new Set('yellow fresh baby firm ground long grain all purpose dry shredded grated crumbled frozen rolled red sandwich boneless peeled smoked sirloin basil crushed extra fillets chunks green'.split(' '));
 
 const ALIAS: Record<string, string[]> = { mayo: ['mayo'], basil: ['basil'] };
 const CHEESES = new Set(['cheddar', 'mozzarella', 'cheese_slices', 'fresh_mozzarella', 'parmesan', 'feta', 'halloumi', 'paneer', 'ricotta', 'goat_cheese']);
@@ -563,6 +573,41 @@ const MATCH: Record<string, string> = {
   rice_noodles: 'rice noodles|noodles', bean_sprouts: 'bean sprouts|sprouts', sun_dried_tomatoes: 'sun-dried tomato(?:es)?',
   canned_tomato: 'tomato(?:es)?', pasta: 'pasta|spaghetti|macaroni|fettuccine|lasagna', bell_pepper: 'peppers?', brown_sugar: 'sugar', nori: 'seaweed|nori', marinara: 'marinara',
   enchilada_sauce: 'enchilada sauce|sauce', black_beans: 'black beans|beans?', kidney_beans: 'kidney beans|beans', cannellini: 'cannellini|beans',
+  stew_beef: 'beef',
+  lamb_shoulder: 'lamb',
+  dried_lime: 'dried limes?|limes?',
+  fenugreek: 'fenugreek',
+  barberries: 'barberries',
+  berbere: 'berbere',
+  allspice: 'allspice',
+  thyme: 'thyme',
+  curry_powder: 'curry powder',
+  mint: 'mint',
+  chili_bean_paste: 'chili bean paste|bean paste',
+  oyster_sauce: 'oyster sauce',
+  bay_leaves: 'bay leaf|bay leaves',
+  chipotle: 'chipotle',
+  corn_tortillas: 'tortillas?',
+  cinnamon: 'cinnamon',
+  dried_apricots: 'apricots',
+  couscous: 'couscous',
+  rice_paper: 'rice papers?',
+  sumac: 'sumac',
+  lemongrass: 'lemongrass',
+  green_lentils: 'lentils',
+  ham: 'ham',
+  almond_milk: 'almond milk',
+  baking_powder: 'baking powder',
+  sugar: 'sugar',
+  rosewater: 'rosewater',
+  pistachios: 'pistachios',
+  apples: 'apples?',
+  dark_chocolate: 'chocolate',
+  ladyfingers: 'ladyfingers?',
+  mascarpone: 'mascarpone',
+  instant_coffee: 'coffee',
+  cocoa: 'cocoa',
+  vanilla: 'vanilla',
 };
 // Phrases that name one ingredient, so they don't count for its look-alikes.
 const OTHERS: [RegExp, string][] = ([
@@ -573,7 +618,9 @@ const OTHERS: [RegExp, string][] = ([
   ['red onions?', 'red_onion'], ['green beans', 'green_beans'], ['egg noodles', 'egg_noodles'], ['rice noodles', 'rice_noodles'],
   ['bean sprouts', 'bean_sprouts'], ['sun-dried tomato(?:es)?', 'sun_dried_tomatoes'], ['(?:canned|crushed|diced) (?:[a-z]+ )?tomato(?:es)?', 'canned_tomato'],
   ['cauliflower rice', 'cauliflower'], ['black beans', 'black_beans'], ['kidney beans', 'kidney_beans'], ['scrambled eggs', ''],
-  ['(?:salt (?:and|or)|pinch of|black|more|of) pepper', ''], ['pasta water', ''], ['pineapple can', ''],
+  ['(?:salt (?:and|or)|pinch of|black|more|of) pepper', ''], ['pasta water', ''], ['pineapple can', ''], ['olives', 'olives'],
+  ['dried limes?', 'dried_lime'], ['rice papers?', 'rice_paper'], ['almond milk', 'almond_milk'], ['chili bean paste', 'chili_bean_paste'],
+  ['oyster sauce', 'oyster_sauce'], ['curry powder', 'curry_powder'], ['baking powder', 'baking_powder'], ['cocoa powder', 'cocoa'],
 ] as [string, string][]).map(([p, o]) => [new RegExp('\\b' + p + '\\b', 'g'), o]);
 
 const FRAC: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };

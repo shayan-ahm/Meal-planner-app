@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID } from '../../data/recipes';
 import { STEP_TITLES } from '../../data/steps';
 import { track } from '../../lib/analytics';
-import { info, ingredientLine, recipe, scaleStep } from '../../lib/logic';
+import { info, ingredientLine, recipe, scaleStep, timeText } from '../../lib/logic';
 import { mealRoom, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { Button, ChefTip, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
@@ -48,7 +48,7 @@ export default function RecipeScreen() {
 
         <View style={s.facts}>
           <Ionicons name="time-outline" size={16} color={C.muted} />
-          <Text style={s.factVal}>{r.t} min</Text>
+          <Text style={s.factVal}>{timeText(r.t)}</Text>
           <Text style={s.dot}>·</Text>
           <Ionicons name="flame-outline" size={16} color={C.muted} />
           <Text style={s.factVal}>{f.eq.join(', ')}</Text>

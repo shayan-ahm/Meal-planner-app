@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { fits, info, listModel, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
+import { fits, info, listModel, pickForMe, recipe, shoppingCount, swapMeal, timeText } from '../../lib/logic';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
@@ -222,7 +222,7 @@ export default function MyMeals() {
                   </Pressable>
                 </View>
                 {/* Time and calories, then a clear way straight into cooking. */}
-                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
+                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ Cooked' : `${timeText(r.t)}${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                 <View style={s.mid}>
                   <Pressable
                     hitSlop={6}

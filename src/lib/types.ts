@@ -10,8 +10,8 @@ export type Ingredient = {
   staple: boolean;
 };
 
-/** B = breakfast, L = lunch, D = dinner, S = snack. Used as a tag only. */
-export type MealTag = 'B' | 'L' | 'D' | 'S';
+/** B = breakfast, L = lunch, D = dinner, S = snack, T = dessert (treat). */
+export type MealTag = 'B' | 'L' | 'D' | 'S' | 'T';
 
 export type Recipe = {
   id: string;
