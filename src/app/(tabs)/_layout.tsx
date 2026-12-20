@@ -1,8 +1,24 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 import { listModel } from '../../lib/logic';
 import { useStore } from '../../lib/store';
 import { C, F } from '../../ui/theme';
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+/** The tab you're on gets a soft green pill and a filled icon, so it's clear at a glance. */
+function TabIcon({ focused, color, on, off }: { focused: boolean; color: string; on: IconName; off: IconName }) {
+  return (
+    <View style={[s.pill, focused && s.pillOn]}>
+      <Ionicons name={focused ? on : off} color={color} size={22} />
+    </View>
+  );
+}
+
+function TabLabel({ focused, color, children }: { focused: boolean; color: string; children: string }) {
+  return <Text style={[s.label, { color }, focused && s.labelOn]} numberOfLines={1}>{children}</Text>;
+}
 
 export default function TabsLayout() {
   const { state } = useStore();
@@ -14,8 +30,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: C.leaf,
         tabBarInactiveTintColor: C.muted,
-        tabBarStyle: { backgroundColor: C.surface, borderTopColor: C.line },
-        tabBarLabelStyle: { fontFamily: F.semibold, fontSize: 12 },
+        tabBarStyle: { backgroundColor: C.bg, borderTopColor: C.line },
+        tabBarLabel: ({ focused, color, children }) => <TabLabel focused={focused} color={color as string}>{children}</TabLabel>,
         sceneStyle: { backgroundColor: C.bg },
       }}
     >
@@ -26,12 +42,12 @@ export default function TabsLayout() {
           // Shows how many chosen meals are still to cook, like the grocery count.
           tabBarBadge: toCook || undefined,
           tabBarBadgeStyle: { backgroundColor: C.leaf, color: C.leafInk, fontSize: 11 },
-          tabBarIcon: ({ color, size }) => <Ionicons name={toCook ? 'restaurant' : 'restaurant-outline'} color={color as string} size={size} />,
+          tabBarIcon: ({ focused, color }) => <TabIcon focused={focused} color={color as string} on="restaurant" off="restaurant-outline" />,
         }}
       />
       <Tabs.Screen
         name="recipes"
-        options={{ title: 'Recipes', tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" color={color as string} size={size} /> }}
+        options={{ title: 'Recipes', tabBarIcon: ({ focused, color }) => <TabIcon focused={focused} color={color as string} on="book" off="book-outline" /> }}
       />
       <Tabs.Screen
         name="list"
@@ -39,9 +55,16 @@ export default function TabsLayout() {
           title: 'Grocery list',
           tabBarBadge: toGet || undefined,
           tabBarBadgeStyle: { backgroundColor: C.warn, fontSize: 11 },
-          tabBarIcon: ({ color, size }) => <Ionicons name="cart-outline" color={color as string} size={size} />,
+          tabBarIcon: ({ focused, color }) => <TabIcon focused={focused} color={color as string} on="cart" off="cart-outline" />,
         }}
       />
     </Tabs>
   );
 }
+
+const s = StyleSheet.create({
+  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pillOn: { backgroundColor: '#D3F0DD' },
+  label: { fontFamily: F.medium, fontSize: 12, marginTop: 2 },
+  labelOn: { fontFamily: F.semibold },
+});
