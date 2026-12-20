@@ -184,4 +184,9 @@ export const PHOTOS: Record<string, number> = {
   med_cod_olives: require('../../assets/recipes/med_cod_olives.jpg'),
   bacon_egg_muffins: require('../../assets/recipes/bacon_egg_muffins.jpg'),
   green_curry_cauli_rice: require('../../assets/recipes/green_curry_cauli_rice.jpg'),
+  maple_mustard_pork: require('../../assets/recipes/maple_mustard_pork.jpg'),
+  salmon_pineapple_salsa: require('../../assets/recipes/salmon_pineapple_salsa.jpg'),
+  burger_lettuce_wraps: require('../../assets/recipes/burger_lettuce_wraps.jpg'),
+  fajita_cauli_bowl: require('../../assets/recipes/fajita_cauli_bowl.jpg'),
+  harissa_chicken_veg: require('../../assets/recipes/harissa_chicken_veg.jpg'),
 };
