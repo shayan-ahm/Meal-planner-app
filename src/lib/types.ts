@@ -28,7 +28,15 @@ export type Recipe = {
   s: string[];
 };
 
-export type PlanEntry = { r: string; s: number; cooked?: boolean };
+/** r = recipe id, s = servings, at = when it was cooked (ms), for Variety. */
+export type PlanEntry = { r: string; s: number; cooked?: boolean; at?: number };
+
+/** Advanced: daily targets. 0 for carbs or fat = not tracked. meals = how many meals a day come from Mealset (1 to 3). */
+export type Targets = { on: boolean; kcal: number; prot: number; carb: number; fat: number; meals: number };
+/** Advanced: days before the same protein, cuisine or meal can come back. 0 = any time. */
+export type Variety = { prot: number; cui: number; meal: number };
+/** Advanced: size the person's own serving to hit their protein or calories (needs Daily targets). */
+export type Portion = { on: boolean; by: 'prot' | 'kcal' };
 
 export type Prefs = {
   units: 'metric' | 'imperial';
@@ -79,6 +87,10 @@ export type AppState = {
   fridge?: string[];
   /** "Plan my week": on, how many meals to have, and when it last ran (ms). */
   week?: { on: boolean; n: number; last: number };
+  /** Advanced (Pro): daily targets, variety rules and portion sizing. */
+  targets?: Targets;
+  variety?: Variety;
+  portion?: Portion;
   /** how many meals "Pick for me" adds at a time */
   pickN: number;
   /** recipe ids the person hearted */

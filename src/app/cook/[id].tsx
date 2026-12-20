@@ -77,7 +77,7 @@ export default function Cook() {
   if (i === 0) {
     body = (
       <>
-        <Text style={s.stepNo}>Get ready · {serv} serving{serv > 1 ? 's' : ''}</Text>
+        <Text style={s.stepNo}>Get ready · {Number.isInteger(serv) ? `${serv} serving${serv > 1 ? 's' : ''}` : `${serv} servings, with your portion`}</Text>
         <Text style={[s.stepText, { fontSize: 24 }]}>Gather your ingredients</Text>
         <ChefTip text={f.tip} />
         <View>

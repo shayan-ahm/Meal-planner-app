@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID } from '../../data/recipes';
 import { STEP_TITLES } from '../../data/steps';
 import { track } from '../../lib/analytics';
-import { info, ingredientLine, recipe } from '../../lib/logic';
+import { info, ingredientLine, portionOf, recipe, scaledMacro } from '../../lib/logic';
 import { mealRoom, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { Button, ChefTip, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
@@ -29,6 +29,9 @@ export default function RecipeScreen() {
   const rv = state.reviews[r.id];
   const stars = rv?.stars || 0;
   const m = f.macro;
+  // Advanced "My portion": the person's own serving, sized to their target.
+  const portion = portionOf(state, r);
+  const pm = scaledMacro(state, r);
   const fav = state.favs.includes(r.id);
 
   return (
@@ -65,6 +68,9 @@ export default function RecipeScreen() {
             ))}
           </View>
         ) : <Muted>Nutrition isn’t available for this recipe yet.</Muted>}
+        {portion !== 1 && pm && (
+          <Text style={s.portion}>Your portion ×{portion}: {pm.kcal} kcal, {pm.prot}g protein. The cooking steps and grocery list include it.</Text>
+        )}
         <Muted style={{ fontSize: 11 }}>Estimates from typical ingredient values, not medical or diet advice.</Muted>
 
         <View style={s.head}>
@@ -134,6 +140,7 @@ export default function RecipeScreen() {
 }
 
 const s = StyleSheet.create({
+  portion: { fontFamily: F.medium, fontSize: 13, lineHeight: 18, color: C.leaf, backgroundColor: C.leafSoft, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, overflow: 'hidden' },
   main: { padding: 16, gap: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   round: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' },

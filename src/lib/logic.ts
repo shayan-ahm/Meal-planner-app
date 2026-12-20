@@ -5,7 +5,7 @@ import {
   ABOUT, AISLES, AVOID_KEYWORDS, AVOID_TAGS, DIET_TAGS, INGREDIENTS, META,
   NUTRITION, PROTEINS, RECIPES, SUBS,
 } from '../data/recipes';
-import type { AppState, Ingredient, PlanEntry, Prefs, Recipe } from './types';
+import type { AppState, Ingredient, PlanEntry, Portion, Prefs, Recipe, Targets, Variety } from './types';
 
 export const ing = (id: string): Ingredient | null => {
   const a = INGREDIENTS[id];
@@ -247,20 +247,24 @@ export function searchText(r: Recipe): string {
 
 /* ---------- Quantities ---------- */
 
-/** Total of each ingredient needed for the meals not cooked yet. */
-export function needs(plan: PlanEntry[]): Record<string, number> {
+/**
+ * Total of each ingredient needed for the meals not cooked yet.
+ * With the app state given, "My portion" is counted too: the person's own serving can be bigger or smaller.
+ */
+export function needs(plan: PlanEntry[], S?: AppState): Record<string, number> {
   const n: Record<string, number> = {};
   for (const e of plan) {
     if (e.cooked) continue;
     const r = recipe(e.r);
     if (!r) continue;
-    for (const [id, q] of r.i) n[id] = (n[id] || 0) + (q * e.s) / 2;
+    const sv = S ? servingsFor(S, e) : e.s;
+    for (const [id, q] of r.i) n[id] = (n[id] || 0) + (q * sv) / 2;
   }
   return n;
 }
 
-export const shoppingCount = (plan: PlanEntry[]) =>
-  Object.keys(needs(plan)).filter((id) => ing(id) && !ing(id)!.staple).length;
+export const shoppingCount = (plan: PlanEntry[], S?: AppState) =>
+  Object.keys(needs(plan, S)).filter((id) => ing(id) && !ing(id)!.staple).length;
 
 /** How many of a recipe's ingredients are new to the current list (lower = cheaper to add). */
 export function newItemsFor(r: Recipe, n: Record<string, number>) {
@@ -348,7 +352,7 @@ const PERISHABLE = new Set(['Produce', 'Meat & Seafood', 'Dairy & Eggs', 'Bakery
 const NO_TIP = new Set(['butter', 'parmesan', 'potato', 'carrot', 'bread', 'tortillas', 'eggs', 'garlic', 'onion', 'ginger']);
 
 export function listModel(S: AppState): ListModel {
-  const n = needs(S.plan);
+  const n = needs(S.plan, S);
   const rows: ListRow[] = [];
   for (const id in n) {
     const g = ing(id);
@@ -441,19 +445,166 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
   const prot = tally((r) => [info(r).protein]);
   const cui = tally((r) => [info(r).cui]);
   const dish = tally(dishes);
-  const cands = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal')
+  const aim = mealAim(S);
+  // Advanced targets: aim each new meal so the set as a whole lands on the per-meal target.
+  const sum = { kcal: 0, prot: 0 };
+  let counted = 0;
+  if (aim) for (const e of plan) { const r = recipe(e.r); const m = r && scaledMacro(S, r); if (m) { sum.kcal += m.kcal; sum.prot += m.prot; counted++; } }
+  const want = aim && {
+    kcal: Math.min(aim.kcal * 1.4, Math.max(aim.kcal * 0.6, aim.kcal * (counted + 1) - sum.kcal)),
+    prot: Math.max(aim.prot * 0.6, aim.prot * (counted + 1) - sum.prot),
+  };
+  const all = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal');
+  // Advanced variety: hard rules first; if nothing is left, fall back to the soft ones below.
+  const blocked = varietyBlock(S, plan);
+  const strict = blocked ? all.filter((r) => !blocked(r)) : all;
+  const cands = (strict.length ? strict : all)
     .map((r) => {
       const f = info(r);
       const repeat = (prot[f.protein] || 0) * 40 + (cui[f.cui] || 0) * 10 + dishes(r).reduce((a, d) => a + (dish[d] || 0) * 12, 0);
       const shared = sharedFor(r, n) * 4 - newItemsFor(r, n) * 2;
       const liked = S.favs.includes(r.id) || (S.reviews[r.id]?.stars || 0) >= 4 ? 8 : 0;
       const pref = prefRank(r, S.prefs) / 100;
-      return { r, score: repeat - shared - liked + pref + rand() * 15 };
+      let target = 0;
+      const m = aim && want ? scaledMacro(S, r) : null;
+      if (aim && want) {
+        if (!m) target = 60;
+        else {
+          target += (Math.abs(m.kcal - want.kcal) / aim.kcal) * 80;
+          target += (Math.max(0, want.prot - m.prot) / Math.max(1, aim.prot)) * 80;
+          if (aim.carb) target += (Math.max(0, m.carb - aim.carb) / aim.carb) * 40;
+          if (aim.fat) target += (Math.max(0, m.fat - aim.fat) / aim.fat) * 40;
+          target += Math.abs(portionOf(S, r) - 1) * 10;
+        }
+      }
+      return { r, score: repeat - shared - liked + pref + target + rand() * 15 };
     })
     .sort((a, b) => a.score - b.score);
   if (!cands.length) return null;
   const top = cands.slice(0, 4);
   return top[Math.floor(rand() * top.length)].r.id;
+}
+
+/* ---------- Advanced (Pro): targets, portions, variety ---------- */
+
+export const DEFAULT_TARGETS: Targets = { on: false, kcal: 2000, prot: 100, carb: 0, fat: 0, meals: 2 };
+export const DEFAULT_VARIETY: Variety = { prot: 0, cui: 0, meal: 0 };
+export const DEFAULT_PORTION: Portion = { on: false, by: 'prot' };
+
+/**
+ * Share of the day's target that Mealset meals cover, by how many a day come from Mealset.
+ * One main meal is about 40% of a day, two about 70% (breakfast and snacks are the rest), three all of it.
+ */
+export const DAY_SHARE = [0, 0.4, 0.7, 1];
+
+export type Aim = { kcal: number; prot: number; carb: number; fat: number };
+
+/** What one Mealset meal should give, per serving, when Daily targets is on. */
+export function mealAim(S: AppState): Aim | null {
+  const t = S.targets;
+  if (!t?.on) return null;
+  const k = DAY_SHARE[t.meals] / t.meals;
+  return { kcal: t.kcal * k, prot: t.prot * k, carb: t.carb * k, fat: t.fat * k };
+}
+
+/** How big the person's own serving is (1 = a normal serving), when My portion is on. Quarter steps, 0.5 to 2. */
+export function portionOf(S: AppState, r: Recipe): number {
+  if (!S.portion?.on) return 1;
+  const aim = mealAim(S);
+  const m = info(r).macro;
+  if (!aim || !m) return 1;
+  const f = S.portion.by === 'kcal' ? aim.kcal / Math.max(1, m.kcal) : aim.prot / Math.max(1, m.prot);
+  return Math.min(2, Math.max(0.5, Math.round(f * 4) / 4));
+}
+
+/** Servings to cook and shop for: the person's own serving replaces one normal serving. */
+export const servingsFor = (S: AppState, e: PlanEntry) => {
+  const r = recipe(e.r);
+  return r ? Math.max(0.5, e.s + portionOf(S, r) - 1) : e.s;
+};
+
+/** One serving's nutrition, sized to the person's portion. */
+export function scaledMacro(S: AppState, r: Recipe): Macro | null {
+  const m = info(r).macro;
+  if (!m) return null;
+  const f = portionOf(S, r);
+  if (f === 1) return m;
+  const k = (x: number) => Math.round(x * f);
+  return { kcal: Math.round((m.kcal * f) / 10) * 10, prot: k(m.prot), carb: k(m.carb), fat: k(m.fat), fib: k(m.fib), sug: k(m.sug), added: k(m.added) };
+}
+
+export type DayTotals = {
+  /** an average day and the matching target (Mealset's share), per person */
+  day: Aim;
+  goal: Aim;
+  meals: number;
+  /** 'ok', or what is off most, as a short phrase */
+  status: string;
+  ok: boolean;
+};
+
+/** An average day from the meals in My meals, for one person, against the targets. Null when targets are off or no meal has nutrition. */
+export function dayTotals(S: AppState): DayTotals | null {
+  const t = S.targets;
+  const aim = mealAim(S);
+  if (!t?.on || !aim) return null;
+  const ms = S.plan.map((e) => recipe(e.r)).filter(Boolean).map((r) => scaledMacro(S, r!)).filter(Boolean) as Macro[];
+  if (!ms.length) return null;
+  const avg = (k: keyof Aim) => ms.reduce((a, m) => a + m[k], 0) / ms.length;
+  const day = { kcal: Math.round((avg('kcal') * t.meals) / 10) * 10, prot: Math.round(avg('prot') * t.meals), carb: Math.round(avg('carb') * t.meals), fat: Math.round(avg('fat') * t.meals) };
+  const sh = DAY_SHARE[t.meals];
+  const goal = { kcal: Math.round((t.kcal * sh) / 10) * 10, prot: Math.round(t.prot * sh), carb: Math.round(t.carb * sh), fat: Math.round(t.fat * sh) };
+  const dk = day.kcal - goal.kcal;
+  let status = 'On target';
+  if (Math.abs(dk) > goal.kcal * 0.1) status = `${Math.abs(Math.round(dk / 10) * 10).toLocaleString()} kcal ${dk > 0 ? 'over' : 'under'}`;
+  else if (day.prot < goal.prot * 0.9) status = `${goal.prot - day.prot}g protein short`;
+  else if (goal.carb && day.carb > goal.carb * 1.1) status = `${day.carb - goal.carb}g carbs over`;
+  else if (goal.fat && day.fat > goal.fat * 1.1) status = `${day.fat - goal.fat}g fat over`;
+  return { day, goal, meals: t.meals, status, ok: status === 'On target' };
+}
+
+/** "Work it out for me": a rough day from goal, activity and weight. Not medical advice; the person can change it. */
+export function estimateTargets(goal: 'lose' | 'keep' | 'gain', active: 0 | 1 | 2, kg: number): { kcal: number; prot: number } {
+  const keep = kg * [28, 32, 36][active];
+  const kcal = goal === 'lose' ? keep * 0.8 : goal === 'gain' ? keep * 1.1 : keep;
+  const prot = kg * (goal === 'keep' ? 1.6 : goal === 'lose' ? 1.8 : 2);
+  return {
+    kcal: Math.min(4500, Math.max(1200, Math.round(kcal / 50) * 50)),
+    prot: Math.min(300, Math.max(40, Math.round(prot / 5) * 5)),
+  };
+}
+
+const DAY = 864e5;
+
+/** When each meal was last cooked, from My meals and Past meals. */
+function cookedLog(S: AppState): { r: Recipe; at: number }[] {
+  const out: { r: Recipe; at: number }[] = [];
+  const add = (e: PlanEntry, fallback: number) => { const r = recipe(e.r); if (r && e.cooked) out.push({ r, at: e.at || fallback }); };
+  for (const e of S.plan) add(e, 0);
+  for (const p of S.past || []) for (const e of p.meals) add(e, p.at);
+  return out;
+}
+
+/**
+ * Advanced variety as a test: true means "too soon for this one". Looks at meals cooked in the
+ * last few days and at the meals planned next to it (planned meals count as one a day per Mealset meal).
+ * Null when no rule is set.
+ */
+export function varietyBlock(S: AppState, plan: PlanEntry[]): ((r: Recipe) => boolean) | null {
+  const v = S.variety;
+  if (!v || (!v.prot && !v.cui && !v.meal)) return null;
+  const now = Date.now();
+  const log = cookedLog(S);
+  const perDay = S.targets?.on ? S.targets.meals : 1;
+  const upcoming = plan.filter((e) => !e.cooked).map((e) => recipe(e.r)).filter(Boolean) as Recipe[];
+  const near = (days: number) => [
+    ...log.filter((x) => now - x.at < days * DAY).map((x) => x.r),
+    ...upcoming.slice(-Math.max(1, days * perDay - 1)),
+  ];
+  const prots = new Set(v.prot ? near(v.prot).map((r) => info(r).protein) : []);
+  const cuis = new Set(v.cui ? near(v.cui).map((r) => info(r).cui).filter(Boolean) : []);
+  const meals = new Set(v.meal ? log.filter((x) => now - x.at < v.meal * DAY).map((x) => x.r.id) : []);
+  return (r) => meals.has(r.id) || prots.has(info(r).protein) || (!!info(r).cui && cuis.has(info(r).cui));
 }
 
 /* ---------- Cook mode ---------- */
