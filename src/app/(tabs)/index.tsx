@@ -376,7 +376,7 @@ const s = StyleSheet.create({
   body: { flex: 1, gap: 6, justifyContent: 'space-between' },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  thumb: { width: 132, height: 132, borderRadius: 12 },
+  thumb: { width: 122, height: 122, borderRadius: 11 },
   name: { fontFamily: F.display, fontSize: 16, lineHeight: 20, color: C.ink },
   steps: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 4, ...shadow },
   stepWrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-start' },
