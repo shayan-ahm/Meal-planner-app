@@ -239,6 +239,43 @@ export function matchCategory(r: Recipe, k: string, fav: (id: string) => boolean
   }
 }
 
+/* ---------- Filter on Recipes (for browsing now; Settings are the always-on rules) ---------- */
+
+export type RecipeFilter = { time: number; prot: string[]; kind: string[]; goal: string[]; cui: string[]; cook: string[] };
+export const EMPTY_FILTER: RecipeFilter = { time: 0, prot: [], kind: [], goal: [], cui: [], cook: [] };
+type Opt = [string, string, string];
+/** Each group: [key, emoji, label]. Within a group any one may match; every group used must match. */
+export const FILTER_GROUPS: { k: 'prot' | 'kind' | 'goal' | 'cook'; title: string; opts: Opt[] }[] = [
+  { k: 'prot', title: 'Main ingredient', opts: [['Chicken', '🍗', 'Chicken'], ['Fish & seafood', '🐟', 'Fish'], ['Meat', '🥩', 'Meat'], ['Eggs', '🥚', 'Eggs'], ['Beans & lentils', '🫘', 'Beans & lentils'], ['Tofu', '🧈', 'Tofu'], ['Veggie-packed', '🥦', 'Veggie']] },
+  { k: 'kind', title: 'Kind of meal', opts: [['bowls', '🥣', 'Bowls'], ['pasta', '🍝', 'Pasta & noodles'], ['tacos', '🌮', 'Tacos & wraps'], ['soups', '🍲', 'Soups & curries'], ['salads', '🥬', 'Salads'], ['onepan', '🫕', 'One pan'], ['Breakfast', '🍳', 'Breakfast'], ['Snack', '🍎', 'Snacks']] },
+  { k: 'goal', title: 'Goal', opts: [['hp', '💪', 'High protein'], ['loCal', '🥗', 'Light'], ['loC', '🥑', 'Low carb']] },
+  { k: 'cook', title: 'Cooking', opts: [['Air fryer', '💨', 'Air fryer'], ['Oven', '🔥', 'Oven'], ['No cooking', '🥪', 'No cooking']] },
+];
+export const FILTER_TIMES: [number, string][] = [[0, 'Any'], [20, '20 min'], [30, '30 min'], [45, '45 min']];
+
+export function matchFilter(r: Recipe, F: RecipeFilter): boolean {
+  const no = () => false;
+  if (F.time && r.t > F.time) return false;
+  if (F.prot.length && !F.prot.includes(info(r).protein)) return false;
+  if (F.cui.length && !F.cui.includes(info(r).cui)) return false;
+  for (const g of ['kind', 'goal', 'cook'] as const) if (F[g].length && !F[g].some((k) => matchCategory(r, k, no))) return false;
+  return true;
+}
+
+/** The picked filters as small removable chips: [group, key, label]. */
+export function filterChips(F: RecipeFilter): [keyof RecipeFilter, string, string][] {
+  const out: [keyof RecipeFilter, string, string][] = [];
+  if (F.time) out.push(['time', String(F.time), `Under ${F.time} min`]);
+  for (const g of FILTER_GROUPS) for (const k of F[g.k]) out.push([g.k, k, g.opts.find((o) => o[0] === k)?.[2] || k]);
+  for (const c of F.cui) out.push(['cui', c, c]);
+  return out;
+}
+export const filterCount = (F?: RecipeFilter) => (F ? filterChips(F).length : 0);
+
+/** For "What I have": the things a meal still needs from the store (pantry staples left out). */
+export const stillToBuy = (r: Recipe, fridge: string[]) =>
+  r.i.filter(([id]) => { const g = ing(id); return g && !g.staple && !fridge.includes(id); }).map(([id]) => shortName(id).toLowerCase());
+
 export function searchText(r: Recipe): string {
   const f = info(r);
   return [r.n, ...r.i.map(([id]) => ing(id)?.name || id), ...f.labels, f.cui, ...f.eq, f.type, ...f.meals, f.protein]

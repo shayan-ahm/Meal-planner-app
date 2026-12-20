@@ -258,7 +258,7 @@ export default function MyMeals() {
         <ShapeMealset />
 
         <View style={s.links}>
-          {state.favs.length > 0 && <Button title={`♥ My favourites (${state.favs.length})`} kind="link" onPress={() => router.navigate('/recipes?cat=fav')} />}
+          {state.favs.length > 0 && <Button title={`♥ My favourites (${state.favs.length})`} kind="link" onPress={() => router.push('/favourites')} />}
           {plan.length > 0 && <Button title="Save this plan" kind="link" onPress={savePlan} />}
           {state.saved.length > 0 && <Button title={`Saved plans (${state.saved.length})`} kind="link" onPress={() => router.push('/saved')} />}
           {(state.past?.length || 0) > 0 && <Button title="Past meals" kind="link" onPress={() => router.push('/past')} />}
