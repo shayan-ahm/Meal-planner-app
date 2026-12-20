@@ -181,4 +181,9 @@ export const PHOTOS: Record<string, number> = {
   jerk_chicken: require('../../assets/recipes/jerk_chicken.jpg'),
   chicken_adobo: require('../../assets/recipes/chicken_adobo.jpg'),
   mujadara: require('../../assets/recipes/mujadara.jpg'),
+  nicoise_salad: require('../../assets/recipes/nicoise_salad.jpg'),
+  chicken_tinga: require('../../assets/recipes/chicken_tinga.jpg'),
+  eggplant_parm: require('../../assets/recipes/eggplant_parm.jpg'),
+  lamb_tagine: require('../../assets/recipes/lamb_tagine.jpg'),
+  oyakodon: require('../../assets/recipes/oyakodon.jpg'),
 };
