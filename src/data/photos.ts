@@ -191,4 +191,9 @@ export const PHOTOS: Record<string, number> = {
   lemongrass_bun: require('../../assets/recipes/lemongrass_bun.jpg'),
   fattoush_chicken: require('../../assets/recipes/fattoush_chicken.jpg'),
   summer_rolls: require('../../assets/recipes/summer_rolls.jpg'),
+  sholeh_zard: require('../../assets/recipes/sholeh_zard.jpg'),
+  baked_oats: require('../../assets/recipes/baked_oats.jpg'),
+  chicken_congee: require('../../assets/recipes/chicken_congee.jpg'),
+  ham_cheese_omelette: require('../../assets/recipes/ham_cheese_omelette.jpg'),
+  chilaquiles: require('../../assets/recipes/chilaquiles.jpg'),
 };
