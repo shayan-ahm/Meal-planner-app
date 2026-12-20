@@ -120,6 +120,7 @@ export const defaultPrefs = (): Prefs => ({
  */
 export const DIET_CHOICES: [string, string, string][] = [
   ['any', 'Everything', '🍽️'], ['pescatarian', 'Pescatarian', '🐟'], ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'],
+  ['flexitarian', 'Flexitarian', '🥗'],
 ];
 export const dietOn = (P: Prefs, k: string) => P.diet === k;
 export const toggleDiet = (P: Prefs, k: string): Prefs => ({ ...P, diet: k as Prefs['diet'] });
@@ -148,6 +149,11 @@ export const snapTo = (n: NutSlider, v: number) => (v === 0 ? 0 : v < 0 ? -1 : M
 /** Keto works with any diet above: it is the carb limit set to 15g (anything up to 20g counts as keto). */
 export const ketoOn = (P: Prefs) => P.maxCarb > 0 && P.maxCarb <= 20;
 export const toggleKeto = (P: Prefs): Prefs => ({ ...P, maxCarb: ketoOn(P) ? 0 : 15 });
+/** Low carb is the carb limit set to 35g a serving (21-35g counts). Keto and Low carb replace each other. */
+export const lowCarbOn = (P: Prefs) => P.maxCarb > 20 && P.maxCarb <= 35;
+export const toggleLowCarb = (P: Prefs): Prefs => ({ ...P, maxCarb: lowCarbOn(P) ? 0 : 35 });
+/** Flexitarian: every meal is allowed, but meat meals come up less (mostly plants, fish, eggs). */
+const isMeat = (r: Recipe) => { const f = info(r); return !f.veg && !f.pesc; };
 /** Leave-out items that the chosen diet already rules out, so they aren't offered twice. */
 export const COVERED_BY_DIET: Record<string, string[]> = {
   pescatarian: ['beef', 'pork'],
@@ -196,6 +202,7 @@ export function prefRank(r: Recipe, P: Prefs): number {
   const f = info(r);
   let s = P.cui.includes(f.cui) ? 0 : 1000;
   if (f.type !== 'Meal') s += 5000;
+  if (P.diet === 'flexitarian' && isMeat(r)) s += 500;
   if (f.macro) {
     if (P.minProt) s -= f.macro.prot;
     if (P.maxCarb) s += f.macro.carb;
@@ -478,6 +485,9 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
   const prot = tally((r) => [info(r).protein]);
   const cui = tally((r) => [info(r).cui]);
   const dish = tally(dishes);
+  // Flexitarian: at most about one meat meal in three.
+  const flexi = S.prefs.diet === 'flexitarian';
+  const meatFull = flexi && plan.filter((e) => { const r = recipe(e.r); return r && isMeat(r); }).length >= Math.floor(plan.length / 3) + 1;
   const cands = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal')
     .map((r) => {
       const f = info(r);
@@ -485,7 +495,8 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
       const shared = sharedFor(r, n) * 4 - newItemsFor(r, n) * 2;
       const liked = S.favs.includes(r.id) || (S.reviews[r.id]?.stars || 0) >= 4 ? 8 : 0;
       const pref = prefRank(r, S.prefs) / 100;
-      return { r, score: repeat - shared - liked + pref + rand() * 15 };
+      const meat = meatFull && isMeat(r) ? 1000 : 0;
+      return { r, score: repeat - shared - liked + pref + meat + rand() * 15 };
     })
     .sort((a, b) => a.score - b.score);
   if (!cands.length) return null;
