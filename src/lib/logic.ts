@@ -518,26 +518,53 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
 
 const ADJ = new Set('yellow fresh baby firm ground long-grain dry shredded grated crumbled frozen rolled red sandwich boneless peeled smoked sirloin basil crushed extra fillets chunks green'.split(' '));
 
-/** The ingredients a step mentions, with amounts. */
+const FRAC: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
+const NUM = '(?:\\d+(?:\\.\\d+)?(?: ?[½¼¾⅓⅔⅛])?|[½¼¾⅓⅔⅛])';
+const UNIT = '(?:tbsp|tsp|cups?|ml|g|kg|oz|lb|cans?|cloves?)';
+const AMOUNT = new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT})\\b(?! of a\\b)`, 'g');
+const num = (x: string) => { const m = x.replace(' ', '').match(/^(\d+(?:\.\d+)?)?([½¼¾⅓⅔⅛])?$/); return m ? (+(m[1] || 0)) + (m[2] ? FRAC[m[2]] : 0) : 0; };
+const plural = (u: string, q: number) => (/^(cup|can|clove)s?$/.test(u) ? u.replace(/s$/, '') + (q > 1 ? 's' : '') : u);
+
+/**
+ * Steps are written for 2 servings. This scales the amounts in a step ("2 tbsp oil", "1¼ cups water")
+ * to the servings being cooked. Sizes in brackets that say "each" (a jar, a muffin cup) stay as they are.
+ */
+export function scaleStep(step: string, servings: number): string {
+  const f = servings / 2;
+  if (f === 1) return step;
+  return step.replace(/\([^)]*\)|[^(]+/g, (part) => (part.startsWith('(') && /each|muffin|tin/.test(part) ? part : part.replace(AMOUNT, (_m, a: string, b: string | undefined, u: string) => {
+    const x = num(a) * f, y = b ? num(b) * f : 0;
+    return `${fmt(x)}${b ? ` to ${fmt(y)}` : ''} ${plural(u, y || x)}`;
+  })));
+}
+
+/**
+ * The ingredients a step mentions, with the amount this step uses: the amount written in the step
+ * ("2 tbsp oil"), half for "half the", nothing for "the rest of the", otherwise the whole amount.
+ */
 export function stepIngredients(r: Recipe, step: string, servings: number, units: Prefs['units']): string[] {
   const t = step.toLowerCase(), out: string[] = [];
   for (const [id, q] of r.i) {
     const g = ing(id);
     if (!g) continue;
     const words = g.name.toLowerCase().replace(/\(.*?\)|,.*$/g, '').split(/[\s-]+/).filter((w) => w.length > 2 && !ADJ.has(w));
-    if (words.some((w) => new RegExp('\\b(' + w + '|' + w.replace(/e?s$/, '') + ')(e?s)?\\b').test(t))) {
-      const name = g.name.toLowerCase().replace(/,.*$/, '').replace(/ \(dry\)/, '');
-      out.push((g.staple && g.unit === 'tsp' ? '' : qtyText(g, (q * servings) / 2, units) + ' ') + name);
-    }
+    const rx = words.map((w) => '(?:' + w + '|' + w.replace(/e?s$/, '') + ')(?:e?s)?').join('|');
+    if (!rx || !new RegExp('\\b(' + rx + ')\\b').test(t)) continue;
+    const name = g.name.toLowerCase().replace(/,.*$/, '').replace(/ \(dry\)/, '');
+    const said = t.match(new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT}) (?:of (?:the )?)?(?:[a-z]+ )?(?:${rx})\\b(?! water)`));
+    if (said) { out.push(scaleStep(`${said[1]}${said[2] ? ` to ${said[2]}` : ''} ${said[3]}`, servings) + ' ' + name); continue; }
+    if (new RegExp(`(?:rest|remaining|last) (?:of )?(?:the )?(?:[a-z]+ )?(?:${rx})\\b`).test(t)) { out.push('rest of the ' + name); continue; }
+    const part = new RegExp(`\\bhalf (?:of )?the (?:[a-z]+ )?(?:${rx})\\b`).test(t) ? 0.5 : 1;
+    out.push((g.staple && g.unit === 'tsp' ? '' : qtyText(g, (q * servings * part) / 2, units) + ' ') + name);
   }
   return out;
 }
 
 /** Minutes mentioned in a step, for a one-tap timer. "8 to 10 minutes" gives 10. */
 export function stepMinutes(step: string): number {
-  const m = step.match(/(\d+)(?:\s*(?:to|-)\s*(\d+))?\s*min/i);
-  const v = m ? +(m[2] || m[1]) : 0;
-  return v >= 3 ? v : 0;
+  // The first time of 3 minutes or more ("about 1 minute" to heat a pan doesn't hide the 6 minutes after it).
+  for (const m of step.matchAll(/(\d+)(?:\s*(?:to|-)\s*(\d+))?\s*min/gi)) { const v = +(m[2] || m[1]); if (v >= 3) return v; }
+  return 0;
 }
 
 /** "Use what I have": the main ingredients people keep at home, in three groups. */

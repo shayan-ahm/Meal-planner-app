@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID } from '../../data/recipes';
 import { STEP_TITLES } from '../../data/steps';
 import { track } from '../../lib/analytics';
-import { info, ingredientLine, recipe } from '../../lib/logic';
+import { info, ingredientLine, recipe, scaleStep } from '../../lib/logic';
 import { mealRoom, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { Button, ChefTip, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
@@ -82,7 +82,7 @@ export default function RecipeScreen() {
               <Text style={s.stepNo}>{k + 1}</Text>
               <View style={{ flex: 1, gap: 2 }}>
                 {!!STEP_TITLES[r.id]?.[k] && <Text style={s.stepTitle}>{STEP_TITLES[r.id][k]}</Text>}
-                <T>{st}</T>
+                <T>{scaleStep(st, serv)}</T>
               </View>
             </View>
           ))}
