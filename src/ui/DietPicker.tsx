@@ -16,9 +16,9 @@ export function DietPicker({ prefs, onChange, center }: { prefs: Prefs; onChange
         <Chip label="🥩 Keto" on={ketoOn(prefs)} onPress={() => onChange(toggleKeto(prefs))} />
         <Chip label="🥑 Low carb" on={lowCarbOn(prefs)} onPress={() => onChange(toggleLowCarb(prefs))} />
       </View>
-      {!center && (prefs.diet === 'flexitarian' || ketoOn(prefs) || lowCarbOn(prefs)) && (
+      {!center && (prefs.diet === 'flexitarian' || prefs.diet === 'paleo' || ketoOn(prefs) || lowCarbOn(prefs)) && (
         <Text style={s.plusText}>
-          {[prefs.diet === 'flexitarian' && 'Mostly veggie and fish meals, meat now and then.', (ketoOn(prefs) || lowCarbOn(prefs)) && `Carbs up to ${prefs.maxCarb}g a serving.`].filter(Boolean).join(' ')}
+          {[prefs.diet === 'flexitarian' && 'Mostly veggie and fish meals, meat now and then.', prefs.diet === 'paleo' && 'No grains, beans, dairy or added sugar.', (ketoOn(prefs) || lowCarbOn(prefs)) && `Carbs up to ${prefs.maxCarb}g a serving.`].filter(Boolean).join(' ')}
         </Text>
       )}
     </View>

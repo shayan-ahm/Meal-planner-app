@@ -26,6 +26,7 @@ export type Info = {
   loF: boolean;
   loCal: boolean;
   keto: boolean;
+  paleo: boolean;
   macro: Macro | null;
   labels: string[];
   protein: string;
@@ -37,6 +38,11 @@ export type Info = {
   tip: string;
 };
 
+/** Not Paleo: grains, beans and lentils, soy, peanuts, dairy, refined sugar and sugary sauces. */
+const NOT_PALEO = new Set(('bread tortillas rice pasta oats quinoa rice_noodles egg_noodles corn pita naan burger_buns breadcrumbs flour cornstarch dumplings '
+  + 'black_beans chickpeas lentils kidney_beans cannellini hummus frozen_peas edamame tofu tempeh soy_sauce miso peanuts peanut_butter '
+  + 'milk greek_yogurt butter cheddar parmesan feta mozzarella fresh_mozzarella halloumi cream_cheese cream paneer sour_cream cheese_slices ricotta cottage_cheese '
+  + 'brown_sugar ketchup bbq_sauce mayo gochujang enchilada_sauce curry_paste pesto').split(' '));
 const TYPE: Record<string, Info['type']> = { B: 'Breakfast', L: 'Meal', D: 'Meal', S: 'Snack' };
 const MEAL_NAME: Record<string, string> = { B: 'Breakfast', L: 'Lunch', D: 'Dinner', S: 'Snack' };
 
@@ -93,11 +99,13 @@ export function info(r: Recipe): Info {
   if (loF) labels.push('Low fat');
   const keto = !!macro && macro.carb <= 15;
   if (keto) labels.push('Keto');
+  const paleo = !r.i.some(([id]) => NOT_PALEO.has(id));
+  if (paleo) labels.push('Paleo');
   if (loCal) labels.push('Under 500 kcal');
 
   const ab = ABOUT[r.id] || ['', ''];
   const out: Info = {
-    avoids, veg, vegan, pesc, hp, loC, loF, loCal, keto, macro, labels, protein,
+    avoids, veg, vegan, pesc, hp, loC, loF, loCal, keto, paleo, macro, labels, protein,
     type: TYPE[r.m] || 'Meal',
     meals: md.meals || [MEAL_NAME[r.m]],
     eq: md.eq || ['Stovetop'],
@@ -120,7 +128,7 @@ export const defaultPrefs = (): Prefs => ({
  */
 export const DIET_CHOICES: [string, string, string][] = [
   ['any', 'Everything', '🍽️'], ['pescatarian', 'Pescatarian', '🐟'], ['vegetarian', 'Vegetarian', '🥦'], ['vegan', 'Vegan', '🌱'],
-  ['flexitarian', 'Flexitarian', '🥗'],
+  ['flexitarian', 'Flexitarian', '🥗'], ['paleo', 'Paleo', '🍖'],
 ];
 export const dietOn = (P: Prefs, k: string) => P.diet === k;
 export const toggleDiet = (P: Prefs, k: string): Prefs => ({ ...P, diet: k as Prefs['diet'] });
@@ -159,6 +167,7 @@ export const COVERED_BY_DIET: Record<string, string[]> = {
   pescatarian: ['beef', 'pork'],
   vegetarian: ['beef', 'pork', 'fish', 'shellfish'],
   vegan: ['beef', 'pork', 'fish', 'shellfish', 'eggs', 'dairy'],
+  paleo: ['gluten', 'dairy', 'peanuts', 'soy'],
 };
 
 /** Short words for what the person has set, for a one-line summary. Empty means nothing set. */
@@ -179,6 +188,7 @@ export function fits(r: Recipe, P: Prefs): boolean {
   if (P.diet === 'vegetarian' && !f.veg) return false;
   if (P.diet === 'vegan' && !f.vegan) return false;
   if (P.diet === 'pescatarian' && !(f.veg || f.pesc)) return false;
+  if (P.diet === 'paleo' && !f.paleo) return false;
   for (const a of P.avoid) if (f.avoids.has(a)) return false;
   if (P.maxIng && r.i.filter(([id]) => !ing(id)?.staple).length > P.maxIng) return false;
   if (!f.eq.every((e) => e === 'No cooking' || P.eq.includes(e))) return false;
