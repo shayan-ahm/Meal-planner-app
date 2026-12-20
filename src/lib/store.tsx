@@ -36,7 +36,6 @@ function normalize(raw: unknown): AppState {
   };
 }
 
-/** "No red meat" used to be a diet. It is now just beef and pork in the leave-out list. */
 /** Old goal chips become the new nutrition limits; keto becomes a diet; Mediterranean is only a cuisine. */
 function migratePrefs(p: Prefs): Prefs {
   // An old daily calorie goal becomes calories per serving; older numbers snap into the slider ranges.
@@ -51,8 +50,7 @@ function migratePrefs(p: Prefs): Prefs {
     if (g.includes('keto')) p.maxCarb = 15;
   }
   if ((p.diet as string) === 'keto') p = { ...p, diet: 'any', maxCarb: 15 };
-  if ((p.diet as string) !== 'flexitarian') return p;
-  return { ...p, diet: 'any', avoid: [...new Set([...p.avoid, 'beef', 'pork'])] };
+  return p;
 }
 
 type Update = (fn: (s: AppState) => AppState) => void;

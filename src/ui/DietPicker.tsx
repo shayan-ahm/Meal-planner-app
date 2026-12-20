@@ -1,6 +1,6 @@
-// The pick-one diet list, plus Keto, which combines with any of them. Shared by Preferences and the first-run setup.
+// The pick-one diet list, plus Keto or Low carb, which combine with any of them. Shared by Preferences and the first-run setup.
 import { StyleSheet, Text, View } from 'react-native';
-import { DIET_CHOICES, dietOn, ketoOn, toggleDiet, toggleKeto } from '../lib/logic';
+import { DIET_CHOICES, dietOn, ketoOn, lowCarbOn, toggleDiet, toggleKeto, toggleLowCarb } from '../lib/logic';
 import type { Prefs } from '../lib/types';
 import { Chip } from './kit';
 import { C, F } from './theme';
@@ -14,8 +14,13 @@ export function DietPicker({ prefs, onChange, center }: { prefs: Prefs; onChange
       <View style={[s.plus, center && { justifyContent: 'center' }]}>
         <Text style={s.plusText}>Plus</Text>
         <Chip label="🥩 Keto" on={ketoOn(prefs)} onPress={() => onChange(toggleKeto(prefs))} />
-        {ketoOn(prefs) && !center && <Text style={s.plusText}>Carbs up to {prefs.maxCarb}g a serving</Text>}
+        <Chip label="🥑 Low carb" on={lowCarbOn(prefs)} onPress={() => onChange(toggleLowCarb(prefs))} />
       </View>
+      {!center && (prefs.diet === 'flexitarian' || prefs.diet === 'paleo' || ketoOn(prefs) || lowCarbOn(prefs)) && (
+        <Text style={s.plusText}>
+          {[prefs.diet === 'flexitarian' && 'Mostly veggie and fish meals, meat now and then.', prefs.diet === 'paleo' && 'No grains, beans, dairy or added sugar.', (ketoOn(prefs) || lowCarbOn(prefs)) && `Carbs up to ${prefs.maxCarb}g a serving.`].filter(Boolean).join(' ')}
+        </Text>
+      )}
     </View>
   );
 }

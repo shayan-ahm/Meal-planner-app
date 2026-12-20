@@ -215,15 +215,15 @@ export default function MyMeals() {
               <View style={s.body}>
                 <View style={s.top}>
                   <Pressable style={{ flex: 1 }} onPress={open}>
-                    <Text style={s.name} numberOfLines={3}>{r.n}</Text>
+                    <Text style={s.name} numberOfLines={2}>{r.n}</Text>
                   </Pressable>
                   <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
                     <Ionicons name="close" size={20} color={C.muted} />
                   </Pressable>
                 </View>
-                {/* Time and calories, with a clear way straight into cooking. */}
+                {/* Time and calories, then a clear way straight into cooking. */}
+                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                 <View style={s.mid}>
-                  <Muted style={{ flex: 1 }} numberOfLines={1}>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                   <Pressable
                     hitSlop={6}
                     accessibilityRole="button"
@@ -234,11 +234,12 @@ export default function MyMeals() {
                     <Ionicons name="play" size={16} color={e.cooked ? C.leaf : C.leafInk} />
                     <Text style={[s.cookText, e.cooked && { color: C.leaf }]}>{e.cooked ? 'Cook again' : 'Cook'}</Text>
                   </Pressable>
+                  <View style={{ flex: 1 }} />
+                  <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
                 </View>
                 <View style={s.bottom}>
                   <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, v))} />
                   <View style={{ flex: 1 }} />
-                  <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
                   {!e.cooked && (
                     <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={`Swap ${r.n} for another meal`} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
                       <Ionicons name="swap-horizontal" size={16} color={C.leaf} />
@@ -372,10 +373,10 @@ const s = StyleSheet.create({
   undoBtn: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
   renew: { gap: 10, padding: 14, backgroundColor: C.leafSoft, borderRadius: 14 },
   slot: { flexDirection: 'row', gap: 12, backgroundColor: C.surface, borderRadius: 14, padding: 10, ...shadow },
-  body: { flex: 1, gap: 8, justifyContent: 'space-between' },
+  body: { flex: 1, gap: 6, justifyContent: 'space-between' },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  thumb: { width: 104, height: 104, borderRadius: 10 },
+  thumb: { width: 134, height: 134, borderRadius: 11 },
   name: { fontFamily: F.display, fontSize: 16, lineHeight: 20, color: C.ink },
   steps: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 4, ...shadow },
   stepWrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-start' },

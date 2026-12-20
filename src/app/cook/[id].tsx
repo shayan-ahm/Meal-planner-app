@@ -8,7 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { STEP_TITLES } from '../../data/steps';
 import { track } from '../../lib/analytics';
-import { info, ingredientLine, recipe, stepIngredients, stepMinutes } from '../../lib/logic';
+import { info, ingredientLine, recipe, scaleStep, stepIngredients, stepMinutes } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
 import { Button, ChefTip, H3, Muted, T, tap } from '../../ui/kit';
 import { C, F } from '../../ui/theme';
@@ -118,7 +118,7 @@ export default function Cook() {
     body = (
       <>
         <Text style={s.stepNo}>Step {i} of {r.s.length}{STEP_TITLES[r.id]?.[i - 1] ? ` · ${STEP_TITLES[r.id][i - 1]}` : ''}</Text>
-        <Text style={s.stepText}>{st}</Text>
+        <Text style={s.stepText}>{scaleStep(st, serv)}</Text>
         {used.length > 0 && <View style={s.chips}>{used.map((u) => <Text key={u} style={s.chip}>{u}</Text>)}</View>}
         {mins > 0 && <Pressable style={s.timerBtn} onPress={() => startTimer(mins)}><Text style={s.timerBtnText}>⏱  Start {mins} min timer</Text></Pressable>}
         <Pressable onPress={() => setShowAll(!showAll)}><Muted>{showAll ? '▾' : '▸'} All ingredients</Muted></Pressable>

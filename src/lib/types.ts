@@ -32,7 +32,7 @@ export type PlanEntry = { r: string; s: number; cooked?: boolean };
 
 export type Prefs = {
   units: 'metric' | 'imperial';
-  diet: 'any' | 'pescatarian' | 'vegetarian' | 'vegan';
+  diet: 'any' | 'pescatarian' | 'vegetarian' | 'vegan' | 'flexitarian' | 'paleo';
   avoid: string[];
   eq: string[];
   maxT: number;
