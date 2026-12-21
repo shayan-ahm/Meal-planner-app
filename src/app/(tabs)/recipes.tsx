@@ -11,7 +11,8 @@ import { useStore } from '../../lib/store';
 import { H2, Muted, tap } from '../../ui/kit';
 import { RecipeCard } from '../../ui/RecipeCard';
 import { TopBar } from '../../ui/Screen';
-import { C, F, shadow } from '../../ui/theme';
+import { C, F, RTL, shadow } from '../../ui/theme';
+import { t, tn } from '../../i18n';
 
 const AVOID_NAMES = Object.fromEntries(AVOID.map(([k, l]) => [k, l]));
 
@@ -63,59 +64,59 @@ export default function Recipes() {
         <TextInput
           value={q}
           onChangeText={setQ}
-          placeholder="Search recipes"
+          placeholder={t('Search recipes')}
           placeholderTextColor={C.muted}
           style={s.search}
           returnKeyType="search"
           clearButtonMode="while-editing"
-          accessibilityLabel="Search recipes"
+          accessibilityLabel={t('Search recipes')}
         />
-        <Pressable accessibilityRole="button" accessibilityLabel={chips.length ? `Filter, ${chips.length} on` : 'Filter'} onPress={() => { tap(); router.push('/filter'); }} style={({ pressed }) => [s.filterBtn, pressed && { opacity: 0.7 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={chips.length ? t('Filter, {n} on', { n: chips.length }) : t('Filter')} onPress={() => { tap(); router.push('/filter'); }} style={({ pressed }) => [s.filterBtn, pressed && { opacity: 0.7 }]}>
           <Ionicons name="options-outline" size={18} color={C.leaf} />
-          <Text style={s.filterText}>Filter</Text>
+          <Text style={s.filterText}>{t('Filter')}</Text>
           {chips.length > 0 && <View style={s.badge}><Text style={s.badgeText}>{chips.length}</Text></View>}
         </Pressable>
       </View>
       {/* Two clear ways in: meals you love, and meals from what's in your kitchen. */}
       <View style={s.tiles}>
         <Pressable accessibilityRole="button" onPress={() => { tap(); track('favourites_opened', { count: state.favs.length }); router.push('/favourites'); }} style={({ pressed }) => [s.tile, s.tileFav, pressed && { opacity: 0.8 }]}>
-          <Text style={s.tileTitle}>♥ Favourites</Text>
-          <Text style={s.tileSub} numberOfLines={1}>{state.favs.length ? `${state.favs.length} ${state.favs.length === 1 ? 'meal' : 'meals'}` : 'Tap ♡ to save meals'}</Text>
+          <Text style={s.tileTitle}>♥ {t('Favourites')}</Text>
+          <Text style={s.tileSub} numberOfLines={1}>{state.favs.length ? tn(state.favs.length, '{n} meal', '{n} meals') : t('Tap ♡ to save meals')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => { tap(); if (!need('have')) return; track('have_opened', { picked: (state.fridge || []).length }); router.push('/have'); }} style={({ pressed }) => [s.tile, s.tileHave, pressed && { opacity: 0.8 }]}>
-          <Text style={s.tileTitle}>🧺 What I have</Text>
-          <Text style={s.tileSub} numberOfLines={1}>{(state.fridge || []).length ? `${(state.fridge || []).length} things at home` : 'Cook from your kitchen'}</Text>
+          <Text style={s.tileTitle}>🧺 {t('What I have')}</Text>
+          <Text style={s.tileSub} numberOfLines={1}>{(state.fridge || []).length ? tn((state.fridge || []).length, '{n} thing at home', '{n} things at home') : t('Cook from your kitchen')}</Text>
         </Pressable>
       </View>
       {/* A quiet line that shows the person's settings and opens them (only once they have some). */}
       {(mine.length > 0 || hidden > 0) && <View style={s.fitbar}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Edit my settings" onPress={() => { tap(); router.push('/preferences'); }} style={s.prefLine}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Edit my settings')} onPress={() => { tap(); router.push('/preferences'); }} style={s.prefLine}>
           <Ionicons name={mine.length ? 'options-outline' : 'sparkles-outline'} size={16} color={C.leaf} />
           <Text style={s.prefText} numberOfLines={1}>
-            {mine.length ? <><Text style={s.prefLead}>Settings: </Text>{mine.slice(0, 3).join(' · ')}{mine.length > 3 ? ` +${mine.length - 3}` : ''}</> : 'Set your diet and allergies'}
+            {mine.length ? <><Text style={s.prefLead}>{t('Settings:')} </Text>{mine.slice(0, 3).join(' · ')}{mine.length > 3 ? ` +${mine.length - 3}` : ''}</> : t('Set your diet and allergies')}
           </Text>
-          <Ionicons name="chevron-forward" size={16} color={C.muted} />
+          <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={16} color={C.muted} />
         </Pressable>
         {hidden > 0 && (
           <Pressable hitSlop={8} accessibilityRole="button" onPress={() => { tap(); setAll(!all); }}>
-            <Text style={s.showAll}>{all ? 'Only mine' : 'Show all'}</Text>
+            <Text style={s.showAll}>{t(all ? 'Only mine' : 'Show all')}</Text>
           </Pressable>
         )}
       </View>}
       {chips.length > 0 && (
         <View style={s.chips}>
           {chips.map(([g, k, l]) => (
-            <Pressable key={g + k} accessibilityRole="button" accessibilityLabel={`Remove ${l}`} onPress={() => removeChip(g, k)} style={s.on}>
+            <Pressable key={g + k} accessibilityRole="button" accessibilityLabel={t('Remove {name}', { name: l })} onPress={() => removeChip(g, k)} style={s.on}>
               <Text style={s.onText}>{l}</Text>
               <Ionicons name="close" size={14} color={C.leaf} />
             </Pressable>
           ))}
           <Pressable hitSlop={8} accessibilityRole="button" onPress={() => { tap(); setF(EMPTY_FILTER); }} style={{ paddingVertical: 6, paddingHorizontal: 4 }}>
-            <Text style={s.showAll}>Clear</Text>
+            <Text style={s.showAll}>{t('Clear')}</Text>
           </Pressable>
         </View>
       )}
-      <H2>{chips.length || q ? `${list.length} ${list.length === 1 ? 'recipe' : 'recipes'}` : 'All recipes'} {!chips.length && !q && <Text style={s.count}>{list.length}</Text>}</H2>
+      <H2>{chips.length || q ? tn(list.length, '{n} recipe', '{n} recipes') : t('All recipes')} {!chips.length && !q && <Text style={s.count}>{list.length}</Text>}</H2>
     </View>
   );
 
@@ -131,7 +132,7 @@ export default function Recipes() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
-        ListEmptyComponent={<Muted>No recipes match. Try removing a filter{hidden && !all ? ' or tap Show all' : ''}.</Muted>}
+        ListEmptyComponent={<Muted>{t(hidden && !all ? 'No recipes match. Try removing a filter or tap Show all.' : 'No recipes match. Try removing a filter.')}</Muted>}
         renderItem={({ item, index }) => (
           <>
             <RecipeCard r={item} />
@@ -142,13 +143,13 @@ export default function Recipes() {
       {/* Once meals are chosen, the next steps are one tap away. */}
       {chosen > 0 && (
         <View style={s.next}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`My meals, ${chosen} chosen`} onPress={() => { tap(); track('next_step_tapped', { to: 'my_meals', meals: chosen }); router.navigate('/'); }} style={({ pressed }) => [s.nextBtn, s.nextMain, pressed && { opacity: 0.8 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('My meals, {n} chosen', { n: chosen })} onPress={() => { tap(); track('next_step_tapped', { to: 'my_meals', meals: chosen }); router.navigate('/'); }} style={({ pressed }) => [s.nextBtn, s.nextMain, pressed && { opacity: 0.8 }]}>
             <Ionicons name="restaurant-outline" size={18} color={C.leafInk} />
-            <Text style={[s.nextText, { color: C.leafInk }]}>My meals · {chosen}</Text>
+            <Text style={[s.nextText, { color: C.leafInk }]}>{t('My meals')} · {chosen}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Grocery list, ${toGet} to buy`} onPress={() => { tap(); track('next_step_tapped', { to: 'list', meals: chosen }); router.navigate('/list'); }} style={({ pressed }) => [s.nextBtn, s.nextSoft, pressed && { opacity: 0.7 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Grocery list, {n} to buy', { n: toGet })} onPress={() => { tap(); track('next_step_tapped', { to: 'list', meals: chosen }); router.navigate('/list'); }} style={({ pressed }) => [s.nextBtn, s.nextSoft, pressed && { opacity: 0.7 }]}>
             <Ionicons name="cart-outline" size={18} color={C.leaf} />
-            <Text style={[s.nextText, { color: C.leaf }]}>{toGet ? `Shop · ${toGet}` : 'Grocery list'}</Text>
+            <Text style={[s.nextText, { color: C.leaf }]}>{toGet ? `${t('Shop')} · ${toGet}` : t('Grocery list')}</Text>
           </Pressable>
         </View>
       )}

@@ -10,7 +10,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { track } from '../lib/analytics';
 import { PRO_BENEFITS, usePro, type ProReason } from '../lib/premium';
 import { Button, Muted, tap } from '../ui/kit';
-import { C, F } from '../ui/theme';
+import { C, F, ls } from '../ui/theme';
+import { t as tr, tn } from '../i18n';
 
 const TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY = 'https://mealset.shayanxahmadi.workers.dev/privacy.html';
@@ -23,7 +24,7 @@ const trialText = (p: PurchasesPackage) => {
   if (!t || t.price > 0) return '';
   const n = t.periodNumberOfUnits * (t.periodUnit === 'WEEK' ? 7 : 1);
   const u = t.periodUnit === 'WEEK' ? 'day' : UNIT[t.periodUnit] || 'day';
-  return `${n} ${u}${n === 1 ? '' : 's'} free`;
+  return tn(n, `{n} ${u}`, `{n} ${u}s`);
 };
 
 export default function Paywall() {
@@ -60,7 +61,7 @@ export default function Paywall() {
       const r = await buy(chosen);
       if (r === 'done') router.back();
     } catch {
-      Alert.alert('That didn’t go through', 'Nothing was charged. Please check your connection and try again.');
+      Alert.alert(tr('That didn’t go through'), tr('Nothing was charged. Please check your connection and try again.'));
     } finally {
       setBusy(false);
     }
@@ -71,9 +72,9 @@ export default function Paywall() {
     try {
       const found = await restore();
       if (found) router.back();
-      else Alert.alert('No Pro plan found', 'We couldn’t find a Mealset Pro plan on this Apple ID.');
+      else Alert.alert(tr('No Pro plan found'), tr('We couldn’t find a Mealset Pro plan on this Apple ID.'));
     } catch {
-      Alert.alert('Couldn’t restore', 'Please check your connection and try again.');
+      Alert.alert(tr('Couldn’t restore'), tr('Please check your connection and try again.'));
     } finally {
       setBusy(false);
     }
@@ -81,21 +82,21 @@ export default function Paywall() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Pressable accessibilityLabel="Close" hitSlop={12} onPress={() => router.back()} style={[s.close, { top: 14 }]}>
+      <Pressable accessibilityLabel={tr('Close')} hitSlop={12} onPress={() => router.back()} style={[s.close, { top: 14 }]}>
         <Ionicons name="close" size={24} color={C.muted} />
       </Pressable>
       <ScrollView contentContainerStyle={[s.main, { paddingBottom: 24 + insets.bottom }]}>
         <View style={s.badge}><Ionicons name="sparkles" size={26} color={C.leaf} /></View>
         <Text style={s.title} accessibilityRole="header">Mealset Pro</Text>
-        <Muted style={s.lead}>Less deciding, more eating well.</Muted>
+        <Muted style={s.lead}>{tr('Less deciding, more eating well.')}</Muted>
 
         <View style={s.benefits}>
           {benefits.map((b) => (
             <View key={b.key} style={s.benefit}>
               <View style={s.bIcon}><Ionicons name={b.icon} size={18} color={C.leaf} /></View>
               <View style={{ flex: 1 }}>
-                <Text style={s.bTitle}>{b.title}</Text>
-                <Text style={s.bText}>{b.text}</Text>
+                <Text style={s.bTitle}>{tr(b.title)}</Text>
+                <Text style={s.bText}>{tr(b.text)}</Text>
               </View>
             </View>
           ))}
@@ -104,8 +105,8 @@ export default function Paywall() {
         {!list && !failed && <ActivityIndicator color={C.leaf} style={{ marginVertical: 24 }} />}
         {failed && (
           <View style={{ gap: 8, alignItems: 'center', marginVertical: 12 }}>
-            <Muted style={{ textAlign: 'center' }}>Couldn’t reach the App Store. Check your connection and try again.</Muted>
-            <Button title="Try again" kind="link" onPress={load} />
+            <Muted style={{ textAlign: 'center' }}>{tr('Couldn’t reach the App Store. Check your connection and try again.')}</Muted>
+            <Button title={tr('Try again')} kind="link" onPress={load} />
           </View>
         )}
 
@@ -120,33 +121,33 @@ export default function Paywall() {
                   onPress={() => { tap(); setPick(i); }} style={[s.plan, on && s.planOn]}>
                   <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? C.leaf : C.muted} />
                   <View style={{ flex: 1 }}>
-                    <Text style={s.planName}>{isYear ? 'Yearly' : 'Monthly'}{t ? `  ·  ${t}` : ''}</Text>
+                    <Text style={s.planName}>{tr(isYear ? 'Yearly' : 'Monthly')}{t ? `  ·  ${tr('{time} free', { time: t })}` : ''}</Text>
                     <Text style={s.planPrice}>
-                      {p.product.priceString} a {per(p)}
-                      {isYear && p.product.pricePerMonthString ? `  (${p.product.pricePerMonthString} a month)` : ''}
+                      {tr(`{price} a ${per(p)}`, { price: p.product.priceString })}
+                      {isYear && p.product.pricePerMonthString ? `  (${tr('{price} a month', { price: p.product.pricePerMonthString })})` : ''}
                     </Text>
                   </View>
-                  {isYear && save > 0 && <Text style={s.save}>Save {save}%</Text>}
+                  {isYear && save > 0 && <Text style={s.save}>{tr('Save {n}%', { n: save })}</Text>}
                 </Pressable>
               );
             })}
 
-            <Button big title={busy ? 'One moment…' : trial ? `Try ${trial.replace(' free', '')} free` : 'Continue'} disabled={busy} onPress={go} style={{ marginTop: 4 }} />
+            <Button big title={busy ? tr('One moment…') : trial ? tr('Try {time} free', { time: trial }) : tr('Continue')} disabled={busy} onPress={go} style={{ marginTop: 4 }} />
             {chosen && (
               <Text style={s.fine}>
-                {trial ? `Free for ${trial.replace(' free', '')}, then ${chosen.product.priceString} a ${per(chosen)}.` : `${chosen.product.priceString} a ${per(chosen)}.`}
-                {' '}Renews automatically. Cancel any time in your iPhone Settings, at least a day before it renews.
+                {trial ? tr(`Free for {time}, then {price} a ${per(chosen)}.`, { time: trial, price: chosen.product.priceString }) : tr(`{price} a ${per(chosen)}.`, { price: chosen.product.priceString })}
+                {' '}{tr('Renews automatically. Cancel any time in your iPhone Settings, at least a day before it renews.')}
               </Text>
             )}
           </View>
         )}
 
         <View style={s.links}>
-          <Pressable hitSlop={8} onPress={doRestore} disabled={busy}><Text style={s.link}>Restore purchases</Text></Pressable>
+          <Pressable hitSlop={8} onPress={doRestore} disabled={busy}><Text style={s.link}>{tr('Restore purchases')}</Text></Pressable>
           <Text style={s.dot}>·</Text>
-          <Pressable hitSlop={8} onPress={() => Linking.openURL(TERMS)}><Text style={s.link}>Terms</Text></Pressable>
+          <Pressable hitSlop={8} onPress={() => Linking.openURL(TERMS)}><Text style={s.link}>{tr('Terms')}</Text></Pressable>
           <Text style={s.dot}>·</Text>
-          <Pressable hitSlop={8} onPress={() => Linking.openURL(PRIVACY)}><Text style={s.link}>Privacy</Text></Pressable>
+          <Pressable hitSlop={8} onPress={() => Linking.openURL(PRIVACY)}><Text style={s.link}>{tr('Privacy')}</Text></Pressable>
         </View>
       </ScrollView>
     </View>
@@ -157,7 +158,7 @@ const s = StyleSheet.create({
   close: { position: 'absolute', right: 16, zIndex: 2 },
   main: { padding: 20, paddingTop: 40, gap: 14 },
   badge: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
-  title: { fontFamily: F.displayBold, fontSize: 28, color: C.ink, textAlign: 'center', letterSpacing: -0.4 },
+  title: { fontFamily: F.displayBold, fontSize: 28, color: C.ink, textAlign: 'center', letterSpacing: ls(-0.4) },
   lead: { textAlign: 'center', fontSize: 15, marginTop: -8 },
   benefits: { gap: 12, backgroundColor: C.surface, borderRadius: 16, padding: 16 },
   benefit: { flexDirection: 'row', gap: 12, alignItems: 'center' },

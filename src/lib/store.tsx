@@ -2,6 +2,7 @@
 // Later, accounts and sync can be added here without touching the screens.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { deviceLang, isLang, setLang } from '../i18n';
 import { defaultPrefs, liveId, NUTRITION_SLIDERS, snapTo } from './logic';
 import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
@@ -32,6 +33,7 @@ function normalize(raw: unknown): AppState {
     // Older saves had no hearts: start with the meals rated 4 or 5 stars.
     favs: Array.isArray(s.favs) ? s.favs : Object.entries(s.reviews || {}).filter(([, v]) => v.stars >= 4).map(([k]) => k),
     filter: undefined,
+    lang: isLang(s.lang) ? s.lang : undefined,
     prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
 }
@@ -98,9 +100,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state, ready]);
 
   const update = useCallback<Update>((fn) => setState((s) => fn(s)), []);
+  // Every screen reads its text in this language while rendering.
+  setLang(state.lang || deviceLang());
   const value = useMemo(() => ({ state, ready, update }), [state, ready, update]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
+
+/** Saves straight away (before the app restarts to switch to or from a right-to-left language). */
+export const saveNow = (s: AppState) => AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
 
 export function useStore() {
   const c = useContext(StoreContext);

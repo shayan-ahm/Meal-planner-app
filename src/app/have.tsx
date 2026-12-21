@@ -7,7 +7,8 @@ import { fits, HAVE_GROUPS, haveCount, shortName, stillToBuy, usesWhatIHave } fr
 import { useStore } from '../lib/store';
 import { Chip, Muted, tap } from '../ui/kit';
 import { RecipeCard } from '../ui/RecipeCard';
-import { C, F, shadow } from '../ui/theme';
+import { C, F, shadow, ls } from '../ui/theme';
+import { t } from '../i18n';
 
 const SHOW = 6;
 
@@ -23,8 +24,8 @@ export default function Have() {
     <View style={{ gap: 14, paddingBottom: 4 }}>
       <View style={s.card}>
         <View style={s.head}>
-          <Text style={s.title}>What’s in your kitchen?</Text>
-          {fridge.length > 0 && <Pressable hitSlop={8} accessibilityRole="button" onPress={() => { tap(); update((st) => ({ ...st, fridge: [] })); }}><Text style={s.link}>Clear</Text></Pressable>}
+          <Text style={s.title}>{t('What’s in your kitchen?')}</Text>
+          {fridge.length > 0 && <Pressable hitSlop={8} accessibilityRole="button" onPress={() => { tap(); update((st) => ({ ...st, fridge: [] })); }}><Text style={s.link}>{t('Clear')}</Text></Pressable>}
         </View>
         {HAVE_GROUPS.map(([g, ids]) => {
           const open = more.includes(g);
@@ -32,16 +33,16 @@ export default function Have() {
           const shown = open ? ids : ids.filter((id, i) => i < SHOW || fridge.includes(id));
           return (
             <View key={g} style={{ gap: 6 }}>
-              <Text style={s.sub}>{g}</Text>
+              <Text style={s.sub}>{t(g)}</Text>
               <View style={s.chips}>
                 {shown.map((id) => <Chip key={id} label={shortName(id)} on={fridge.includes(id)} onPress={() => toggle(id)} />)}
-                {!open && ids.length > shown.length && <Chip label={`+${ids.length - shown.length} more`} onPress={() => setMore([...more, g])} />}
+                {!open && ids.length > shown.length && <Chip label={t('+{n} more', { n: ids.length - shown.length })} onPress={() => setMore([...more, g])} />}
               </View>
             </View>
           );
         })}
       </View>
-      {fridge.length > 0 && <Text style={s.h2}>{list.length ? 'Best matches' : 'No meals use these yet'}</Text>}
+      {fridge.length > 0 && <Text style={s.h2}>{t(list.length ? 'Best matches' : 'No meals use these yet')}</Text>}
     </View>
   );
 
@@ -54,7 +55,7 @@ export default function Have() {
       columnWrapperStyle={{ gap: 10 }}
       contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 40 }}
       ListHeaderComponent={header}
-      ListEmptyComponent={<Muted style={{ textAlign: 'center' }}>{fridge.length ? 'Try adding a protein or a vegetable.' : 'Tick a few things and the best meals show up here.'}</Muted>}
+      ListEmptyComponent={<Muted style={{ textAlign: 'center' }}>{t(fridge.length ? 'Try adding a protein or a vegetable.' : 'Tick a few things and the best meals show up here.')}</Muted>}
       renderItem={({ item, index }) => {
         const buy = stillToBuy(item, fridge);
         const n = haveCount(item, fridge);
@@ -62,8 +63,8 @@ export default function Have() {
           <>
             <RecipeCard r={item} note={
               <View style={{ gap: 1, marginTop: 2 }}>
-                <Text style={s.uses}>✓ Uses {n} of yours</Text>
-                <Text style={s.buy} numberOfLines={2}>{buy.length ? `Buy ${buy.length}: ${buy.slice(0, 2).join(', ')}${buy.length > 2 ? ` +${buy.length - 2}` : ''}` : 'Nothing to buy'}</Text>
+                <Text style={s.uses}>✓ {t('Uses {n} of yours', { n })}</Text>
+                <Text style={s.buy} numberOfLines={2}>{buy.length ? t('Buy {n}: {list}', { n: buy.length, list: buy.slice(0, 2).join(t(', ')) + (buy.length > 2 ? ` +${buy.length - 2}` : '') }) : t('Nothing to buy')}</Text>
               </View>
             } />
             {index === list.length - 1 && list.length % 2 === 1 && <View style={{ flex: 1 }} />}
@@ -79,7 +80,7 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontFamily: F.display, fontSize: 17, color: C.ink },
   link: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
-  sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted },
+  sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: ls(0.6), textTransform: 'uppercase', color: C.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   h2: { fontFamily: F.display, fontSize: 19, color: C.ink },
   uses: { fontFamily: F.semibold, fontSize: 12, color: C.leaf },

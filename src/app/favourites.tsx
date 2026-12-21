@@ -6,6 +6,7 @@ import { useStore } from '../lib/store';
 import { Button, Muted } from '../ui/kit';
 import { RecipeCard } from '../ui/RecipeCard';
 import { C, F } from '../ui/theme';
+import { t } from '../i18n';
 
 export default function Favourites() {
   const { state } = useStore();
@@ -22,9 +23,9 @@ export default function Favourites() {
       ListEmptyComponent={
         <View style={s.empty}>
           <Text style={{ fontSize: 32 }}>♡</Text>
-          <Text style={s.title}>No favourites yet</Text>
-          <Muted style={{ textAlign: 'center' }}>Tap the heart on any recipe and it will be kept here.</Muted>
-          <Button title="Browse recipes" kind="ghost" onPress={() => router.back()} />
+          <Text style={s.title}>{t('No favourites yet')}</Text>
+          <Muted style={{ textAlign: 'center' }}>{t('Tap the heart on any recipe and it will be kept here.')}</Muted>
+          <Button title={t('Browse recipes')} kind="ghost" onPress={() => router.back()} />
         </View>
       }
       renderItem={({ item, index }) => (
