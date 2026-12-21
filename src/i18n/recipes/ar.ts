@@ -20,9 +20,10 @@ import p16 from './ar/recipes-07b.json';
 import p17 from './ar/recipes-07c.json';
 import p18 from './ar/recipes-08a.json';
 import p19 from './ar/recipes-08b.json';
-import p20 from './ar/subs.json';
+import p20 from './ar/recipes-08c.json';
+import p21 from './ar/subs.json';
 
-const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20];
+const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21];
 export const CONTENT_AR: Content = {
   r: Object.assign({}, ...parts.map((p) => p.r || {})),
   i: Object.assign({}, ...parts.map((p) => p.i || {})),
