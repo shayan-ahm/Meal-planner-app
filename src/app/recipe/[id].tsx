@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID } from '../../data/recipes';
-import { STEP_TITLES } from '../../data/steps';
 import { track } from '../../lib/analytics';
-import { info, ingredientLine, recipe, scaleStep, timeText } from '../../lib/logic';
+import { aboutOf, info, ingredientLine, recipe, rName, stepText, stepTitle, timeText, tipOf } from '../../lib/logic';
 import { mealRoom, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { Button, ChefTip, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
 import { C, F } from '../../ui/theme';
+import { locale, t, tn } from '../../i18n';
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,10 +22,10 @@ export default function RecipeScreen() {
   const [note, setNote] = useState('');
   const insets = useSafeAreaInsets();
   useEffect(() => { if (r) track('recipe_viewed', { recipe: r.id, in_plan: !!entry }); }, [r?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!r) return <View style={{ padding: 24 }}><T>Recipe not found.</T></View>;
+  if (!r) return <View style={{ padding: 24 }}><T>{t('Recipe not found.')}</T></View>;
 
   const f = info(r);
-  const allergens = AVOID.filter(([k, , kind]) => kind === 'a' && f.avoids.has(k)).map(([, l]) => l);
+  const allergens = AVOID.filter(([k, , kind]) => kind === 'a' && f.avoids.has(k)).map(([, l]) => t(l));
   const rv = state.reviews[r.id];
   const stars = rv?.stars || 0;
   const m = f.macro;
@@ -35,64 +35,64 @@ export default function RecipeScreen() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={[s.main, { paddingBottom: 120 + insets.bottom }]} keyboardShouldPersistTaps="handled">
         <View style={s.head}>
-          <H2 style={{ flex: 1 }}>{r.n}</H2>
-          <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={fav ? 'Remove from favourites' : 'Add to favourites'} accessibilityState={{ selected: fav }} onPress={() => { tap(); track('favourite_toggled', { recipe: r.id, on: !fav, from: 'details' }); update(actions.toggleFav(r.id)); }} style={[s.round, fav && s.favOn]}>
+          <H2 style={{ flex: 1 }}>{rName(r)}</H2>
+          <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={t(fav ? 'Remove from favourites' : 'Add to favourites')} accessibilityState={{ selected: fav }} onPress={() => { tap(); track('favourite_toggled', { recipe: r.id, on: !fav, from: 'details' }); update(actions.toggleFav(r.id)); }} style={[s.round, fav && s.favOn]}>
             <Ionicons name={fav ? 'heart' : 'heart-outline'} size={20} color={fav ? C.warn : C.ink} />
           </Pressable>
-          <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={s.round}>
+          <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Close')} onPress={() => router.back()} style={s.round}>
             <Ionicons name="close" size={22} color={C.ink} />
           </Pressable>
         </View>
         <Photo r={r} style={s.hero} />
-        {!!f.about && <T>{f.about}</T>}
+        {!!aboutOf(r) && <T>{aboutOf(r)}</T>}
 
         <View style={s.facts}>
           <Ionicons name="time-outline" size={16} color={C.muted} />
           <Text style={s.factVal}>{timeText(r.t)}</Text>
           <Text style={s.dot}>·</Text>
           <Ionicons name="flame-outline" size={16} color={C.muted} />
-          <Text style={s.factVal}>{f.eq.join(', ')}</Text>
+          <Text style={s.factVal}>{f.eq.map((e) => t(e)).join(t(', '))}</Text>
         </View>
 
         {f.labels.length > 0 && <View style={s.tags}>{f.labels.map((l) => <Tag key={l} label={l} />)}</View>}
-        {allergens.length > 0 && <Muted>Contains: {allergens.join(', ')}</Muted>}
+        {allergens.length > 0 && <Muted>{t('Contains: {list}', { list: allergens.join(t(', ')) })}</Muted>}
 
-        <H3>Nutrition per serving</H3>
+        <H3>{t('Nutrition per serving')}</H3>
         {m ? (
           <View style={s.nut}>
-            {([['kcal', m.kcal], ['protein', m.prot + 'g'], ['carbs', m.carb + 'g'], ['fat', m.fat + 'g'], ['fiber', m.fib + 'g'], ['sugar', m.sug + 'g']] as const).map(([l, v]) => (
-              <View key={l} style={s.nutCell}><Text style={s.nutVal}>{v}</Text><Muted>{l}</Muted></View>
+            {([['kcal', m.kcal], ['protein', m.prot + t('g')], ['carbs', m.carb + t('g')], ['fat', m.fat + t('g')], ['fiber', m.fib + t('g')], ['sugar', m.sug + t('g')]] as const).map(([l, v]) => (
+              <View key={l} style={s.nutCell}><Text style={s.nutVal}>{v}</Text><Muted>{t(l)}</Muted></View>
             ))}
           </View>
-        ) : <Muted>Nutrition isn’t available for this recipe yet.</Muted>}
-        <Muted style={{ fontSize: 11 }}>Estimates from typical ingredient values, not medical or diet advice.</Muted>
+        ) : <Muted>{t('Nutrition isn’t available for this recipe yet.')}</Muted>}
+        <Muted style={{ fontSize: 11 }}>{t('Estimates from typical ingredient values, not medical or diet advice.')}</Muted>
 
         <View style={s.head}>
-          <H3 style={{ flex: 1 }}>Ingredients</H3>
+          <H3 style={{ flex: 1 }}>{t('Ingredients')}</H3>
           <Stepper value={serv} label={servingsLabel(serv)} onChange={setServ} />
         </View>
         <View style={{ gap: 6 }}>
           {r.i.map(([iid, q]) => <T key={iid}>•  {ingredientLine(iid, q, serv, state.prefs.units)}</T>)}
         </View>
 
-        <H3>Steps</H3>
+        <H3>{t('Steps')}</H3>
         <View style={{ gap: 10 }}>
-          {r.s.map((st, k) => (
+          {r.s.map((_, k) => (
             <View key={k} style={s.step}>
               <Text style={s.stepNo}>{k + 1}</Text>
               <View style={{ flex: 1, gap: 2 }}>
-                {!!STEP_TITLES[r.id]?.[k] && <Text style={s.stepTitle}>{STEP_TITLES[r.id][k]}</Text>}
-                <T>{scaleStep(st, serv)}</T>
+                {!!stepTitle(r, k) && <Text style={s.stepTitle}>{stepTitle(r, k)}</Text>}
+                <T>{stepText(r, k, serv)}</T>
               </View>
             </View>
           ))}
         </View>
-        <ChefTip text={f.tip} />
+        <ChefTip text={tipOf(r)} />
 
-        <H3>Your rating</H3>
+        <H3>{t('Your rating')}</H3>
         <View style={{ flexDirection: 'row', gap: 4 }}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} hitSlop={4} accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`} onPress={() => { tap(); track('recipe_rated', { recipe: r.id, stars: n === stars ? 0 : n, from: 'details' }); update(actions.rate(r.id, n === stars ? 0 : n)); }}>
+            <Pressable key={n} hitSlop={4} accessibilityLabel={tn(n, '{n} star', '{n} stars')} onPress={() => { tap(); track('recipe_rated', { recipe: r.id, stars: n === stars ? 0 : n, from: 'details' }); update(actions.rate(r.id, n === stars ? 0 : n)); }}>
               <Text style={[s.star, n <= stars && { color: C.star }]}>★</Text>
             </Pressable>
           ))}
@@ -101,17 +101,17 @@ export default function RecipeScreen() {
           <TextInput
             value={note}
             onChangeText={setNote}
-            placeholder="Add a note, like “less salt next time”"
+            placeholder={t('Add a note, like “less salt next time”')}
             placeholderTextColor={C.muted}
             style={s.input}
             onSubmitEditing={() => { if (note.trim()) { track('note_added', { recipe: r.id }); update(actions.addNote(r.id, note.trim())); setNote(''); } }}
           />
-          <Button title="Save" kind="ghost" onPress={() => { if (note.trim()) { track('note_added', { recipe: r.id }); update(actions.addNote(r.id, note.trim())); setNote(''); } }} />
+          <Button title={t('Save')} kind="ghost" onPress={() => { if (note.trim()) { track('note_added', { recipe: r.id }); update(actions.addNote(r.id, note.trim())); setNote(''); } }} />
         </View>
         {rv?.notes.map((n) => (
           <View key={n.at} style={s.note}>
             <T>{n.t}</T>
-            <Muted style={{ fontSize: 11 }}>{new Date(n.at).toLocaleDateString()}</Muted>
+            <Muted style={{ fontSize: 11 }}>{new Date(n.at).toLocaleDateString(locale())}</Muted>
           </View>
         ))}
       </ScrollView>
@@ -119,13 +119,13 @@ export default function RecipeScreen() {
       <View style={[s.cta, { paddingBottom: 12 + insets.bottom }]}>
         {entry && entry.s === serv ? (
           <>
-            <Button title="Remove" kind="ghost" style={{ flex: 1 }} onPress={() => { track('meal_removed', { recipe: r.id, from: 'details' }); update(actions.removeMeal(r.id)); }} />
-            <Button title="Cook now" style={{ flex: 1.6 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: true }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
+            <Button title={t('Remove')} kind="ghost" style={{ flex: 1 }} onPress={() => { track('meal_removed', { recipe: r.id, from: 'details' }); update(actions.removeMeal(r.id)); }} />
+            <Button title={t('Cook now')} style={{ flex: 1.6 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: true }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
           </>
         ) : (
           <>
-            <Button title="Cook now" kind="ghost" style={{ flex: 1 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: !!entry }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
-            <Button title={entry ? 'Update servings' : 'Add to my meals'} style={{ flex: 1.6 }} onPress={() => { if (!entry && !mealRoom(state, pro) && !need('meals')) return; track(entry ? 'servings_changed' : 'meal_added', { recipe: r.id, from: 'details', servings: serv }); update(actions.addMeal(r.id, serv)); router.back(); }} />
+            <Button title={t('Cook now')} kind="ghost" style={{ flex: 1 }} onPress={() => { track('cook_started', { recipe: r.id, from: 'details', in_plan: !!entry }); router.replace(`/cook/${r.id}?s=${serv}`); }} />
+            <Button title={t(entry ? 'Update servings' : 'Add to my meals')} style={{ flex: 1.6 }} onPress={() => { if (!entry && !mealRoom(state, pro) && !need('meals')) return; track(entry ? 'servings_changed' : 'meal_added', { recipe: r.id, from: 'details', servings: serv }); update(actions.addMeal(r.id, serv)); router.back(); }} />
           </>
         )}
       </View>

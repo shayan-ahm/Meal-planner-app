@@ -2,6 +2,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import type { AppState } from './types';
+import { t } from '../i18n';
 
 /** Start of this week (Sunday, midnight, local time). */
 export function weekStart(now = Date.now()): number {
@@ -30,7 +31,7 @@ export async function setWeeklyReminder(on: boolean): Promise<boolean> {
     if (status !== 'granted') return false;
     await Notifications.scheduleNotificationAsync({
       identifier: REMINDER,
-      content: { title: 'Your meals for this week 🍽️', body: 'New meals are ready. Open Mealset to see them and your grocery list.' },
+      content: { title: t('Your meals for this week') + ' 🍽️', body: t('New meals are ready. Open Mealset to see them and your grocery list.') },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 10, minute: 0 },
     });
     return true;

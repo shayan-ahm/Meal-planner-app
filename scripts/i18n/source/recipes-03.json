@@ -1,0 +1,575 @@
+{
+ "banana_pancakes": {
+  "n": "Banana oat pancakes",
+  "s": [
+   "Peel the bananas and put them in a blender with the oats, eggs and milk.",
+   "Blend until smooth. Let the batter rest 5 minutes to thicken.",
+   "Heat a non-stick frying pan on medium heat for 1 to 2 minutes. Add about {0} of the butter and swirl it around.",
+   "Pour in {0} of batter per pancake. Don't crowd the pan. It makes about 8 pancakes.",
+   "Cook 2 minutes until bubbles appear on top and the edges look dry.",
+   "Flip with a thin spatula and cook 1 to 2 minutes more until golden.",
+   "Repeat with the rest of the batter, adding a little more of the butter each time. Serve with berries."
+  ],
+  "t": [
+   "Add to blender",
+   "Blend and rest",
+   "Heat the pan",
+   "Pour the batter",
+   "Cook until bubbly",
+   "Flip",
+   "Finish and serve"
+  ],
+  "a": "Fluffy pancakes made from oats and banana. No flour, naturally sweet.",
+  "p": "Keep the heat medium; they brown fast because of the banana."
+ },
+ "breakfast_burritos": {
+  "n": "Egg and black bean breakfast burritos",
+  "s": [
+   "Drain and rinse the beans. Warm them in a small pot or the microwave for 1 minute.",
+   "Crack the eggs into a bowl with a pinch of salt and beat with a fork.",
+   "Melt the butter in a non-stick pan on medium-low heat. Add the eggs and stir slowly 2 to 3 minutes until soft curds form.",
+   "Lay the tortillas flat. Add eggs, beans, cheese and salsa in a line across the middle.",
+   "Fold the sides in, then roll up tightly from the bottom.",
+   "Put the burritos seam side down in the pan on medium heat for 1 minute to seal and crisp."
+  ],
+  "t": [
+   "Warm the beans",
+   "Beat the eggs",
+   "Scramble the eggs",
+   "Fill the tortillas",
+   "Roll them up",
+   "Seal in the pan"
+  ],
+  "a": "Warm burritos with soft scrambled eggs, black beans, cheese and salsa.",
+  "p": "Wrap extras in foil and freeze; reheat in the microwave for 2 minutes."
+ },
+ "hummus_plate": {
+  "n": "Hummus and crunchy veggie snack plate",
+  "s": [
+   "Peel the carrots and cut them into sticks about 1 cm (½ in) thick and 7 cm (3 in) long.",
+   "Cut the cucumber and pepper into sticks the same size.",
+   "Cut the pita into triangles. Warm them in a toaster or dry pan if you like.",
+   "Spoon the hummus into a small bowl and arrange everything around it."
+  ],
+  "t": [
+   "Cut the carrots",
+   "Cut the veggies",
+   "Warm the pita",
+   "Arrange the plate"
+  ],
+  "a": "Creamy hummus with crunchy veggies and pita. A filling snack in 5 minutes.",
+  "p": "Cut the veggies ahead and keep them in water in the fridge so they stay crisp."
+ },
+ "chana_masala": {
+  "n": "Easy chana masala",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Chop the onion. Peel and grate the garlic and ginger. Drain and rinse the chickpeas.",
+   "Heat the oil in a large pan on medium heat until the oil shimmers, about 1 minute. Cook the onion 5 minutes until soft and golden at the edges.",
+   "Add the garlic, ginger, garam masala and cumin. Stir 1 minute.",
+   "Add the tomatoes, chickpeas, {0} water and {1} salt. Simmer 12 minutes.",
+   "Mash about 10 chickpeas against the side of the pan to thicken the sauce.",
+   "Stir in the spinach until it wilts. Top with cilantro and serve with rice."
+  ],
+  "t": [
+   "Cook the rice",
+   "Prep everything",
+   "Soften the onion",
+   "Toast the spices",
+   "Simmer",
+   "Thicken the sauce",
+   "Add spinach and serve"
+  ],
+  "a": "A warming, budget-friendly chickpea curry. Big flavour from pantry staples.",
+  "p": "Mashing a few chickpeas makes the sauce thick and creamy without cream."
+ },
+ "chicken_soup": {
+  "n": "Lemony chicken and vegetable soup",
+  "s": [
+   "Chop the onion. Peel the carrots and cut them into rounds about 1 cm (½ in) thick. Peel and chop the garlic.",
+   "Heat the oil in a large pot on medium heat until the oil shimmers, about 1 minute. Cook the onion and carrot 5 minutes.",
+   "Add the garlic and stir 1 minute.",
+   "Add the broth and the whole chicken breasts. Bring to a boil (about 8 minutes), then simmer on low 15 minutes.",
+   "Lift the chicken onto a board. Check it's white all through, then shred it with two forks.",
+   "Add the pasta to the pot and cook as the package says, about 8 minutes.",
+   "Put the chicken back and stir in the spinach.",
+   "Squeeze in the lemon juice. Taste and add salt and pepper."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Soften the veggies",
+   "Add the garlic",
+   "Poach the chicken",
+   "Shred the chicken",
+   "Cook the pasta",
+   "Return chicken, add spinach",
+   "Add lemon and season"
+  ],
+  "a": "A bright, comforting soup with tender chicken, veggies and little pasta.",
+  "p": "If you have leftovers, cook the pasta separately so it doesn't soak up all the broth."
+ },
+ "shrimp_scampi": {
+  "n": "Garlic shrimp scampi with zucchini",
+  "s": [
+   "Fill a large pot with water, add {0} salt, and bring to a boil. It takes about 10 minutes, so start the next steps while it heats.",
+   "Pat the shrimp dry. Peel and finely chop the garlic. Cut the zucchini into half-moons about 1 cm (½ in) thick.",
+   "Cook the pasta for the time on the package (usually 8 to 11 minutes). Save {0} pasta water, then drain.",
+   "Meanwhile, melt half the butter in a large pan on medium heat. Cook the zucchini 3 minutes.",
+   "Add the shrimp and garlic. Cook 3 minutes, stirring, until the shrimp are pink and curled.",
+   "Add the pasta, the rest of the butter, the lemon juice and a splash of pasta water. Toss until glossy.",
+   "Season with salt and pepper and top with parmesan."
+  ],
+  "t": [
+   "Boil the water",
+   "Prep everything",
+   "Cook the pasta",
+   "Cook the zucchini",
+   "Cook shrimp and garlic",
+   "Toss it together",
+   "Season and serve"
+  ],
+  "a": "Buttery garlic shrimp with lemon, zucchini and pasta. Restaurant taste in 20 minutes.",
+  "p": "Add the garlic with the shrimp, not before, so it doesn't burn."
+ },
+ "chicken_caesar": {
+  "n": "Chicken Caesar salad with crispy croutons",
+  "s": [
+   "Cut the bread into 2 cm (¾ in) cubes.",
+   "Heat {0} oil in a frying pan on medium heat until the oil shimmers, about 1 minute. Toast the bread cubes 4 minutes, turning, until golden and crisp. Move to a plate.",
+   "Season the chicken with salt and pepper. Add the rest of the oil to the pan and turn to medium-high.",
+   "Cook the chicken 5 to 6 minutes per side. Check no pink in the middle, or 74°C (165°F). Rest 5 minutes, then slice.",
+   "While the chicken cooks, for the dressing, whisk the mayo, lemon juice, the garlic (peeled and grated), half the parmesan and lots of black pepper. Add {0} water if it's too thick.",
+   "Chop the lettuce and toss it with the dressing.",
+   "Top with chicken, croutons and the rest of the parmesan."
+  ],
+  "t": [
+   "Cube the bread",
+   "Toast the croutons",
+   "Season the chicken",
+   "Cook the chicken",
+   "Make the dressing",
+   "Dress the lettuce",
+   "Top and serve"
+  ],
+  "a": "Crisp romaine, juicy chicken and homemade croutons with a quick, light Caesar dressing.",
+  "p": "Dress the salad right before eating so the lettuce stays crunchy."
+ },
+ "thai_chicken_salad": {
+  "n": "Crunchy Thai peanut chicken salad",
+  "s": [
+   "Season the chicken with salt and pepper on both sides.",
+   "Heat the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chicken 5 to 6 minutes per side until golden.",
+   "Check it's done: no pink in the thickest part, or 74°C (165°F). Rest 5 minutes, then slice thinly.",
+   "While the chicken cooks, for the dressing, whisk the peanut butter, soy sauce, lime juice, honey and {0} warm water until smooth.",
+   "Peel and grate the carrots. Slice the pepper into thin strips (about ½ cm / ¼ in wide). Chop the cilantro. Thinly slice the cabbage (about ½ cm / ¼ in) if it isn't already shredded.",
+   "In a large bowl, toss the cabbage, carrot and pepper with most of the dressing.",
+   "Top with the chicken, drizzle with the rest of the dressing and sprinkle with cilantro."
+  ],
+  "t": [
+   "Season the chicken",
+   "Cook the chicken",
+   "Check and slice",
+   "Make peanut dressing",
+   "Prep the veggies",
+   "Toss the salad",
+   "Top and serve"
+  ],
+  "a": "A crunchy, colourful salad with juicy chicken and a creamy peanut-lime dressing.",
+  "p": "Make extra dressing; it keeps 5 days in the fridge."
+ },
+ "berry_smoothie": {
+  "n": "Berry banana protein smoothie",
+  "s": [
+   "Peel the banana and break it into pieces.",
+   "Put the berries, banana, yogurt, milk and oats in a blender.",
+   "Blend on high for 30 to 60 seconds until completely smooth.",
+   "If it's too thick, add a splash more milk and blend again. Pour into 2 glasses."
+  ],
+  "t": [
+   "Prep the banana",
+   "Fill the blender",
+   "Blend",
+   "Adjust and pour"
+  ],
+  "a": "A thick, creamy smoothie with berries, banana and yogurt. Breakfast in 5 minutes.",
+  "p": "Use frozen berries for an extra cold, thick smoothie."
+ },
+ "fish_tacos": {
+  "n": "Air fryer crispy fish tacos",
+  "s": [
+   "Pat the cod dry and cut it into strips about 2 cm (¾ in) wide.",
+   "Beat the egg in a shallow bowl. Mix the breadcrumbs, paprika and {0} salt on a plate.",
+   "Dip each strip in egg, then press it into the breadcrumbs on both sides.",
+   "Lay the strips in the air fryer basket without overlapping. Air fry at 200°C (400°F) for 8 to 10 minutes, flipping once, until golden.",
+   "Check a piece: the fish inside should be white and flake easily.",
+   "Meanwhile, thinly slice the cabbage if it isn't already shredded. Mix the mayo with the juice of half the lime and toss it with the cabbage. This is your slaw.",
+   "Slice the avocado. Warm the tortillas in a dry pan for 20 seconds per side.",
+   "Fill each tortilla with fish, slaw and avocado, and squeeze over the rest of the lime."
+  ],
+  "t": [
+   "Cut the cod",
+   "Set up the coating",
+   "Bread the fish",
+   "Air fry",
+   "Check the fish",
+   "Make the slaw",
+   "Prep avocado and tortillas",
+   "Fill and serve"
+  ],
+  "a": "Crispy golden fish in warm tortillas with a tangy lime slaw and avocado.",
+  "p": "Don't crowd the basket, or the coating won't crisp up."
+ },
+ "chicken_mushroom": {
+  "n": "Creamy chicken and mushroom skillet",
+  "s": [
+   "Wash the potatoes and cut them into small 2 cm (¾ in) cubes. Put them in a pot of cold salted water, bring to a boil (about 8 minutes), then cook 10 to 12 minutes until a fork slides in easily. Drain.",
+   "Meanwhile, cut the chicken into bite-size pieces (about 2.5 cm / 1 in) and season with salt and pepper.",
+   "Wipe and slice the mushrooms about ½ cm (¼ in) thick. Peel and chop the garlic.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chicken 5 to 6 minutes until golden with no pink inside. Move it to a plate.",
+   "Add the mushrooms to the same pan. Cook 6 minutes, stirring now and then, until golden and their liquid is gone.",
+   "Add the garlic and stir 1 minute. Pour in the broth and let it bubble 3 minutes.",
+   "Turn the heat to low. Put the chicken back and stir in the spinach until it wilts.",
+   "Turn off the heat and stir in the yogurt until creamy. Season with {0} salt and a pinch of pepper and serve with the potatoes."
+  ],
+  "t": [
+   "Boil the potatoes",
+   "Season the chicken",
+   "Prep mushrooms and garlic",
+   "Brown the chicken",
+   "Brown the mushrooms",
+   "Add garlic and broth",
+   "Add chicken and spinach",
+   "Stir in yogurt"
+  ],
+  "a": "Golden chicken and mushrooms in a light, creamy garlic sauce with tender potatoes.",
+  "p": "Let the mushrooms brown before stirring; that's where the flavour is."
+ },
+ "tofu_scramble": {
+  "n": "Tofu veggie scramble on toast",
+  "s": [
+   "Drain the tofu and pat it dry with a towel.",
+   "Cut the pepper into small cubes (about 1 cm / ½ in). Chop the spinach roughly. Slice the green onion.",
+   "Heat the oil in a frying pan on medium heat until the oil shimmers, about 1 minute. Cook the pepper 3 minutes until soft.",
+   "Crumble the tofu into the pan with your hands so it looks like scrambled eggs.",
+   "Add the cumin and {0} salt. Cook 5 minutes, stirring now and then, until hot and lightly golden. While it cooks, toast the bread (2 to 3 minutes).",
+   "Stir in the spinach until it wilts. Sprinkle with green onion.",
+   "Serve the scramble on the toast."
+  ],
+  "t": [
+   "Dry the tofu",
+   "Prep the veggies",
+   "Soften the pepper",
+   "Crumble the tofu",
+   "Season and cook",
+   "Add spinach",
+   "Toast and serve"
+  ],
+  "a": "A plant-based take on scrambled eggs, packed with veggies and protein.",
+  "p": "Crumble the tofu into uneven pieces; it looks and feels more like real eggs."
+ },
+ "beef_bulgogi": {
+  "n": "Korean-style beef bulgogi bowls",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Peel and grate the garlic and ginger. Mix them in a cup with the soy sauce, honey and sesame oil.",
+   "Peel the carrots and cut them into thin matchsticks (or grate them). Thinly slice the cucumber and toss it with a pinch of salt.",
+   "Heat a large frying pan on medium-high heat for 1 to 2 minutes. Add the beef and break it up with a wooden spoon.",
+   "Cook 6 to 7 minutes until browned with no pink left. Spoon out most of the fat.",
+   "Pour in the sauce and stir 2 minutes until the beef is glossy and the sauce has mostly cooked away.",
+   "Slice the green onion. Build bowls: rice, beef, carrot and cucumber, with green onion on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Mix the sauce",
+   "Prep the veggies",
+   "Start the beef",
+   "Brown the beef",
+   "Add the sauce",
+   "Build the bowls"
+  ],
+  "a": "Sweet and savoury Korean-style beef over rice with crunchy carrot and cucumber.",
+  "p": "Let the sauce cook down until it clings to the beef; that's where the flavour is."
+ },
+ "beef_keema": {
+  "n": "Beef keema with peas",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Chop the onion finely. Peel and grate the garlic and ginger.",
+   "Heat the oil in a large frying pan on medium heat until the oil shimmers, about 1 minute. Add the onion and cook 5 minutes until soft and golden at the edges.",
+   "Turn the heat up to medium-high. Add the beef and break it up with a spoon. Cook 6 minutes until browned with no pink left.",
+   "Add the garlic, ginger, garam masala and cumin. Stir 1 minute until fragrant.",
+   "Pour in half the can of tomatoes (save the rest in the fridge) with {0} salt and {1} water. Simmer 5 minutes, stirring now and then.",
+   "Stir in the frozen peas and cook 3 minutes until hot.",
+   "Chop the cilantro. Serve the keema over rice with cilantro on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Prep the aromatics",
+   "Soften the onion",
+   "Brown the beef",
+   "Toast the spices",
+   "Simmer in tomato",
+   "Add the peas",
+   "Serve"
+  ],
+  "a": "A mild, warmly spiced Indian mince with sweet peas. A home-cooking classic.",
+  "p": "Leftovers are even better the next day, and great stuffed into a wrap."
+ },
+ "bolognese": {
+  "n": "Quick spaghetti bolognese",
+  "s": [
+   "Fill a large pot with water, add {0} salt, and bring to a boil. It takes about 10 minutes, so start the next steps while it heats.",
+   "Chop the onion and carrot very finely (or grate the carrot). Peel and chop the garlic.",
+   "Heat the oil in a large frying pan on medium heat until the oil shimmers, about 1 minute. Add the onion and carrot and cook 5 minutes until soft.",
+   "Turn the heat up to medium-high. Add the beef and break it up. Cook 6 minutes until browned with no pink left.",
+   "Add the garlic and stir 1 minute.",
+   "Pour in the tomatoes with {0} salt and a pinch of pepper. Bring to a bubble, then simmer on low 12 minutes, stirring now and then.",
+   "Meanwhile, cook the pasta for the time on the package (usually 8 to 11 minutes). Save a mug of the pasta water, then drain.",
+   "Toss the pasta with the sauce, adding a splash of pasta water if it looks dry. Serve with parmesan on top."
+  ],
+  "t": [
+   "Boil the water",
+   "Prep the veggies",
+   "Soften the veggies",
+   "Brown the beef",
+   "Add the garlic",
+   "Simmer the sauce",
+   "Cook the pasta",
+   "Toss and serve"
+  ],
+  "a": "A rich, meaty tomato sauce in half an hour. The weeknight version of an Italian favourite.",
+  "p": "Grating the carrot makes it melt into the sauce, so picky eaters won't notice it."
+ },
+ "beef_burrito_skillet": {
+  "n": "One-pan cheesy beef burrito skillet",
+  "s": [
+   "Heat a large, deep frying pan (with a lid) on medium-high heat for 1 to 2 minutes. Add the beef and break it up with a spoon.",
+   "Cook 6 minutes until browned with no pink left. Spoon out most of the fat.",
+   "Stir in the chili powder, cumin and {0} salt. Rinse the rice in a sieve and add it. Stir 1 minute.",
+   "Drain and rinse the beans. Add them with the salsa and {0} water. Bring to a boil (about 5 minutes).",
+   "Cover, turn the heat to low and cook 18 minutes without lifting the lid, until the rice is tender.",
+   "Stir in the corn. Sprinkle the cheese on top, cover again, and leave 2 minutes until it melts.",
+   "Slice the green onion and scatter it on top. Serve straight from the pan."
+  ],
+  "t": [
+   "Start the beef",
+   "Brown the beef",
+   "Season and add rice",
+   "Add beans and salsa",
+   "Simmer",
+   "Add corn and cheese",
+   "Top and serve"
+  ],
+  "a": "Everything you love in a burrito, cooked in one pan with melty cheese on top. Only one pan to wash.",
+  "p": "Don't lift the lid while the rice cooks; the steam does the work."
+ },
+ "beef_kofta": {
+  "n": "Beef kofta pitas with yogurt sauce",
+  "s": [
+   "Grate the half onion and 1 garlic clove into a bowl. Add the beef, cumin, paprika, {0} salt and a pinch of pepper.",
+   "Mix with your hands, then shape into 6 small sausage shapes about 10 cm (4 in) long. Wash your hands.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the kofta 8 to 10 minutes, turning every couple of minutes, until browned all over.",
+   "Check one: cut it open, no pink inside, or 71°C (160°F).",
+   "Meanwhile, grate the cucumber and squeeze out the water. Mix it with the yogurt, the other garlic clove (grated), the lemon juice and a pinch of salt.",
+   "Slice the tomato into thin rounds (about ½ cm / ¼ in). Warm the pitas in a dry pan, about 30 seconds per side.",
+   "Fill the pitas with kofta, tomato and a big spoon of yogurt sauce."
+  ],
+  "t": [
+   "Mix the kofta",
+   "Shape the kofta",
+   "Cook the kofta",
+   "Check one",
+   "Make the yogurt sauce",
+   "Prep tomato and pitas",
+   "Fill and serve"
+  ],
+  "a": "Spiced beef skewers without the skewers, tucked into warm pitas with a cool garlic yogurt sauce.",
+  "p": "Grate the onion instead of chopping it; the juice keeps the kofta tender."
+ },
+ "steak_bites": {
+  "n": "Garlic butter steak bites with potatoes",
+  "s": [
+   "Wash the potatoes and cut them into 2 cm (¾ in) cubes. Toss with {0} oil, the paprika and {1} salt.",
+   "Air fry the potatoes at 200°C (400°F) for 18 to 20 minutes, shaking every 5 minutes, until crispy.",
+   "Meanwhile, trim the green beans. Peel and chop the garlic. Pat the steak dry and cut it into 2.5 cm (1 in) cubes. Season well with salt and pepper.",
+   "Heat the rest of the oil in a large frying pan on high heat until it just starts to smoke, about 2 minutes.",
+   "Add the steak in one layer. Cook 2 minutes without moving, then turn and cook 1 to 2 minutes more for medium. Move to a plate.",
+   "Turn the heat to medium. Add the green beans and {0} water. Cover and cook 4 minutes until bright green and tender-crisp.",
+   "Add the butter and garlic and stir 1 minute until the butter foams and smells garlicky.",
+   "Return the steak to the pan and toss in the garlic butter. Serve with the potatoes."
+  ],
+  "t": [
+   "Season the potatoes",
+   "Air fry the potatoes",
+   "Prep everything",
+   "Heat the pan",
+   "Sear the steak",
+   "Steam the beans",
+   "Make garlic butter",
+   "Toss and serve"
+  ],
+  "a": "Juicy seared steak bites tossed in garlic butter, with crispy potatoes and green beans. Steakhouse feel, weeknight effort.",
+  "p": "Don't crowd the pan; cook the steak in two batches if your pan is small so it browns."
+ },
+ "beef_goulash": {
+  "n": "Paprika beef and potato goulash",
+  "s": [
+   "Chop the onion and bell pepper (about 1 cm / ½ in). Peel and chop the garlic. Peel the potatoes and cut them into 2 cm (¾ in) cubes.",
+   "Heat the oil in a large pot on medium-high heat until the oil shimmers, about 1 minute. Add the beef and break it up. Cook 5 minutes until browned with no pink left.",
+   "Add the onion and pepper and cook 4 minutes until softened.",
+   "Add the garlic and paprika and stir 1 minute.",
+   "Add the potatoes, tomatoes, broth and {0} salt. Bring to a boil (about 5 minutes).",
+   "Turn the heat to low, partly cover, and simmer 20 minutes until the potatoes are soft when poked with a knife.",
+   "Taste and add salt if needed. Serve in bowls with a spoon of yogurt on top."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Brown the beef",
+   "Soften the veggies",
+   "Add garlic and paprika",
+   "Add potatoes and broth",
+   "Simmer",
+   "Season and serve"
+  ],
+  "a": "A cosy Hungarian-style stew of beef, peppers and potatoes in a smoky paprika sauce.",
+  "p": "Use sweet or smoked paprika, and plenty of it; it's the main flavour."
+ },
+ "beef_larb": {
+  "n": "Thai-style beef lettuce cups",
+  "s": [
+   "Heat a large frying pan on medium-high heat for 1 to 2 minutes. Add the beef and break it up with a spoon.",
+   "Cook 6 to 7 minutes until browned with no pink left. Spoon out most of the fat.",
+   "Meanwhile, squeeze the limes into a cup and mix in the soy sauce, honey and chili powder (use less for mild).",
+   "Slice the green onion, chop the cilantro, and cut the cucumber into small cubes (about 1 cm / ½ in).",
+   "Take the pan off the heat. Stir in the lime sauce, then the green onion and cilantro.",
+   "Pull off the best lettuce leaves, rinse and pat dry.",
+   "Spoon the beef into lettuce leaves and top with cucumber. Eat with your hands."
+  ],
+  "t": [
+   "Start the beef",
+   "Brown the beef",
+   "Mix the lime sauce",
+   "Prep the herbs",
+   "Dress the beef",
+   "Prep the lettuce",
+   "Fill and serve"
+  ],
+  "a": "Zesty lime and herb beef in crisp lettuce cups, inspired by Thai larb. Fresh, light and ready in 15 minutes.",
+  "p": "Add the lime off the heat so it stays bright and fresh."
+ },
+ "pesto_chicken_zoodles": {
+  "n": "Pesto chicken with zucchini noodles",
+  "s": [
+   "Cut the chicken into bite-size pieces (about 2.5 cm / 1 in) and season with salt and pepper.",
+   "Make zucchini noodles: use a spiralizer, or a vegetable peeler to cut long thin ribbons. Cut the tomato into small cubes (about 1 cm / ½ in).",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Add the chicken and cook 7 to 8 minutes, turning, until golden.",
+   "Check a piece of chicken: no pink inside, or 74°C (165°F).",
+   "Turn the heat to medium. Add the zucchini noodles and toss 2 minutes, just until warm. Don't overcook or they go soggy.",
+   "Turn off the heat. Stir in the pesto and tomato.",
+   "Serve with parmesan on top."
+  ],
+  "t": [
+   "Season the chicken",
+   "Make zucchini noodles",
+   "Cook the chicken",
+   "Check the chicken",
+   "Toss the zoodles",
+   "Add pesto and tomato",
+   "Serve"
+  ],
+  "a": "All the comfort of pesto pasta with zucchini noodles instead. Keto and low carb.",
+  "p": "Pat the zucchini noodles dry with paper towel first so the sauce doesn't go watery."
+ },
+ "sesame_shrimp_broccoli": {
+  "n": "Sesame garlic shrimp and broccoli",
+  "s": [
+   "If the shrimp are frozen, thaw them in a bowl of cold water for 10 minutes. Pat them dry.",
+   "Cut the broccoli into small florets (about 3 cm / 1 in). Peel and grate the garlic and ginger. Mix them with the soy sauce and sesame oil.",
+   "Heat the olive oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Add the broccoli and {0} water. Cover and cook 3 minutes until bright green.",
+   "Uncover, push the broccoli to the side and add the shrimp. Cook 2 minutes per side until pink and curled.",
+   "Pour in the sauce and toss 1 minute until everything is coated.",
+   "Slice the green onion and scatter it on top."
+  ],
+  "t": [
+   "Thaw the shrimp",
+   "Prep and mix sauce",
+   "Steam the broccoli",
+   "Cook the shrimp",
+   "Add the sauce",
+   "Top and serve"
+  ],
+  "a": "Juicy shrimp and broccoli in a savoury sesame garlic sauce. Low carb, dairy-free and done in 15 minutes.",
+  "p": "Shrimp cook fast: take them off as soon as they turn pink and curl into a C."
+ },
+ "steak_mushrooms_spinach": {
+  "n": "Steak with garlic mushrooms and spinach",
+  "s": [
+   "Take the steak out of the fridge 20 minutes before cooking. Pat it dry and season both sides well with salt and pepper.",
+   "Slice the mushrooms about ½ cm (¼ in) thick. Peel and chop the garlic.",
+   "Heat the oil in a heavy frying pan on high heat until it just starts to smoke, about 2 minutes.",
+   "Lay the steak in and don't move it. Cook 4 minutes until a dark crust forms, flip, and cook 3 to 4 minutes more for medium.",
+   "Move it to a board and rest 5 minutes.",
+   "Turn the heat to medium. Add the butter and mushrooms and cook 6 minutes until golden.",
+   "Add the garlic and stir 1 minute. Add the spinach a handful at a time and stir until wilted. Season with {0} salt.",
+   "Slice the steak across the lines in the meat and serve over the mushrooms and spinach."
+  ],
+  "t": [
+   "Season the steak",
+   "Prep mushrooms and garlic",
+   "Heat the pan",
+   "Sear the steak",
+   "Rest the steak",
+   "Brown the mushrooms",
+   "Add garlic and spinach",
+   "Slice and serve"
+  ],
+  "a": "A juicy seared steak with buttery garlic mushrooms and spinach. Keto, gluten-free and full of protein.",
+  "p": "Rest the steak 5 minutes before slicing so the juices stay inside."
+ },
+ "veggie_frittata": {
+  "n": "Spinach, mushroom and feta frittata",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Crack the eggs into a bowl with {0} salt and a pinch of pepper. Whisk with a fork until smooth.",
+   "Slice the mushrooms about ½ cm (¼ in) thick and slice the green onion thinly.",
+   "Heat the oil in an oven-safe frying pan on medium heat until the oil shimmers, about 1 minute. Add the mushrooms and cook 5 minutes until golden.",
+   "Add the spinach and stir 1 minute until wilted.",
+   "Pour in the eggs, then sprinkle the feta and green onion on top. Cook 2 minutes without stirring until the edges start to set.",
+   "Move the pan to the oven and bake 10 to 12 minutes until puffed and set in the middle. Use an oven mitt: the handle is hot.",
+   "Rest 2 minutes, then cut into wedges."
+  ],
+  "t": [
+   "Heat the oven",
+   "Whisk the eggs",
+   "Slice the veggies",
+   "Cook the mushrooms",
+   "Wilt the spinach",
+   "Add eggs and feta",
+   "Bake",
+   "Rest and slice"
+  ],
+  "a": "A fluffy baked egg dish packed with spinach, mushrooms and salty feta. Vegetarian and keto.",
+  "p": "Leftover wedges make a great next-day lunch, cold or warmed up."
+ },
+ "lemon_chicken_cauli": {
+  "n": "Sheet-pan lemon chicken with cauliflower and feta",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut the cauliflower into small florets (about 3 cm / 1 in). Peel and chop the garlic.",
+   "On a large baking tray, toss the chicken and cauliflower with the oil, garlic, paprika, {0} salt and a pinch of pepper. Wash your hands.",
+   "Spread everything in one layer and roast 25 minutes, turning once halfway, until the chicken is golden and the cauliflower has brown edges.",
+   "Check a piece of chicken: no pink inside, or 74°C (165°F).",
+   "Squeeze the lemon over the tray and scatter the feta on top."
+  ],
+  "t": [
+   "Heat the oven",
+   "Prep cauliflower and garlic",
+   "Season the tray",
+   "Roast",
+   "Check the chicken",
+   "Add lemon and feta"
+  ],
+  "a": "Juicy lemon chicken and roasted cauliflower with feta, all on one tray. Keto and Mediterranean.",
+  "p": "Give everything space on the tray so it roasts instead of steaming."
+ }
+}

@@ -5,6 +5,10 @@ import {
   ABOUT, AISLES, AVOID_KEYWORDS, AVOID_TAGS, DIET_TAGS, INGREDIENTS, META,
   NUTRITION, PROTEINS, RECIPES, RETIRED, SUBS,
 } from '../data/recipes';
+import { ingCountName, ingName, recipeText, subParts } from '../i18n/content';
+import { lang, lower, t, t as tx, unit } from '../i18n';
+import { STEP_TITLES } from '../data/steps';
+import { AMOUNT, NUM, UNIT } from './amounts';
 import type { AppState, Ingredient, PlanEntry, Prefs, Recipe } from './types';
 
 export const ing = (id: string): Ingredient | null => {
@@ -17,6 +21,24 @@ const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 export const recipe = (id: string) => BY_ID.get(id) || BY_ID.get(RETIRED[id]);
 /** The current id for a saved one (retired recipes point to their twin). */
 export const liveId = (id: string) => (BY_ID.has(id) ? id : RETIRED[id] || id);
+
+/* ---------- Recipe text in the person's language (English when not translated) ---------- */
+
+/** The recipe's name. */
+export const rName = (r: Recipe) => recipeText(r.id)?.n || r.n;
+/** The short description under the photo, and the chef's tip. */
+export const aboutOf = (r: Recipe) => recipeText(r.id)?.a || ABOUT[r.id]?.[0] || '';
+export const tipOf = (r: Recipe) => recipeText(r.id)?.p || ABOUT[r.id]?.[1] || '';
+/** The short title over step k (from 0). */
+export const stepTitle = (r: Recipe, k: number) => recipeText(r.id)?.t?.[k] || STEP_TITLES[r.id]?.[k] || '';
+/** Step k (from 0), with its amounts scaled to the servings. */
+export function stepText(r: Recipe, k: number, servings: number): string {
+  const en = r.s[k];
+  const tr = recipeText(r.id)?.s?.[k];
+  if (!tr) return scaleStep(en, servings);
+  const am = stepAmounts(en, servings);
+  return tr.replace(/\{(\d+)\}/g, (m, i) => (am[+i] ? `${am[+i][0].replace(' to ', ` ${t('to')} `)} ${unit(am[+i][1])}` : m));
+}
 
 export type Macro = { kcal: number; prot: number; carb: number; fat: number; fib: number; sug: number; added: number };
 export type Info = {
@@ -155,7 +177,7 @@ export const NUTRITION_SLIDERS: NutSlider[] = [
 export const nutGet = (P: Prefs, n: NutSlider) => (P[n.k] < 0 ? 0 : P[n.k]);
 export const nutSet = (n: NutSlider, v: number) => (n.k === 'maxSug' && v === 0 ? -1 : v);
 export const nutWord = (n: NutSlider, v: number) => n.words.find(([hi]) => v <= hi)![1];
-export const nutText = (n: NutSlider, v: number) => `${n.least ? 'At least' : 'Up to'} ${v}${n.unit}`;
+export const nutText = (n: NutSlider, v: number) => t(n.least ? 'At least {v}' : 'Up to {v}', { v: `${v}${n.unit === ' kcal' ? ' ' + t('kcal') : t('g')}` });
 /** Snap a number into a slider's range and step (used for older saves). */
 export const snapTo = (n: NutSlider, v: number) => (v === 0 ? 0 : v < 0 ? -1 : Math.min(n.max, Math.max(n.min, Math.round(v / n.step) * n.step)));
 /** Keto works with any diet above: it is the carb limit set to 15g (anything up to 20g counts as keto). */
@@ -177,12 +199,12 @@ export const COVERED_BY_DIET: Record<string, string[]> = {
 /** Short words for what the person has set, for a one-line summary. Empty means nothing set. */
 export function prefSummary(P: Prefs, avoidNames: Record<string, string>): string[] {
   const out: string[] = [];
-  for (const [k, l, e] of DIET_CHOICES) if (k !== 'any' && dietOn(P, k)) out.push(`${e} ${l}`);
+  for (const [k, l, e] of DIET_CHOICES) if (k !== 'any' && dietOn(P, k)) out.push(`${e} ${t(l)}`);
   const covered = COVERED_BY_DIET[P.diet] || [];
-  for (const a of P.avoid) if (!covered.includes(a)) out.push(`No ${(avoidNames[a] || a).toLowerCase()}`);
-  if (P.maxT) out.push(`${P.maxT} min or less`);
-  for (const n of NUTRITION_SLIDERS) if (P[n.k]) out.push(`${nutWord(n, nutGet(P, n))} ${n.name.toLowerCase()}`);
-  if (P.maxIng) out.push(`${P.maxIng} ingredients or fewer`);
+  for (const a of P.avoid) if (!covered.includes(a)) out.push(t('No {thing}', { thing: lower(t(avoidNames[a] || a)) }));
+  if (P.maxT) out.push(t('{n} min or less', { n: P.maxT }));
+  for (const n of NUTRITION_SLIDERS) if (P[n.k]) out.push(t('{word} {nutrient}', { word: t(nutWord(n, nutGet(P, n))), nutrient: lower(t(n.name)) }));
+  if (P.maxIng) out.push(t('{n} ingredients or fewer', { n: P.maxIng }));
   return out;
 }
 
@@ -286,21 +308,23 @@ export function matchFilter(r: Recipe, F: RecipeFilter): boolean {
 /** The picked filters as small removable chips: [group, key, label]. */
 export function filterChips(F: RecipeFilter): [keyof RecipeFilter, string, string][] {
   const out: [keyof RecipeFilter, string, string][] = [];
-  if (F.time) out.push(['time', String(F.time), `Under ${F.time} min`]);
-  for (const g of FILTER_GROUPS) for (const k of F[g.k]) out.push([g.k, k, g.opts.find((o) => o[0] === k)?.[2] || k]);
-  for (const c of F.cui) out.push(['cui', c, c]);
+  if (F.time) out.push(['time', String(F.time), t('Under {n} min', { n: F.time })]);
+  for (const g of FILTER_GROUPS) for (const k of F[g.k]) out.push([g.k, k, t(g.opts.find((o) => o[0] === k)?.[2] || k)]);
+  for (const c of F.cui) out.push(['cui', c, t(c)]);
   return out;
 }
 export const filterCount = (F?: RecipeFilter) => (F ? filterChips(F).length : 0);
 
 /** For "What I have": the things a meal still needs from the store (pantry staples left out). */
 export const stillToBuy = (r: Recipe, fridge: string[]) =>
-  r.i.filter(([id]) => { const g = ing(id); return g && !g.staple && !fridge.includes(id); }).map(([id]) => shortName(id).toLowerCase());
+  r.i.filter(([id]) => { const g = ing(id); return g && !g.staple && !fridge.includes(id); }).map(([id]) => lower(shortName(id)));
 
 export function searchText(r: Recipe): string {
   const f = info(r);
-  return [r.n, ...r.i.map(([id]) => ing(id)?.name || id), ...f.labels, f.cui, ...f.eq, f.type, ...f.meals, f.protein]
-    .join(' ').toLowerCase();
+  const words = [r.n, ...r.i.map(([id]) => ing(id)?.name || id), ...f.labels, f.cui, ...f.eq, f.type, ...f.meals, f.protein];
+  // In another language, its words count too (English still works).
+  if (lang() !== 'en') words.push(rName(r), ...r.i.map(([id]) => ingName(id)), ...[...f.labels, f.cui, ...f.eq, f.type, ...f.meals, f.protein].map((w) => t(w)));
+  return words.join(' ').toLowerCase();
 }
 
 /* ---------- Quantities ---------- */
@@ -329,7 +353,7 @@ export function sharedFor(r: Recipe, n: Record<string, number>) {
 }
 
 /** Cooking time: "45 min", "1 h 15 min", "4 h". */
-export const timeText = (t: number) => (t < 60 ? `${t} min` : `${Math.floor(t / 60)} h${t % 60 ? ` ${t % 60} min` : ''}`);
+export const timeText = (m: number) => (m < 60 ? t('{n} min', { n: m }) : m % 60 ? t('{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }) : t('{h} h', { h: m / 60 }));
 
 export function fmt(q: number): string {
   const w = Math.floor(q + 1e-9), f = q - w;
@@ -342,6 +366,9 @@ export function fmt(q: number): string {
 }
 
 function unitLabel(u: string, q: number) {
+  return unit(unitLabelEn(u, q));
+}
+function unitLabelEn(u: string, q: number) {
   if (!u) return '';
   if (u === 'lb' || u === 'oz' || u === 'tbsp' || u === 'tsp' || (u === 'cup' && q <= 1)) return u;
   if (u === 'cup') return 'cups';
@@ -365,16 +392,18 @@ function canSize(id: string, q: number, units: Prefs['units']): string {
   const c = CAN_SIZE[id];
   if (!c) return '';
   const [m, mu, i, iu] = units === 'imperial' ? [c[2], c[3], c[0], c[1]] : [c[0], c[1], c[2], c[3]];
-  const size = `${m} ${mu} / ${i} ${iu}`;
-  if (q > 1.01) return ` (${size} each)`;
+  const size = `${m} ${unit(mu)} / ${i} ${unit(iu)}`;
+  if (q > 1.01) return ` (${t('{size} each', { size })})`;
   if (q > 0.99) return ` (${size})`;
   // Part of a can: say how much that is.
-  const part = (x: number, u: string) => (u === 'oz' || u === 'fl oz' ? Math.round(x * q * 2) / 2 : Math.round((x * q) / 10) * 10) + ' ' + u;
-  return ` (about ${part(m, mu)} / ${part(i, iu)})`;
+  const part = (x: number, u: string) => (u === 'oz' || u === 'fl oz' ? Math.round(x * q * 2) / 2 : Math.round((x * q) / 10) * 10) + ' ' + unit(u);
+  return ` (${t('about {amount}', { amount: `${part(m, mu)} / ${part(i, iu)}` })})`;
 }
 
 /** "2 tomatoes", "1 lime": names of things counted one by one, plural when there are more than one. */
 export function countName(g: Ingredient, q: number, name = g.name.toLowerCase()): string {
+  // Other languages: the name as written for one or for many.
+  if (lang() !== 'en') return g.unit ? lower(ingName(g.id)) : ingCountName(g.id, q) || lower(ingName(g.id));
   if (g.unit) return name;
   // One of something sold in a bag of many: "1 carrot", "1 egg", "1 bay leaf".
   if (q <= 1.01) return name.replace(/(\w+)$/, (w) => (/ves$/.test(w) ? w.slice(0, -3) + 'f' : /[^aeiou]ies$/.test(w) ? w.slice(0, -3) + 'y' : /[^s]s$/.test(w) ? w.slice(0, -1) : w));
@@ -385,9 +414,9 @@ export function countName(g: Ingredient, q: number, name = g.name.toLowerCase())
 export function qtyText(g: Ingredient, q: number, units: Prefs['units']): string {
   if (units !== 'imperial' && (g.unit === 'lb' || g.unit === 'oz')) {
     let gr = q * (g.unit === 'lb' ? 453.6 : 28.35);
-    if (gr >= 1000) return Math.round(gr / 100) / 10 + ' kg';
+    if (gr >= 1000) return Math.round(gr / 100) / 10 + ' ' + unit('kg');
     gr = gr >= 100 ? Math.round(gr / 50) * 50 : Math.max(10, Math.round(gr / 10) * 10);
-    return gr + ' g';
+    return gr + ' ' + unit('g');
   }
   return fmt(q) + (g.unit ? ' ' + unitLabel(g.unit, q) : '') + (g.unit === 'can' ? canSize(g.id, q, units) : '');
 }
@@ -401,14 +430,14 @@ export function buyText(g: Ingredient, q: number, units: Prefs['units']): string
   const up = Math.max(1, Math.ceil(q - 1e-9));
   const packs = Math.max(1, Math.ceil(q / g.pack - 1e-9));
   const need = qtyText(g, q, units);
-  const n = (word: string, k: number) => `${k} ${word}${k > 1 ? (word.endsWith('h') ? 'es' : 's') : ''}`;
+  const n = (word: string, k: number) => `${k} ${unit(`${word}${k > 1 ? (word.endsWith('h') ? 'es' : 's') : ''}`.replace('loafs', 'loaves'))}`;
   switch (g.unit) {
     case 'clove': return `${n('head', packs)} (${need})`;
-    case 'inch': return `1 piece (${need})`;
+    case 'inch': return `1 ${unit('piece')} (${need})`;
     case 'bunch': case 'head': return `${up} ${unitLabel(g.unit, up)}`;
     case 'can': return `${up} ${unitLabel(g.unit, up)}${canSize(g.id, up, units)}`;
     case '': return String(up);
-    case 'slice': return `${n(g.id === 'bread' ? 'loaf' : 'pack', packs).replace('loafs', 'loaves')} (${need})`;
+    case 'slice': return `${n(g.id === 'bread' ? 'loaf' : 'pack', packs)} (${need})`;
     case 'tbsp': case 'tsp': return g.staple ? need : `${n('jar', packs)} (${need})`;
     default: return need;
   }
@@ -422,11 +451,16 @@ export const ingredientLine = (id: string, q: number, servings: number, units: P
 };
 
 export function subsFor(id: string, avoid: string[]): string {
-  const t = SUBS[id] || '';
-  if (!t) return '';
-  const parts = t.split(/, | or /).filter((x) => !AVOID_KEYWORDS.some(([k, rx]) => avoid.includes(k) && rx.test(x.toLowerCase())));
+  const en = SUBS[id] || '';
+  if (!en) return '';
+  // The English parts decide what's left out; the person's language is shown.
+  const tr = subParts(id);
+  const all = en.split(/, | or /);
+  const parts = all.map((x, k) => [x, (tr && tr[k]) || x.replace(/^or /, '')]).filter(([x]) => !AVOID_KEYWORDS.some(([k, rx]) => avoid.includes(k) && rx.test(x.toLowerCase()))).map(([, x]) => x)
+    // A translation may join two English parts into one, leaving the other empty.
+    .filter(Boolean);
   if (!parts.length) return '';
-  return parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' or ' + parts[parts.length - 1];
+  return parts.length === 1 ? parts[0] : t('{list} or {last}', { list: parts.slice(0, -1).join(t(', ')), last: parts[parts.length - 1] });
 }
 
 /* ---------- Grocery list ---------- */
@@ -452,14 +486,14 @@ export function listModel(S: AppState): ListModel {
     rows.push({ id, g, q: n[id], left: packs * g.pack - n[id] });
   }
   const buy = rows.filter((r) => !r.g.staple);
-  const staples = rows.filter((r) => r.g.staple).sort((a, b) => a.g.name.localeCompare(b.g.name));
+  const staples = rows.filter((r) => r.g.staple).sort((a, b) => ingName(a.id).localeCompare(ingName(b.id)));
   const toGet =
     buy.filter((r) => !S.checks[r.id] && S.have[r.id] !== true).length +
     S.extras.filter((x) => !x.done).length +
     staples.filter((r) => S.have[r.id] === false && !S.checks[r.id]).length;
 
   const aisles = AISLES.filter((a) => a !== 'Pantry staples')
-    .map((aisle) => ({ aisle, rows: buy.filter((r) => r.g.aisle === aisle).sort((x, y) => x.g.name.localeCompare(y.g.name)) }))
+    .map((aisle) => ({ aisle, rows: buy.filter((r) => r.g.aisle === aisle).sort((x, y) => ingName(x.id).localeCompare(ingName(y.id))) }))
     .filter((a) => a.rows.length);
 
   let leftoverTip: ListModel['leftoverTip'] = null;
@@ -476,18 +510,18 @@ export function listModel(S: AppState): ListModel {
 
 export function listAsText(S: AppState): string {
   const m = listModel(S);
-  const lines: string[] = ['Grocery list'];
+  const lines: string[] = [t('Grocery list')];
   for (const a of m.aisles) {
     const open = a.rows.filter((r) => !S.checks[r.id] && S.have[r.id] !== true);
     if (!open.length) continue;
-    lines.push('', a.aisle);
-    for (const r of open) lines.push(`- ${r.g.name} (${buyText(r.g, r.q, S.prefs.units)})`);
+    lines.push('', t(a.aisle));
+    for (const r of open) lines.push(`- ${ingName(r.id)} (${buyText(r.g, r.q, S.prefs.units)})`);
   }
   const extra = [
-    ...m.staples.filter((r) => S.have[r.id] === false && !S.checks[r.id]).map((r) => r.g.name),
+    ...m.staples.filter((r) => S.have[r.id] === false && !S.checks[r.id]).map((r) => ingName(r.id)),
     ...S.extras.filter((x) => !x.done).map((x) => x.name),
   ];
-  if (extra.length) { lines.push('', 'Other'); for (const x of extra) lines.push(`- ${x}`); }
+  if (extra.length) { lines.push('', t('Other')); for (const x of extra) lines.push(`- ${x}`); }
   return lines.join('\n');
 }
 
@@ -624,9 +658,6 @@ const OTHERS: [RegExp, string][] = ([
 ] as [string, string][]).map(([p, o]) => [new RegExp('\\b' + p + '\\b', 'g'), o]);
 
 const FRAC: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
-const NUM = '(?:\\d+(?:\\.\\d+)?(?: ?[½¼¾⅓⅔⅛])?|[½¼¾⅓⅔⅛])';
-const UNIT = '(?:tbsp|tsp|cups?|ml|g|kg|oz|lb|cans?|cloves?)';
-const AMOUNT = new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT})\\b(?! of a\\b)`, 'g');
 const num = (x: string) => { const m = x.replace(' ', '').match(/^(\d+(?:\.\d+)?)?([½¼¾⅓⅔⅛])?$/); return m ? (+(m[1] || 0)) + (m[2] ? FRAC[m[2]] : 0) : 0; };
 const plural = (u: string, q: number) => (/^(cup|can|clove)s?$/.test(u) ? u.replace(/s$/, '') + (q > 1 ? 's' : '') : u);
 
@@ -644,6 +675,26 @@ export function scaleStep(step: string, servings: number): string {
     return `${fmt(x)}${b ? ` to ${fmt(y)}` : ''} ${plural(u, y || x)}`;
   })));
 }
+
+/**
+ * The amounts in a step, in order, scaled to the servings like scaleStep does: [number, unit].
+ * Translated steps have {0}, {1}… where these go, so the numbers and units stay right in any language.
+ */
+export function stepAmounts(step: string, servings: number): [string, string][] {
+  const f = servings / 2, out: [string, string][] = [];
+  for (const part of step.match(/\([^)]*\)|[^(]+/g) || []) {
+    const keep = part.startsWith('(') && /each|muffin|tin/.test(part);
+    for (const m of part.matchAll(AMOUNT)) {
+      const [all, a, b, u] = m;
+      const at = (m.index || 0) + all.length;
+      if (keep || f === 1 || (u === 'tbsp' && part.startsWith(' salt', at))) { out.push([`${a}${b ? ` to ${b}` : ''}`, u]); continue; }
+      const x = num(a) * f, y = b ? num(b) * f : 0;
+      out.push([`${fmt(x)}${b ? ` to ${fmt(y)}` : ''}`, plural(u, y || x)]);
+    }
+  }
+  return out;
+}
+
 
 /**
  * The ingredients a step mentions, with the amount this step uses: the amount written in the step
@@ -668,11 +719,16 @@ export function stepIngredients(r: Recipe, step: string, servings: number, units
     // When a recipe has fresh tomatoes too, the can is only the one called canned or crushed.
     if (id === 'canned_tomato' && r.i.some(([x]) => x === 'tomato') && !/\b(?:canned|crushed|diced) (?:[a-z]+ )?tomato/.test(t)) continue;
     if (!rx || !new RegExp('\\b(' + rx + ')\\b').test(tt)) continue;
-    const name = g.name.toLowerCase().replace(/,.*$/, '').replace(/ \(dry\)/, '');
+    // The words that match are English; what's shown is in the person's language.
+    const name = lang() === 'en' ? g.name.toLowerCase().replace(/,.*$/, '').replace(/ \(dry\)/, '') : lower(ingName(id).replace(/,.*$/, '').replace(/\s*\(.*\)$/, ''));
     const said = tt.match(new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT}) (?:of (?:the )?)?(?:[a-z]+ )?(?:${rx})\\b(?! water)`));
     if (said && said[3].startsWith('can')) { out.push(qtyText(g, num(said[1]) * servings / 2, units) + ' ' + name); continue; }
-    if (said) { out.push(scaleStep(`${said[1]}${said[2] ? ` to ${said[2]}` : ''} ${said[3]}`, servings) + ' ' + name); continue; }
-    if (new RegExp(`(?:rest|remaining|last) (?:of )?(?:the )?(?:[a-z]+ )?(?:${rx})\\b`).test(tt)) { out.push('rest of the ' + name); continue; }
+    if (said) {
+      const [amt, u] = stepAmounts(`${said[1]}${said[2] ? ` to ${said[2]}` : ''} ${said[3]}`, servings)[0];
+      out.push(`${amt.replace(' to ', ` ${tx('to')} `)} ${unit(u)} ${name}`);
+      continue;
+    }
+    if (new RegExp(`(?:rest|remaining|last) (?:of )?(?:the )?(?:[a-z]+ )?(?:${rx})\\b`).test(tt)) { out.push(tx('rest of the {thing}', { thing: name })); continue; }
     const part = new RegExp(`\\bhalf (?:of )?the (?:[a-z]+ )?(?:${rx})\\b`).test(tt) ? 0.5 : 1;
     const x = (q * servings * part) / 2;
     out.push((g.staple && g.unit === 'tsp' ? '' : qtyText(g, x, units) + ' ') + countName(g, x, name));
@@ -699,7 +755,7 @@ const HAVE_NAME: Record<string, string> = {
   cabbage: 'Cabbage', rice: 'Rice', tortillas: 'Tortillas', bread: 'Bread', rice_noodles: 'Rice noodles', greek_yogurt: 'Greek yogurt',
 };
 /** Short chip name: "Chicken thighs, boneless" -> "Chicken thighs", "Quinoa (dry)" -> "Quinoa". */
-export const shortName = (id: string) => HAVE_NAME[id] || (ing(id)?.name || id).split(',')[0].replace(/\s*\(.*\)$/, '');
+export const shortName = (id: string) => (lang() === 'en' ? HAVE_NAME[id] || ing(id)?.name || id : ingName(id)).split(',')[0].replace(/\s*\(.*\)$/, '');
 /** How many of the person's ingredients a recipe uses. */
 export const haveCount = (r: Recipe, fridge: string[]) => r.i.filter(([id]) => fridge.includes(id)).length;
 const HAVE_PROTEIN = new Set(HAVE_GROUPS[0][1]);

@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { fits, info, listModel, pickForMe, recipe, shoppingCount, swapMeal, timeText } from '../../lib/logic';
+import { fits, info, listModel, pickForMe, recipe, rName, shoppingCount, swapMeal, timeText } from '../../lib/logic';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
@@ -11,6 +11,7 @@ import { weekDue } from '../../lib/weekly';
 import { Button, H2, Heart, Muted, Photo, Stepper, tap } from '../../ui/kit';
 import { TopBar } from '../../ui/Screen';
 import { C, F, shadow } from '../../ui/theme';
+import { locale, t, tn } from '../../i18n';
 
 export default function MyMeals() {
   useFocusEffect(reshuffleRecipes);
@@ -37,9 +38,9 @@ export default function MyMeals() {
     update(actions.setPlan(next));
     setNote(
       added >= state.pickN ? ''
-        : added === n && !pro ? `The free plan holds ${FREE_MEALS} meals at a time.`
-        : added === 0 ? 'No more meals fit your preferences. Loosen them in Settings to see more.'
-        : `Only ${added} more ${added === 1 ? 'meal fits' : 'meals fit'} your preferences, so we added ${added === 1 ? 'that one' : 'those'}.`,
+        : added === n && !pro ? t('The free plan holds {n} meals at a time.', { n: FREE_MEALS })
+        : added === 0 ? t('No more meals fit your preferences. Loosen them in Settings to see more.')
+        : tn(added, 'Only {n} more meal fits your preferences, so we added that one.', 'Only {n} more meals fit your preferences, so we added those.'),
     );
   };
   // Meals already swapped away from each slot, so tapping Swap again keeps giving new ideas.
@@ -51,7 +52,7 @@ export default function MyMeals() {
     let seen = [...skip, id];
     // Seen every option once? Start the cycle again rather than getting stuck.
     if (!next && skip.length) { next = swapMeal(state, id, []); seen = [id]; }
-    if (!next) { setNote('No other meals fit your preferences to swap in.'); return; }
+    if (!next) { setNote(t('No other meals fit your preferences to swap in.')); return; }
     const newId = next.find((e, k) => e.r !== state.plan[k]?.r)?.r;
     if (newId) swapped.current[newId] = seen;
     track('meal_swapped', { from: id, to: newId });
@@ -61,21 +62,21 @@ export default function MyMeals() {
   // Small note: how many people the meals are for (servings can differ per meal).
   const serv = plan.map((e) => e.s);
   const lo = Math.min(...serv), hi = Math.max(...serv);
-  const forPeople = lo === hi ? `For ${lo} ${lo === 1 ? 'person' : 'people'}` : `For ${lo}–${hi} people`;
+  const forPeople = lo === hi ? tn(lo, 'For {n} person', 'For {n} people') : t('For {lo}–{hi} people', { lo, hi });
   const avg = (k: 'kcal' | 'prot') => Math.round(macros.reduce((a, m) => a + m[k], 0) / Math.max(1, macros.length));
 
   const savePlan = () => {
-    const suggested = `Plan for ${new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    const suggested = t('Plan for {date}', { date: new Date().toLocaleDateString(locale(), { month: 'short', day: 'numeric' }) });
     if (Platform.OS !== 'ios') {
       // Android has no text prompt built in, so save with a dated name.
       update(actions.savePlan(suggested));
       track('plan_saved', { meals: plan.length });
-      Alert.alert('Plan saved', `Saved as "${suggested}".`);
+      Alert.alert(t('Plan saved'), t('Saved as “{name}”.', { name: suggested }));
       return;
     }
     Alert.prompt(
-      'Save this plan',
-      'Give it a name so you can reuse it another week.',
+      t('Save this plan'),
+      t('Give it a name so you can reuse it another week.'),
       (name) => { if (name?.trim()) { update(actions.savePlan(name.trim())); track('plan_saved', { meals: plan.length }); } },
       'plain-text',
       suggested,
@@ -106,7 +107,7 @@ export default function MyMeals() {
       : how === 'favs' ? [...favPool].sort(() => Math.random() - 0.5).slice(0, n).map((r) => ({ r, s: state.hh }))
       : [];
     swapped.current = {};
-    setUndo({ t: how === 'pick' || how === 'favs' ? 'New meals picked. Old ones are in Past meals.' : 'Meals cleared. They’re in Past meals.', prev: state, plan: fresh });
+    setUndo({ t: how === 'pick' || how === 'favs' ? t('New meals picked. Old ones are in Past meals.') : t('Meals cleared. They’re in Past meals.'), prev: state, plan: fresh });
     update(actions.newSet(fresh));
     setRenewOpen(false);
     setNote('');
@@ -127,7 +128,7 @@ export default function MyMeals() {
       if (added || cooked.length) {
         swapped.current = {};
         setUndo({
-          t: added ? `Your week is planned: ${added} new ${added === 1 ? 'meal' : 'meals'}.${cooked.length ? ' Cooked ones are in Past meals.' : ''}` : 'New week! Cooked meals are in Past meals.',
+          t: added ? tn(added, 'Your week is planned: {n} new meal.', 'Your week is planned: {n} new meals.') + (cooked.length ? ' ' + t('Cooked ones are in Past meals.') : '') : t('New week! Cooked meals are in Past meals.'),
           prev: state, plan: fresh,
         });
       }
@@ -151,8 +152,8 @@ export default function MyMeals() {
       <ScrollView contentContainerStyle={s.main}>
         <View style={s.head}>
           <View style={{ flex: 1, gap: 2 }}>
-            <H2>{plan.length ? `My meals (${plan.length})` : 'My meals'}</H2>
-            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length ? ` · about ${avg('kcal')} kcal, ${avg('prot')}g protein each` : ''}</Text>}
+            <H2>{plan.length ? t('My meals ({n})', { n: plan.length }) : t('My meals')}</H2>
+            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>}
           </View>
         </View>
 
@@ -161,43 +162,43 @@ export default function MyMeals() {
         {!!undo && (
           <View style={s.undo}>
             <Text style={s.undoText}>{undo.t}</Text>
-            <Pressable hitSlop={8} accessibilityRole="button" onPress={undoRenew}><Text style={s.undoBtn}>Undo</Text></Pressable>
-            <Pressable hitSlop={8} accessibilityLabel="Dismiss" onPress={() => setUndo(null)}><Ionicons name="close" size={18} color={C.muted} /></Pressable>
+            <Pressable hitSlop={8} accessibilityRole="button" onPress={undoRenew}><Text style={s.undoBtn}>{t('Undo')}</Text></Pressable>
+            <Pressable hitSlop={8}  accessibilityLabel={t('Dismiss')} onPress={() => setUndo(null)}><Ionicons name="close" size={18} color={C.muted} /></Pressable>
           </View>
         )}
 
         {plan.length > 0 && !showRenew && (
           <View style={s.tools}>
-            <Tool icon="add" label="Add" onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes?cat=all'); }} />
-            <Tool icon="shuffle" label="Pick for me" onPress={pick} />
-            <Tool icon="refresh" label="New set" onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} />
-            <Tool icon="trash-outline" label="Clear all" onPress={() => renew('clear')} muted />
+            <Tool icon="add" label={t('Add')} onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes?cat=all'); }} />
+            <Tool icon="shuffle" label={t('Pick for me')} onPress={pick} />
+            <Tool icon="refresh" label={t('New set')} onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} />
+            <Tool icon="trash-outline" label={t('Clear all')} onPress={() => renew('clear')} muted />
           </View>
         )}
 
         {showRenew && (
           <View style={s.renew}>
-            <Text style={s.emptyTitle}>{allCooked ? 'All cooked! Ready for new meals?' : 'Start a new set of meals?'}</Text>
-            <Muted>Your current meals move to Past meals.</Muted>
+            <Text style={s.emptyTitle}>{allCooked ? t('All cooked! Ready for new meals?') : t('Start a new set of meals?')}</Text>
+            <Muted>{t('Your current meals move to Past meals.')}</Muted>
             <View style={s.pickRow}>
-              <Button title={`Pick ${Math.min(state.pickN, mealRoom({ ...state, plan: [] }, pro))} new meals for me`} style={{ flex: 1 }} onPress={() => renew('pick')} />
+              <Button title={tn(Math.min(state.pickN, mealRoom({ ...state, plan: [] }, pro)), 'Pick {n} new meal for me', 'Pick {n} new meals for me')} style={{ flex: 1 }} onPress={() => renew('pick')} />
               <PickCount />
             </View>
-            {favPool.length > 0 && <Button title={`♥  Pick from my favourites (${favPool.length})`} kind="ghost" onPress={() => renew('favs')} />}
-            <Button title="I’ll choose them myself" kind="ghost" onPress={() => renew('choose')} />
-            <Button title="Just clear them" kind="ghost" onPress={() => renew('clear')} />
-            {!allCooked && <Button title="Keep my meals" kind="link" onPress={() => setRenewOpen(false)} />}
-            {!state.week?.on && <Button title="Do this every week for me" kind="link" onPress={() => { tap(); if (need('week')) router.push('/preferences'); }} />}
+            {favPool.length > 0 && <Button title={'♥  ' + t('Pick from my favourites ({n})', { n: favPool.length })} kind="ghost" onPress={() => renew('favs')} />}
+            <Button title={t('I’ll choose them myself')} kind="ghost" onPress={() => renew('choose')} />
+            <Button title={t('Just clear them')} kind="ghost" onPress={() => renew('clear')} />
+            {!allCooked && <Button title={t('Keep my meals')} kind="link" onPress={() => setRenewOpen(false)} />}
+            {!state.week?.on && <Button title={t('Do this every week for me')} kind="link" onPress={() => { tap(); if (need('week')) router.push('/preferences'); }} />}
           </View>
         )}
 
         {!plan.length && (
           <View style={s.empty}>
-            <Text style={s.emptyTitle}>No meals yet</Text>
-            <Muted>Add a few meals and we’ll make one grocery list for all of them.</Muted>
-            <Button title="Add meals" big onPress={() => router.navigate('/recipes?cat=all')} />
+            <Text style={s.emptyTitle}>{t('No meals yet')}</Text>
+            <Muted>{t('Add a few meals and we’ll make one grocery list for all of them.')}</Muted>
+            <Button title={t('Add meals')} big onPress={() => router.navigate('/recipes?cat=all')} />
             <View style={s.pickRow}>
-              <Button title={`Pick ${Math.min(state.pickN, mealRoom(state, pro))} for me`} kind="ghost" style={{ flex: 1 }} onPress={pick} />
+              <Button title={t('Pick {n} for me', { n: Math.min(state.pickN, mealRoom(state, pro)) })} kind="ghost" style={{ flex: 1 }} onPress={pick} />
               <PickCount />
             </View>
           </View>
@@ -209,30 +210,30 @@ export default function MyMeals() {
           const open = () => router.push(`/recipe/${r.id}`);
           return (
             <View key={e.r} style={[s.slot, e.cooked && { opacity: 0.7 }]}>
-              <Pressable onPress={open} accessibilityLabel={`Open ${r.n}`}>
+              <Pressable onPress={open} accessibilityLabel={t('Open {name}', { name: rName(r) })}>
                 <Photo r={r} style={s.thumb} />
               </Pressable>
               <View style={s.body}>
                 <View style={s.top}>
                   <Pressable style={{ flex: 1 }} onPress={open}>
-                    <Text style={s.name} numberOfLines={2}>{r.n}</Text>
+                    <Text style={s.name} numberOfLines={2}>{rName(r)}</Text>
                   </Pressable>
-                  <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
+                  <Pressable hitSlop={10} accessibilityLabel={t('Remove {name}', { name: rName(r) })} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
                     <Ionicons name="close" size={20} color={C.muted} />
                   </Pressable>
                 </View>
                 {/* Time and calories, then a clear way straight into cooking. */}
-                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ Cooked' : `${timeText(r.t)}${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
+                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ ' + t('Cooked') : `${timeText(r.t)}${m ? ` · ${m.kcal} ${t('kcal')}` : ''}`}</Muted>
                 <View style={s.mid}>
                   <Pressable
                     hitSlop={6}
                     accessibilityRole="button"
-                    accessibilityLabel={`${e.cooked ? 'Cook again' : 'Cook'} ${r.n}`}
+                    accessibilityLabel={`${t(e.cooked ? 'Cook again' : 'Cook')} ${rName(r)}`}
                     onPress={() => { tap(); track('cook_started', { recipe: r.id, from: 'my_meals', in_plan: true }); router.push(`/cook/${r.id}?s=${e.s}`); }}
                     style={({ pressed }) => [s.cook, e.cooked && s.cookSoft, pressed && { opacity: 0.7 }]}
                   >
                     <Ionicons name="play" size={16} color={e.cooked ? C.leaf : C.leafInk} />
-                    <Text style={[s.cookText, e.cooked && { color: C.leaf }]}>{e.cooked ? 'Cook again' : 'Cook'}</Text>
+                    <Text style={[s.cookText, e.cooked && { color: C.leaf }]}>{t(e.cooked ? 'Cook again' : 'Cook')}</Text>
                   </Pressable>
                   <View style={{ flex: 1 }} />
                   <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
@@ -241,9 +242,9 @@ export default function MyMeals() {
                   <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, v))} />
                   <View style={{ flex: 1 }} />
                   {!e.cooked && (
-                    <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={`Swap ${r.n} for another meal`} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
+                    <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={t('Swap {name} for another meal', { name: rName(r) })} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
                       <Ionicons name="swap-horizontal" size={16} color={C.leaf} />
-                      <Text style={s.swapText}>Swap</Text>
+                      <Text style={s.swapText}>{t('Swap')}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -252,17 +253,17 @@ export default function MyMeals() {
           );
         })}
 
-        {plan.length > 0 && <Button title={`See grocery list (${items} items)`} big onPress={() => router.navigate('/list')} />}
+        {plan.length > 0 && <Button title={tn(items, 'See grocery list ({n} item)', 'See grocery list ({n} items)')} big onPress={() => router.navigate('/list')} />}
 
         {!!note && <Muted style={{ textAlign: 'center', color: C.ink }}>{note}</Muted>}
 
         <ShapeMealset />
 
         <View style={s.links}>
-          {state.favs.length > 0 && <Button title={`♥ My favourites (${state.favs.length})`} kind="link" onPress={() => router.push('/favourites')} />}
-          {plan.length > 0 && <Button title="Save this plan" kind="link" onPress={savePlan} />}
-          {state.saved.length > 0 && <Button title={`Saved plans (${state.saved.length})`} kind="link" onPress={() => router.push('/saved')} />}
-          {(state.past?.length || 0) > 0 && <Button title="Past meals" kind="link" onPress={() => router.push('/past')} />}
+          {state.favs.length > 0 && <Button title={'♥ ' + t('My favourites ({n})', { n: state.favs.length })} kind="link" onPress={() => router.push('/favourites')} />}
+          {plan.length > 0 && <Button title={t('Save this plan')} kind="link" onPress={savePlan} />}
+          {state.saved.length > 0 && <Button title={t('Saved plans ({n})', { n: state.saved.length })} kind="link" onPress={() => router.push('/saved')} />}
+          {(state.past?.length || 0) > 0 && <Button title={t('Past meals')} kind="link" onPress={() => router.push('/past')} />}
         </View>
       </ScrollView>
     </View>
@@ -290,9 +291,9 @@ function Steps() {
   const cooked = plan.filter((e) => e.cooked).length;
   const next = plan.find((e) => !e.cooked);
   const steps: { key: string; label: string; sub: string; done: boolean; go: () => void }[] = [
-    { key: 'choose', label: 'Choose', sub: plan.length ? `${plan.length} ${plan.length === 1 ? 'meal' : 'meals'}` : 'Pick meals', done: plan.length > 0, go: () => router.navigate('/recipes?cat=all') },
-    { key: 'shop', label: 'Shop', sub: !plan.length ? 'Grocery list' : toGet ? `${toGet} to buy` : 'All bought', done: plan.length > 0 && toGet === 0, go: () => router.navigate('/list') },
-    { key: 'cook', label: 'Cook', sub: plan.length ? `${cooked} of ${plan.length} cooked` : 'Step by step', done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes?cat=all')) },
+    { key: 'choose', label: t('Choose'), sub: plan.length ? tn(plan.length, '{n} meal', '{n} meals') : t('Pick meals'), done: plan.length > 0, go: () => router.navigate('/recipes?cat=all') },
+    { key: 'shop', label: t('Shop'), sub: !plan.length ? t('Grocery list') : toGet ? t('{n} to buy', { n: toGet }) : t('All bought'), done: plan.length > 0 && toGet === 0, go: () => router.navigate('/list') },
+    { key: 'cook', label: t('Cook'), sub: plan.length ? t('{n} of {total} cooked', { n: cooked, total: plan.length }) : t('Step by step'), done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes?cat=all')) },
   ];
   const current = steps.findIndex((x) => !x.done);
   return (
@@ -304,7 +305,7 @@ function Steps() {
             {i > 0 && <View style={[s.stepLine, (x.done || now) && { backgroundColor: C.leaf }]} />}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${x.label}: ${x.sub}${x.done ? ', done' : now ? ', next step' : ''}`}
+              accessibilityLabel={`${x.label}: ${x.sub}${x.done ? ', ' + t('done') : now ? ', ' + t('next step') : ''}`}
               onPress={() => { tap(); track('step_tapped', { step: x.key, done: x.done }); x.go(); }}
               style={({ pressed }) => [s.step, pressed && { opacity: 0.6 }]}
             >
@@ -339,7 +340,7 @@ function ShapeMealset() {
   const ask = shouldAskPremium(state);
   // Remember whether we showed it, so "seen but ignored" can be told apart from "never asked".
   useEffect(() => { if (ask) track('premium_question_shown', { meals_cooked_total: state.cooks || 0 }); }, [ask, state.cooks]);
-  if (thanks) return <View style={s.shape}><Muted style={{ textAlign: 'center' }}>Thanks! That helps us decide what to build next.</Muted></View>;
+  if (thanks) return <View style={s.shape}><Muted style={{ textAlign: 'center' }}>{t('Thanks! That helps us decide what to build next.')}</Muted></View>;
   if (!ask) return null;
   const answer = (key: string) => {
     track('premium_interest', { choice: key, meals_cooked_total: state.cooks || 0 });
@@ -348,12 +349,12 @@ function ShapeMealset() {
   };
   return (
     <View style={s.shape}>
-      <Text style={s.emptyTitle}>Help shape Mealset</Text>
-      <Muted>We’re thinking about a few extras. Which one would you use most?</Muted>
+      <Text style={s.emptyTitle}>{t('Help shape Mealset')}</Text>
+      <Muted>{t('We’re thinking about a few extras. Which one would you use most?')}</Muted>
       <View style={{ gap: 6 }}>
-        {PREMIUM_IDEAS.map((x) => <Button key={x.key} title={x.label} kind="ghost" onPress={() => answer(x.key)} />)}
+        {PREMIUM_IDEAS.map((x) => <Button key={x.key}  title={t(x.label)} kind="ghost" onPress={() => answer(x.key)} />)}
       </View>
-      <Button title="None of these" kind="link" onPress={() => answer('no')} />
+      <Button title={t('None of these')} kind="link" onPress={() => answer('no')} />
     </View>
   );
 }
@@ -380,7 +381,7 @@ const s = StyleSheet.create({
   name: { fontFamily: F.display, fontSize: 16, lineHeight: 20, color: C.ink },
   steps: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 4, ...shadow },
   stepWrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-start' },
-  stepLine: { position: 'absolute', left: '-50%', right: '50%', marginLeft: 18, marginRight: 18, top: 11, height: 2, borderRadius: 1, backgroundColor: C.line },
+  stepLine: { position: 'absolute', start: '-50%', end: '50%', marginStart: 18, marginEnd: 18, top: 11, height: 2, borderRadius: 1, backgroundColor: C.line },
   step: { flex: 1, alignItems: 'center', gap: 2 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   dotDone: { backgroundColor: C.leaf, borderColor: C.leaf },

@@ -11,6 +11,8 @@ import { reshuffleRecipes } from '../../lib/shuffle';
 import { Button, Chip, H2, Label, Muted, tap } from '../../ui/kit';
 import { TopBar } from '../../ui/Screen';
 import { C, F } from '../../ui/theme';
+import { ingName } from '../../i18n/content';
+import { t, tn } from '../../i18n';
 
 function Check({ on }: { on: boolean }) {
   return <View style={[s.box, on && s.boxOn]}>{on && <Text style={s.tick}>✓</Text>}</View>;
@@ -48,7 +50,7 @@ export default function GroceryList() {
       track('grocery_list_shared', { done: res.action === Share.sharedAction, meals: state.plan.length });
     } catch {
       await Clipboard.setStringAsync(text);
-      Alert.alert('Copied', 'Your list is copied. Paste it anywhere.');
+      Alert.alert(t('Copied'), t('Your list is copied. Paste it anywhere.'));
     }
   };
 
@@ -66,10 +68,10 @@ export default function GroceryList() {
         <Check on={done} />
         <View style={{ flex: 1 }}>
           <View style={s.nm}>
-            <Text style={[s.name, done && s.struck]}>{r.g.name}</Text>
+            <Text style={[s.name, done && s.struck]}>{ingName(r.id)}</Text>
             <Text style={s.q}>{buyText(r.g, r.q, units)}</Text>
           </View>
-          {!!sub && <Text style={s.sub}>Or: {sub}</Text>}
+          {!!sub && <Text style={s.sub}>{t('Or: {things}', { things: sub })}</Text>}
         </View>
       </Pressable>
     );
@@ -81,22 +83,22 @@ export default function GroceryList() {
       <ScrollView contentContainerStyle={s.main} keyboardShouldPersistTaps="handled">
         {empty ? (
           <View style={s.empty}>
-            <Text style={s.emptyTitle}>Your list is empty</Text>
-            <Muted style={{ textAlign: 'center' }}>It builds itself from your meals. Add a few meals first.</Muted>
-            <Button title="Choose meals" onPress={() => router.navigate('/recipes?cat=all')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
+            <Text style={s.emptyTitle}>{t('Your list is empty')}</Text>
+            <Muted style={{ textAlign: 'center' }}>{t('It builds itself from your meals. Add a few meals first.')}</Muted>
+            <Button title={t('Choose meals')} onPress={() => router.navigate('/recipes?cat=all')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
           </View>
         ) : (
           <View style={s.head}>
             <View style={{ flex: 1, gap: 2 }}>
-              <H2>{m.toGet ? `${m.toGet} to get` : 'All done 🎉'}</H2>
-              <Muted>For {state.plan.filter((p) => !p.cooked).length} meals. Tick items as you shop.</Muted>
+              <H2>{m.toGet ? t('{n} to get', { n: m.toGet }) : t('All done') + ' 🎉'}</H2>
+              <Muted>{tn(state.plan.filter((p) => !p.cooked).length, 'For {n} meal. Tick items as you shop.', 'For {n} meals. Tick items as you shop.')}</Muted>
             </View>
             {anyChecked && (
-              <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel="Uncheck all" onPress={() => { tap(); update(actions.uncheckAll()); }} style={s.round}>
+              <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Uncheck all')} onPress={() => { tap(); update(actions.uncheckAll()); }} style={s.round}>
                 <Ionicons name="refresh" size={19} color={C.leaf} />
               </Pressable>
             )}
-            <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel="Share list" onPress={share} style={s.round}>
+            <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Share list')} onPress={share} style={s.round}>
               <Ionicons name="share-outline" size={19} color={C.leaf} />
             </Pressable>
           </View>
@@ -114,20 +116,20 @@ export default function GroceryList() {
 
         {m.aisles.map((a) => (
           <View key={a.aisle} style={s.aisle}>
-            <Label style={s.aisleTitle}>{a.aisle}</Label>
+            <Label style={s.aisleTitle}>{t(a.aisle)}</Label>
             <View style={s.group}>{a.rows.map(item)}</View>
           </View>
         ))}
 
         {state.extras.length > 0 && (
           <View style={s.aisle}>
-            <Label style={s.aisleTitle}>Other</Label>
+            <Label style={s.aisleTitle}>{t('Other')}</Label>
             <View style={s.group}>
             {state.extras.map((x, i) => (
               <Pressable key={i} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.done }} onPress={() => { tap(); update(actions.toggleExtra(i)); }} style={[s.item, x.done && { opacity: 0.6 }]}>
                 <Check on={!!x.done} />
                 <Text style={[s.name, { flex: 1 }, x.done && s.struck]}>{x.name}</Text>
-                <Pressable hitSlop={10} accessibilityLabel={`Remove ${x.name}`} onPress={() => update(actions.removeExtra(i))}>
+                <Pressable hitSlop={10} accessibilityLabel={t('Remove {name}', { name: x.name })} onPress={() => update(actions.removeExtra(i))}>
                   <Ionicons name="close" size={18} color={C.muted} />
                 </Pressable>
               </Pressable>
@@ -138,7 +140,7 @@ export default function GroceryList() {
 
         {m.staples.length > 0 && (
           <View style={s.aisle}>
-            <Label style={s.aisleTitle}>Probably in your pantry</Label>
+            <Label style={s.aisleTitle}>{t('Probably in your pantry')}</Label>
             <View style={s.group}>
             {m.staples.map((r) => {
               const out = state.have[r.id] === false;
@@ -147,10 +149,10 @@ export default function GroceryList() {
                 <Pressable key={r.id} disabled={!out} onPress={() => { tap(); update(actions.toggleCheck(r.id)); }} style={[s.item, got && { opacity: 0.6 }]}>
                   {out && <Check on={got} />}
                   <View style={[s.nm, { flex: 1 }]}>
-                    <Text style={[s.name, got && s.struck]}>{r.g.name}</Text>
+                    <Text style={[s.name, got && s.struck]}>{ingName(r.id)}</Text>
                     <Text style={s.q}>{buyText(r.g, r.q, units)}</Text>
                   </View>
-                  <Chip label={out ? 'On list' : "I'm out"} on={out} onPress={() => update(actions.toggleOut(r.id))} />
+                  <Chip label={t(out ? 'On list' : 'I’m out')} on={out} onPress={() => update(actions.toggleOut(r.id))} />
                 </Pressable>
               );
             })}
@@ -163,13 +165,13 @@ export default function GroceryList() {
             value={extra}
             onChangeText={setExtra}
             onSubmitEditing={addExtra}
-            placeholder="Add something else…"
+            placeholder={t('Add something else…')}
             placeholderTextColor={C.muted}
             returnKeyType="done"
             style={s.input}
-            accessibilityLabel="Add item"
+            accessibilityLabel={t('Add item')}
           />
-          <Pressable accessibilityRole="button" accessibilityLabel="Add item" onPress={addExtra} style={s.addBtn}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Add item')} onPress={addExtra} style={s.addBtn}>
             <Ionicons name="add" size={22} color={C.leafInk} />
           </Pressable>
         </View>

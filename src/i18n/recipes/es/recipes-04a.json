@@ -1,0 +1,297 @@
+{
+"r": {
+"lentil_bolognese": {
+"n": "Boloñesa de lentejas rojas",
+"s": [
+"Llena una olla grande de agua, añade {0} de sal y ponla a hervir. Tarda unos 10 minutos, así que empieza los siguientes pasos mientras tanto.",
+"Pica muy fino la cebolla y la zanahoria (o ralla la zanahoria). Pela y pica el ajo. Enjuaga las lentejas en un colador.",
+"Calienta el aceite en una sartén grande a fuego medio hasta que brille, más o menos 1 minuto. Añade la cebolla y la zanahoria y cocina 5 minutos hasta que estén blandas.",
+"Añade el ajo y remueve 1 minuto.",
+"Añade las lentejas, los tomates, {0} de agua y {1} de sal. Lleva a hervor suave y cocina a fuego bajo 15 minutos, removiendo de vez en cuando, hasta que las lentejas estén blandas. Añade un chorrito de agua si se espesa demasiado.",
+"Mientras tanto, cuece la pasta el tiempo que indica el paquete (normalmente de 8 a 11 minutos). Guarda una taza del agua de cocción y escurre.",
+"Mezcla la pasta con la salsa, añadiendo un poco del agua de cocción si se ve seca."
+],
+"t": [
+"Hervir el agua",
+"Preparar las verduras",
+"Ablandar las verduras",
+"Añadir el ajo",
+"Cocinar las lentejas",
+"Cocer la pasta",
+"Mezclar y servir"
+],
+"a": "Una boloñesa rica y contundente hecha con lentejas rojas en lugar de carne. Vegana y llena de fibra.",
+"p": "Las lentejas rojas se deshacen en la salsa, así que parece de carne sin tenerla."
+},
+"chickpea_sweet_potato_stew": {
+"n": "Guiso marroquí de garbanzos y boniato",
+"s": [
+"Pica la cebolla. Pela y pica el ajo. Pela el boniato y córtalo en cubos de 2 cm.",
+"Calienta el aceite en una olla grande a fuego medio hasta que brille, más o menos 1 minuto. Añade la cebolla y cocina 5 minutos hasta que esté blanda.",
+"Añade el ajo, el comino y el pimentón y remueve 1 minuto hasta que huela bien.",
+"Escurre y enjuaga los garbanzos. Añádelos con el boniato, los tomates, el caldo y {0} de sal. Lleva a hervor (unos 5 minutos).",
+"Baja el fuego, tapa a medias y cocina 20 minutos hasta que el boniato esté blando al pincharlo con un cuchillo.",
+"Añade las espinacas y remueve hasta que se ablanden. Exprime el limón. Prueba y sala si hace falta."
+],
+"t": [
+"Preparar las verduras",
+"Ablandar la cebolla",
+"Tostar las especias",
+"Añadir todo",
+"Cocinar a fuego lento",
+"Espinacas y limón"
+],
+"a": "Un guiso con especias cálidas de garbanzos, boniato y espinacas. Vegano, sin gluten y muy saciante.",
+"p": "Al día siguiente está aún mejor. Dura 4 días en la nevera."
+},
+"coconut_dal": {
+"n": "Dal de lentejas rojas con coco",
+"s": [
+"Empieza por el arroz, que es lo que más tarda (unos 25 minutos): enjuágalo en un colador y ponlo en una olla con {0} de agua y una pizca de sal. Lleva a hervor a fuego alto (unos 5 minutos), tapa, baja el fuego y cocina 15 minutos. Retira del fuego y déjalo tapado 5 minutos. Haz los siguientes pasos mientras tanto.",
+"Pica la cebolla. Pela y ralla el ajo y el jengibre. Enjuaga las lentejas en un colador.",
+"Calienta el aceite en una olla a fuego medio hasta que brille, más o menos 1 minuto. Añade la cebolla y cocina 5 minutos hasta que esté blanda.",
+"Añade el ajo, el jengibre, el garam masala y el comino. Remueve 1 minuto hasta que huela bien.",
+"Añade las lentejas, media lata de tomate, media lata de leche de coco (guarda el resto en la nevera), {0} de agua y {1} de sal.",
+"Lleva a hervor (unos 5 minutos) y cocina a fuego bajo 15 minutos, removiendo de vez en cuando, hasta que las lentejas estén blandas y cremosas.",
+"Añade las espinacas y remueve hasta que se ablanden. Prueba y sala si hace falta. Sirve sobre el arroz."
+],
+"t": [
+"Cocinar el arroz",
+"Prepararlo todo",
+"Ablandar la cebolla",
+"Tostar las especias",
+"Lentejas y coco",
+"Cocinar a fuego lento",
+"Espinacas y servir"
+],
+"a": "Lentejas rojas cremosas y suavemente especiadas con coco y espinacas. Comida reconfortante vegana que cuesta muy poco.",
+"p": "Remueve a menudo al final; a las lentejas rojas les gusta pegarse al fondo."
+},
+"stuffed_peppers": {
+"n": "Pimientos rellenos de arroz y frijoles a la mexicana",
+"s": [
+"Precalienta primero el horno a 200 °C. Tarda unos 10 a 15 minutos, así que prepara todo mientras tanto.",
+"Empieza ya el arroz (unos 25 minutos): enjuágalo en un colador y ponlo en una olla con {0} de agua y una pizca de sal. Lleva a hervor a fuego alto (unos 5 minutos), tapa, baja el fuego y cocina 15 minutos. Retira del fuego y déjalo tapado 5 minutos. Haz los siguientes pasos mientras tanto.",
+"Corta los pimientos por la mitad de arriba abajo y quita las semillas. Úntalos con el aceite y una pizca de sal. Ponlos con el corte hacia arriba en una bandeja.",
+"Hornea los pimientos vacíos 10 minutos para ablandarlos.",
+"Escurre y enjuaga los frijoles. Mézclalos con el arroz cocido, el maíz, la salsa, el comino, el chile en polvo y {0} de sal.",
+"Rellena los pimientos con la mezcla, presionando. Hornea 15 minutos hasta que estén calientes y los pimientos tiernos.",
+"Corta el aguacate en láminas y ponlo encima."
+],
+"t": [
+"Precalentar el horno",
+"Cocinar el arroz",
+"Preparar los pimientos",
+"Prehornear los pimientos",
+"Hacer el relleno",
+"Rellenar y hornear",
+"Coronar y servir"
+],
+"a": "Pimientos dulces asados rellenos de arroz especiado, frijoles y maíz. Veganos y geniales para sobras.",
+"p": "Haz el doble: se recalientan muy bien en el microondas para el almuerzo."
+},
+"tempeh_broccoli": {
+"n": "Tempeh glaseado con maple y soja, brócoli y arroz",
+"s": [
+"Empieza por el arroz, que es lo que más tarda (unos 25 minutos): enjuágalo en un colador y ponlo en una olla con {0} de agua y una pizca de sal. Lleva a hervor a fuego alto (unos 5 minutos), tapa, baja el fuego y cocina 15 minutos. Retira del fuego y déjalo tapado 5 minutos. Haz los siguientes pasos mientras tanto.",
+"Corta el tempeh en láminas finas, de ½ cm. Corta el brócoli en ramitos pequeños (unos 3 cm). Pela y ralla el ajo y el jengibre. Corta las cebolletas.",
+"Mezcla la salsa de soja, el sirope de arce, el ajo, el jengibre, el aceite de sésamo y {0} de agua en un bol pequeño. Esta es la salsa.",
+"Calienta el aceite de oliva en una sartén grande a fuego medio-alto hasta que brille, más o menos 1 minuto. Pon el tempeh en una sola capa y dóralo 3 minutos por lado.",
+"Aparta el tempeh a un lado. Añade el brócoli y {0} de agua, tapa y cocina al vapor 3 minutos hasta que esté verde brillante.",
+"Vierte la salsa y mezcla 1 a 2 minutos hasta que espese y quede pegajosa.",
+"Sirve sobre el arroz con las cebolletas por encima."
+],
+"t": [
+"Cocinar el arroz",
+"Cortar tempeh y brócoli",
+"Mezclar la salsa",
+"Dorar el tempeh",
+"Brócoli al vapor",
+"Glasear",
+"Servir"
+],
+"a": "Tempeh dorado y brócoli crujiente en un glaseado brillante de maple y soja. Vegetal y lleno de proteína.",
+"p": "Cocer primero el tempeh 2 minutos con un chorrito de agua le quita el amargor."
+},
+"edamame_noodles": {
+"n": "Fideos de cacahuete y lima con edamame",
+"s": [
+"Cuece los fideos como indica el paquete (normalmente de 4 a 8 minutos). Añade el edamame a la misma olla los últimos 3 minutos.",
+"Mientras se cuecen, corta las zanahorias en cintas con un pelador. Corta el pepino en bastones finos (de ½ cm). Corta las cebolletas.",
+"Escurre y enjuaga con agua fría para que los fideos no se peguen.",
+"Bate la mantequilla de cacahuete, la salsa de soja, el jugo de lima, el sirope de arce y el ajo (pelado y rallado) con {0} de agua tibia hasta que quede liso.",
+"Mezcla los fideos y el edamame con la salsa. Añade {0} más de agua tibia si está muy espesa.",
+"Cubre con zanahoria, pepino y cebolletas. Sirve tibio o frío."
+],
+"t": [
+"Cocer fideos y edamame",
+"Preparar las verduras",
+"Escurrir y enjuagar",
+"Salsa de cacahuete",
+"Mezclar con la salsa",
+"Coronar y servir"
+],
+"a": "Fideos en una salsa cremosa de cacahuete y lima con edamame rico en proteína y verduras crujientes. Riquísimos fríos al día siguiente.",
+"p": "Aligera la salsa con agua tibia, no fría, para que la mantequilla de cacahuete quede lisa."
+},
+"tempeh_tacos": {
+"n": "Tacos de tempeh ahumado con ensalada de col a la lima",
+"s": [
+"Corta la col en tiras finas si no viene rallada. Mézclala con la mitad del jugo de lima y una pizca de sal. Reserva.",
+"Desmenuza el tempeh en trocitos (de 1 cm) con los dedos.",
+"Calienta el aceite en una sartén a fuego medio-alto hasta que brille, más o menos 1 minuto. Añade el tempeh y cocina 5 minutos, removiendo, hasta que se dore.",
+"Añade el chile en polvo, el comino, la salsa de soja y {0} de agua. Remueve 2 minutos hasta que el tempeh lo absorba.",
+"Parte el aguacate, saca la pulpa a un bol y aplástala con el resto del jugo de lima y una pizca de sal.",
+"Calienta las tortillas en una sartén seca 30 segundos por lado.",
+"Rellena cada tortilla con aguacate, tempeh, ensalada de col y salsa."
+],
+"t": [
+"Hacer la ensalada de col",
+"Desmenuzar el tempeh",
+"Dorar el tempeh",
+"Sazonar el tempeh",
+"Hacer el aguacate",
+"Calentar las tortillas",
+"Rellenar y servir"
+],
+"a": "Tempeh desmenuzado con especias ahumadas, aguacate cremoso y una ensalada de col crujiente a la lima. Vegano y saciante.",
+"p": "Desmenuza el tempeh pequeño para que se dore por muchos lados."
+},
+"lentil_shepherds_pie": {
+"n": "Pastel de lentejas con puré de boniato",
+"s": [
+"Precalienta primero el horno a 200 °C. Tarda unos 10 a 15 minutos, así que prepara todo mientras tanto.",
+"Pela los boniatos y córtalos en trozos (unos 3 cm). Cúbrelos con agua fría con sal, lleva a hervor (unos 8 minutos) y cocina 15 minutos hasta que estén muy blandos.",
+"Mientras hierven, pica pequeñas la cebolla y las zanahorias (de ½ cm). Pela y pica el ajo. Enjuaga las lentejas.",
+"Calienta {0} de aceite en una sartén u olla apta para horno a fuego medio hasta que brille, más o menos 1 minuto. Cocina la cebolla y la zanahoria 6 minutos hasta que estén blandas. Añade el ajo y el pimentón 1 minuto.",
+"Añade las lentejas, media lata de tomate y el caldo. Cocina 15 minutos a fuego lento, removiendo de vez en cuando, hasta que espese. Añade los guisantes y sazona con {0} de sal y una pizca de pimienta.",
+"Mientras se cocinan las lentejas, escurre los boniatos y aplástalos con el resto del aceite y una pizca de sal.",
+"Extiende el puré sobre las lentejas (pásalas antes a una fuente si tu sartén no va al horno).",
+"Hornea 15 minutos hasta que la parte de arriba empiece a dorarse. Deja reposar 5 minutos antes de servir."
+],
+"t": [
+"Precalentar el horno",
+"Hervir los boniatos",
+"Preparar las verduras",
+"Ablandar las verduras",
+"Cocinar las lentejas",
+"Hacer el puré",
+"Cubrir con el puré",
+"Hornear"
+],
+"a": "Un relleno de lentejas rico y reconfortante bajo un esponjoso puré de boniato. Comida casera totalmente vegetal.",
+"p": "Marca el puré con un tenedor antes de hornear; las crestas quedan crujientes."
+},
+"chickpea_shawarma_bowls": {
+"n": "Bowls de shawarma de garbanzos con tahini",
+"s": [
+"Empieza por la quinoa (unos 20 minutos): enjuágala, ponla en una olla con {0} de agua y una pizca de sal y lleva a hervor (unos 4 minutos). Tapa y cocina a fuego bajo 15 minutos. Haz los siguientes pasos mientras tanto.",
+"Escurre y enjuaga los garbanzos y sécalos muy bien con un paño.",
+"Calienta el aceite en una sartén grande a fuego medio-alto hasta que brille, más o menos 1 minuto. Añade los garbanzos, el comino, el pimentón y una pizca de sal.",
+"Cocina 10 minutos, sacudiendo la sartén de vez en cuando, hasta que los garbanzos estén crujientes.",
+"Mientras tanto, bate el tahini con la mitad del jugo de limón, el ajo (pelado y rallado), una pizca de sal y {0} de agua hasta que quede liso y fluido.",
+"Corta el pepino y los tomates en cubitos (de 1 cm) y mézclalos con el resto del jugo de limón.",
+"Llena los bowls con quinoa, garbanzos y ensalada. Rocía con la salsa de tahini."
+],
+"t": [
+"Cocinar la quinoa",
+"Secar los garbanzos",
+"Sazonar los garbanzos",
+"Tostar los garbanzos",
+"Salsa de tahini",
+"Hacer la ensalada",
+"Armar los bowls"
+],
+"a": "Garbanzos especiados y crujientes sobre quinoa con una ensalada fresca y salsa cremosa de tahini. Vegano y muy saciante.",
+"p": "El tahini se espesa antes de aligerarse; sigue batiendo y añadiendo agua de cucharada en cucharada."
+},
+"vegan_chili_mac": {
+"n": "Chili mac vegano en una olla",
+"s": [
+"Pica la cebolla y el pimiento (de 1 cm). Pela y pica el ajo. Escurre y enjuaga los frijoles.",
+"Calienta el aceite en una olla grande a fuego medio hasta que brille, más o menos 1 minuto. Cocina la cebolla y el pimiento 5 minutos hasta que estén blandos.",
+"Añade el ajo, el chile en polvo y el comino. Remueve 1 minuto.",
+"Añade los tomates, el caldo, los frijoles, el maíz y {0} de sal. Lleva a hervor (unos 5 minutos).",
+"Añade la pasta seca. Cocina sin tapa 10 a 12 minutos, removiendo a menudo para que no se pegue, hasta que la pasta esté tierna.",
+"Si se espesa demasiado antes de que la pasta esté lista, añade un chorrito de agua. Deja reposar 2 minutos y sirve."
+],
+"t": [
+"Preparar las verduras",
+"Ablandar las verduras",
+"Tostar las especias",
+"Añadir todo",
+"Cocer la pasta",
+"Ajustar y reposar"
+],
+"a": "Pasta cocida directamente en un chili ahumado de frijoles. Una sola olla, reconfortante y totalmente vegana.",
+"p": "Remueve cada par de minutos; la pasta cocida en salsa tiende a pegarse al fondo."
+},
+"tofu_lettuce_wraps": {
+"n": "Rollitos de lechuga con tofu al cacahuete",
+"s": [
+"Prensa el tofu entre paños limpios 10 minutos. Mientras tanto, ralla la zanahoria y corta el pepino en bastones finos (de ½ cm). Luego desmenuza el tofu en trocitos (de 1 cm).",
+"Calienta el aceite en una sartén a fuego medio-alto hasta que brille, más o menos 1 minuto. Cocina el tofu 8 minutos, removiendo de vez en cuando, hasta que se dore.",
+"Mientras se cocina el tofu, bate la mantequilla de cacahuete, la salsa de soja, el jugo de lima, el sirope de arce y el jengibre (pelado y rallado) con {0} de agua tibia.",
+"Vierte la salsa sobre el tofu y remueve 1 minuto hasta que se cubra.",
+"Separa las hojas de lechuga romana, lávalas y sécalas.",
+"Pon el tofu en las hojas de lechuga y cubre con zanahoria y pepino."
+],
+"t": [
+"Prensar y desmenuzar el tofu",
+"Dorar el tofu",
+"Salsa de cacahuete",
+"Cubrir el tofu",
+"Preparar las verduras",
+"Rellenar y servir"
+],
+"a": "Tofu sabroso al cacahuete en hojas de lechuga crujientes. Ligero, bajo en carbohidratos y vegetal.",
+"p": "Usa las hojas interiores de la romana; tienen la mejor forma de cuenco."
+},
+"tofu_tikka": {
+"n": "Tikka masala de tofu",
+"s": [
+"Empieza por el arroz, que es lo que más tarda (unos 25 minutos): enjuágalo en un colador y ponlo en una olla con {0} de agua y una pizca de sal. Lleva a hervor a fuego alto (unos 5 minutos), tapa, baja el fuego y cocina 15 minutos. Retira del fuego y déjalo tapado 5 minutos. Haz los siguientes pasos mientras tanto.",
+"Prensa el tofu entre paños limpios 10 minutos y córtalo en cubos de 2 cm.",
+"Calienta {0} de aceite en una sartén grande a fuego medio-alto hasta que brille, más o menos 1 minuto. Fríe el tofu 8 minutos, dándole la vuelta, hasta que se dore. Pásalo a un plato.",
+"Mientras se fríe el tofu, pica la cebolla. Pela y ralla el ajo y el jengibre.",
+"Pon el resto del aceite y la cebolla en la sartén. Cocina 5 minutos a fuego medio. Añade el ajo, el jengibre y el garam masala 1 minuto.",
+"Añade los tomates y media lata de leche de coco (guarda el resto en la nevera). Cocina 8 minutos hasta que espese. Sazona con {0} de sal.",
+"Añade el tofu y las espinacas y remueve hasta que se ablanden. Sirve sobre el arroz."
+],
+"t": [
+"Cocinar el arroz",
+"Prensar y cortar el tofu",
+"Dorar el tofu",
+"Preparar los aromáticos",
+"Base de la salsa",
+"Cocinar la salsa",
+"Tofu y espinacas"
+],
+"a": "Tofu dorado en una salsa de tomate cremosa y suavemente especiada. Todo el consuelo del tikka masala, totalmente vegetal.",
+"p": "Sofríe las especias un minuto entero antes de añadir los tomates; profundiza el sabor."
+},
+"cauli_chickpea_traybake": {
+"n": "Coliflor y garbanzos asados con tahini",
+"s": [
+"Precalienta primero el horno a 220 °C. Tarda unos 10 a 15 minutos, así que prepara todo mientras tanto.",
+"Corta la coliflor en ramitos pequeños (unos 3 cm). Escurre, enjuaga y seca los garbanzos.",
+"Mezcla la coliflor y los garbanzos en una bandeja con el aceite, el pimentón, el comino y {0} de sal. Extiéndelos en una sola capa.",
+"Asa 25 minutos, dando una vuelta, hasta que la coliflor esté dorada en los bordes.",
+"Mientras se asa, bate el tahini con el jugo de limón, el ajo (pelado y rallado), una pizca de sal y {0} de agua hasta que quede liso.",
+"Mezcla las espinacas con la coliflor y los garbanzos calientes en la bandeja para que se ablanden un poco.",
+"Sirve con la salsa de tahini por encima."
+],
+"t": [
+"Precalentar el horno",
+"Coliflor y garbanzos",
+"Sazonar la bandeja",
+"Asar",
+"Salsa de tahini",
+"Ablandar las espinacas",
+"Rociar y servir"
+],
+"a": "Coliflor y garbanzos especiados y crujientes con un hilo cremoso de limón y tahini. Una bandeja, vegetal.",
+"p": "Usa dos bandejas si una queda llena; las verduras amontonadas se cuecen al vapor en vez de dorarse."
+}
+}
+}

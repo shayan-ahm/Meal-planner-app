@@ -1,0 +1,591 @@
+{
+ "chicken_enchiladas": {
+  "n": "Chicken enchiladas",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Chop the onion. Drain and rinse the beans.",
+   "Cut the chicken into small 1 cm (½ in) cubes and season with the cumin and {0} salt.",
+   "Heat the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the onion 3 minutes, then add the chicken and cook 6 to 7 minutes until no pink is left inside. Stir in the beans and {0} of the enchilada sauce and take it off the heat.",
+   "Spread about a quarter of the enchilada sauce over the bottom of a baking dish, about 20 x 20 cm (8 x 8 in).",
+   "Warm the tortillas for 20 seconds in the microwave or a dry pan so they bend without cracking.",
+   "Divide the filling between the tortillas, add a little cheddar to each and roll them up tightly. Lay them seam-side down in the dish.",
+   "Pour the rest of the sauce over, covering the ends so they don't dry out. Scatter the rest of the cheddar on top.",
+   "Bake 15 to 20 minutes until bubbling and the cheese is golden at the edges. Serve with sour cream and chopped cilantro."
+  ],
+  "t": [
+   "Heat the oven",
+   "Season the chicken",
+   "Make the filling",
+   "Sauce the dish",
+   "Warm the tortillas",
+   "Fill and roll",
+   "Cover with sauce",
+   "Bake and top"
+  ],
+  "a": "Tortillas rolled around cumin chicken and black beans, baked under red enchilada sauce and melted cheese.",
+  "p": "Cover every bit of tortilla with sauce before baking, or the edges go hard."
+ },
+ "tuscan_chicken": {
+  "n": "Creamy Tuscan chicken with pasta",
+  "s": [
+   "Bring a pot of salted water to a boil. It takes about 10 minutes, so start the next steps while it heats. Slice each chicken breast in half through the middle to make thin cutlets. Season with the Italian seasoning, {0} salt and pepper.",
+   "Peel and chop the garlic. Drain the sun-dried tomatoes and chop them roughly.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chicken 4 to 5 minutes per side until golden and 74°C (165°F) inside. Move to a plate. As soon as the water boils, add the pasta and set a timer for the time on the package (usually 8 to 11 minutes).",
+   "When the timer goes off, drain the pasta.",
+   "Turn the pan down to medium. Add the garlic and sun-dried tomatoes and stir 1 minute.",
+   "Pour in the broth and scrape up the brown bits from the pan. Add the cream and simmer 2 minutes.",
+   "Stir in the parmesan, then the spinach a handful at a time until wilted. Taste and add salt and pepper.",
+   "Slice the chicken. Toss the pasta with half the sauce, lay the chicken on top and spoon over the rest."
+  ],
+  "t": [
+   "Prep the chicken",
+   "Prep garlic and tomatoes",
+   "Sear chicken, start pasta",
+   "Drain the pasta",
+   "Sizzle garlic and tomatoes",
+   "Make the cream sauce",
+   "Add parmesan and spinach",
+   "Slice and serve"
+  ],
+  "a": "Golden chicken in a creamy garlic and parmesan sauce with sun-dried tomatoes and spinach, over pasta. Rich, easy and always a hit.",
+  "p": "Use a spoon of the oil from the sun-dried tomato jar instead of olive oil for extra flavour."
+ },
+ "beef_stroganoff": {
+  "n": "Beef stroganoff",
+  "s": [
+   "Bring a pot of salted water to a boil. It takes about 10 minutes, so start the next steps while it heats. Slice the steak across the grain into thin strips, about 1 cm (½ in) wide. Season with salt and pepper.",
+   "Slice the mushrooms about ½ cm (¼ in) thick and the onion thinly. Peel and chop the garlic.",
+   "Heat the oil in a large frying pan on high heat until the oil shimmers, about 1 minute. Sear the steak strips in one layer, 1 to 2 minutes per side, just until browned outside. Move to a plate. Do this in 2 batches if the pan is crowded.",
+   "Turn the heat to medium. Add the butter, onion and mushrooms and cook 7 to 8 minutes until the mushrooms are golden and their liquid is gone. As soon as the water boils, add the egg noodles and set a timer for the time on the package (usually 6 to 8 minutes).",
+   "Add the garlic and flour and stir 1 minute.",
+   "Slowly pour in the broth while stirring. Simmer 3 minutes until it thickens.",
+   "When the timer goes off, drain the noodles.",
+   "Turn the heat to low. Stir in the sour cream and mustard (don't let it boil, or it can split). Add the beef and its juices and warm 1 minute. Serve over the noodles with chopped parsley."
+  ],
+  "t": [
+   "Slice the steak",
+   "Prep the veggies",
+   "Sear the steak",
+   "Brown mushrooms, start noodles",
+   "Add garlic and flour",
+   "Add the broth",
+   "Drain the noodles",
+   "Finish the sauce"
+  ],
+  "a": "Tender strips of beef and golden mushrooms in a tangy sour cream sauce over egg noodles. Old-school comfort food.",
+  "p": "Sear the beef fast and hot, then take it out. It finishes in the sauce and stays tender."
+ },
+ "smash_burgers": {
+  "n": "Smash burgers with oven fries",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Cut the potatoes into 1 cm (½ in) thick fries. Toss with {0} of the oil, the paprika and {1} salt on a lined tray and spread them out. Bake 30 to 35 minutes, flipping halfway, until crisp.",
+   "Make the burger sauce: mix the mayo, ketchup and mustard with {0} chopped pickles.",
+   "Slice the tomato and onion thinly. Tear the romaine into palm-size pieces.",
+   "Divide the beef into 4 loose balls. Don't pack them tight.",
+   "When the fries have 10 minutes left, heat a large frying pan or cast-iron pan with the rest of the oil on high heat for 2 minutes. Toast the cut sides of the buns 1 minute, then set aside.",
+   "Put 2 beef balls in the pan and right away press each one flat with a sturdy spatula, about 0.5 cm (¼ in) thick. Season with salt and pepper.",
+   "Cook 2 minutes without moving, until the edges are deep brown and crispy. Scrape under, flip, put a cheddar slice on one of them and cook 1 minute more. Repeat with the other 2.",
+   "Build: sauce on both bun halves, romaine, the two patties stacked with the cheesy one on top, tomato, onion and pickles. Serve with the fries."
+  ],
+  "t": [
+   "Bake the fries",
+   "Make burger sauce",
+   "Prep the toppings",
+   "Portion the beef",
+   "Toast the buns",
+   "Smash the patties",
+   "Crisp, flip and add cheese",
+   "Build the burgers"
+  ],
+  "a": "Thin, crispy-edged beef patties smashed in a hot pan, double-stacked with cheese and burger sauce, with crunchy oven fries.",
+  "p": "Get the pan really hot and don't move the patties until the edges are dark brown. That crust is the whole point."
+ },
+ "cottage_pie": {
+  "n": "Cottage pie",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Peel the potatoes and cut into chunks (about 3 cm / 1¼ in). Cover with cold salted water, bring to a boil (about 8 minutes), then cook 15 minutes until very soft.",
+   "Meanwhile, finely chop the onion and carrots (about ½ cm / ¼ in). Peel and chop the garlic.",
+   "Brown the beef in a large oven-safe frying pan on medium-high heat for 6 minutes, breaking it up. Spoon off any extra fat.",
+   "Add the onion and carrots and cook 5 minutes until soft. Add the garlic, tomato paste and flour and stir 1 minute.",
+   "Pour in the broth and Worcestershire. Simmer 10 minutes until you have a thick gravy. Stir in the peas and season with {0} salt and a pinch of pepper.",
+   "Drain the potatoes and mash with the butter, milk and {0} salt until smooth.",
+   "Spread the mash over the beef (move it to a baking dish first if your pan can't go in the oven). Rough up the top with a fork and sprinkle with the cheddar.",
+   "Bake 15 to 20 minutes until golden on top and bubbling at the edges."
+  ],
+  "t": [
+   "Boil the potatoes",
+   "Chop the veggies",
+   "Brown the beef",
+   "Add veggies and paste",
+   "Make the gravy",
+   "Make the mash",
+   "Top with mash",
+   "Bake until golden"
+  ],
+  "a": "Rich beef and vegetable gravy under a fluffy mashed potato crust, baked until golden. The British pub classic.",
+  "p": "Rough up the mash with a fork: the ridges turn crispy and golden in the oven."
+ },
+ "skillet_lasagna": {
+  "n": "One-pan skillet lasagna",
+  "s": [
+   "Chop the onion. Peel and chop the garlic. Break the lasagna noodles (pasta) into pieces about 5 cm (2 in) long.",
+   "Brown the beef and onion in a large deep frying pan with a lid on medium-high heat for 7 minutes, breaking up the meat. Add the garlic and Italian seasoning and stir 1 minute.",
+   "Pour in the marinara, {0} water and {1} salt. Bring to a boil (about 5 minutes).",
+   "Stir in the pasta pieces and press them under the sauce. Cover and simmer on low 15 to 18 minutes, stirring every 5 minutes so nothing sticks, until the noodles are tender. Add a splash of water if it gets too thick.",
+   "Meanwhile, mix the ricotta with half the parmesan and a pinch of salt and pepper.",
+   "Drop spoonfuls of the ricotta over the top, then scatter the mozzarella and the rest of the parmesan.",
+   "Cover and cook 3 to 4 minutes until the cheese melts. Tear basil leaves over the top and serve."
+  ],
+  "t": [
+   "Prep and break noodles",
+   "Brown beef and onion",
+   "Add sauce and water",
+   "Simmer the noodles",
+   "Mix the ricotta",
+   "Add the cheeses",
+   "Melt and serve"
+  ],
+  "a": "All the layers of lasagna, meaty tomato sauce, creamy ricotta and melted mozzarella, cooked in one pan in about half an hour.",
+  "p": "Stir every few minutes while the noodles cook so they don't stick together. Any short pasta works if you can't find lasagna noodles."
+ },
+ "chili_con_carne": {
+  "n": "Classic beef chili con carne",
+  "s": [
+   "Chop the onion and pepper (about 1 cm / ½ in). Peel and chop the garlic. Drain and rinse the beans.",
+   "Brown the beef in a large pot on medium-high heat for 6 minutes, breaking it up.",
+   "Add the onion and pepper and cook 5 minutes until soft.",
+   "Add the garlic, tomato paste, chili powder, cumin, paprika and {0} salt. Stir 1 to 2 minutes until dark and fragrant.",
+   "Add the tomatoes, beans and {0} water. Bring to a bubble, then simmer on low 25 minutes with the lid slightly open, stirring now and then, until thick. While it simmers, start the rice (about 25 minutes): rinse it, put it in a pot with {1} water and a pinch of salt, bring to a boil (about 5 minutes), then cover and cook on low 15 minutes and rest 5 minutes off the heat.",
+   "Taste and add more salt or a pinch more chili powder if you like.",
+   "Serve over the rice, topped with cheddar and sour cream."
+  ],
+  "t": [
+   "Prep and start rice",
+   "Brown the beef",
+   "Soften the veggies",
+   "Toast the spices",
+   "Simmer",
+   "Season",
+   "Serve"
+  ],
+  "a": "A big pot of beefy, smoky chili with kidney beans, simmered thick and served over rice with cheese and sour cream.",
+  "p": "Toasting the spices with the tomato paste for a minute gives the chili its deep, rich flavour."
+ },
+ "carbonara": {
+  "n": "Spaghetti carbonara",
+  "s": [
+   "Bring a large pot of water to a boil with {0} salt (less than usual: the bacon and cheese are salty). It takes about 10 minutes, so start the next steps while it heats.",
+   "Cut the bacon into 1 cm (½ in) strips. Peel the garlic clove and crush it with the flat of a knife.",
+   "In a bowl, whisk 2 of the eggs plus the yolk of the third with the parmesan and {0} black pepper. Save the extra white for another day.",
+   "Cook the spaghetti (pasta) for the time on the package (usually 8 to 11 minutes).",
+   "Meanwhile, cook the bacon and garlic in a large frying pan on medium heat 6 to 8 minutes until crisp. Take out the garlic and turn off the heat.",
+   "Save a mug of the pasta water, then drain. Add the spaghetti to the bacon pan, still off the heat, and toss in the fat. Wait 1 minute so it's not scorching hot.",
+   "Pour in the egg mixture with {0} pasta water and toss quickly and constantly for 1 to 2 minutes. The heat of the pasta turns the eggs into a creamy sauce. Add more water a splash at a time if it's thick.",
+   "Serve straight away with more black pepper."
+  ],
+  "t": [
+   "Boil the water",
+   "Prep bacon and garlic",
+   "Mix eggs and cheese",
+   "Cook the spaghetti",
+   "Crisp the bacon",
+   "Toss with bacon",
+   "Make it creamy",
+   "Serve"
+  ],
+  "a": "Spaghetti in a silky sauce of egg, parmesan and black pepper with crispy bacon. No cream: just the classic method.",
+  "p": "Keep the pan off the heat when the eggs go in, or they'll scramble instead of turning creamy."
+ },
+ "honey_garlic_pork_chops": {
+  "n": "Honey garlic pork chops with mash",
+  "s": [
+   "Peel the potatoes and cut into chunks (about 3 cm / 1¼ in). Cover with cold salted water, bring to a boil (about 8 minutes), then cook 15 minutes until soft. Do the next steps while they cook.",
+   "Pat the pork chops dry and season both sides with salt and pepper. Mix the honey, soy sauce and {0} water in a cup. Peel and chop the garlic. Trim the green beans.",
+   "Heat the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chops 4 to 5 minutes per side until golden and 63°C (145°F) inside. Move to a plate to rest.",
+   "Add the green beans to the potato pot for the last 4 minutes, then lift them out with a slotted spoon.",
+   "Turn the pan down to medium. Add {0} of the butter and the garlic and stir 30 seconds. Pour in the honey mixture and bubble 1 to 2 minutes until syrupy.",
+   "Put the chops and their juices back in the pan and turn them to coat in the glaze.",
+   "Drain the potatoes and mash with the rest of the butter, the milk and {0} salt.",
+   "Serve the chops with the mash and green beans, with the glaze spooned over."
+  ],
+  "t": [
+   "Boil the potatoes",
+   "Prep everything",
+   "Sear the chops",
+   "Cook the green beans",
+   "Make the glaze",
+   "Glaze the chops",
+   "Make the mash",
+   "Serve"
+  ],
+  "a": "Juicy pan-seared pork chops in a sticky honey garlic glaze, with creamy mash and green beans.",
+  "p": "Pork is safe and juicy at 63°C (145°F). A little pink in the middle is fine."
+ },
+ "shrimp_pad_thai": {
+  "n": "Shrimp pad thai",
+  "s": [
+   "Soak the noodles in hot (not boiling) water for 8 to 10 minutes until bendy but still a little firm; they finish cooking in the pan. Do the next steps while they soak, then drain.",
+   "While they soak, make the pad thai sauce: mix the tamarind paste, fish sauce, brown sugar and {0} water.",
+   "Peel and chop the garlic. Cut the green onions into 3 cm (1 in) lengths. Roughly chop the peanuts and cut the lime into wedges.",
+   "Heat {0} of the oil in a large frying pan or wok on high heat until the oil shimmers, about 1 minute. Cook the shrimp 1 minute per side until pink. Move to a plate.",
+   "Add the rest of the oil and the garlic and stir 20 seconds. Push to one side, crack in the eggs and scramble until just set.",
+   "Add the noodles and the sauce and toss with tongs for 2 to 3 minutes until the noodles are soft and the sauce is soaked up. Add a splash of water if they stick.",
+   "Add the shrimp, bean sprouts and green onions and toss 1 minute.",
+   "Serve topped with the peanuts, with lime wedges to squeeze over."
+  ],
+  "t": [
+   "Soak the noodles",
+   "Mix the sauce",
+   "Prep the toppings",
+   "Cook the shrimp",
+   "Scramble the eggs",
+   "Toss the noodles",
+   "Add shrimp and sprouts",
+   "Top and serve"
+  ],
+  "a": "Chewy rice noodles with shrimp, egg and bean sprouts in a sweet, sour and salty tamarind sauce, topped with peanuts and lime.",
+  "p": "Under-soak the noodles. They keep softening in the pan, and over-soaked noodles turn mushy."
+ },
+ "fish_and_chips": {
+  "n": "Air fryer fish and chips",
+  "s": [
+   "Cut the potatoes into 1 cm (½ in) thick chips. Rinse, then pat them really dry and toss with {0} of the oil and {1} salt.",
+   "Air fry the chips at 200°C (400°F) for 18 to 20 minutes, shaking twice, until golden. Tip them into a bowl.",
+   "While the chips cook, pat the cod dry, cut it into 4 pieces and season with a pinch of salt.",
+   "Set up 3 plates: the flour, the egg beaten with a fork, and the breadcrumbs mixed with the paprika. Coat each piece of fish in flour, then egg, then press it firmly into the breadcrumbs.",
+   "Brush the basket and the fish with the rest of the oil. Air fry at 200°C (400°F) for 10 to 12 minutes, flipping halfway, until golden and the fish flakes easily. Add the chips back for the last 2 minutes to crisp up again.",
+   "Meanwhile, cook the peas 3 minutes in a small pot of boiling water, drain and mash roughly with a fork, with a pinch of salt and pepper.",
+   "Make the tartar sauce: finely chop the pickles and mix with the mayo and a squeeze of lemon.",
+   "Serve the fish and chips with the mushy peas, tartar sauce and the rest of the lemon cut into wedges."
+  ],
+  "t": [
+   "Prep the chips",
+   "Air fry the chips",
+   "Prep the cod",
+   "Bread the fish",
+   "Air fry the fish",
+   "Make mushy peas",
+   "Make tartar sauce",
+   "Serve"
+  ],
+  "a": "Crunchy golden cod and chips made in the air fryer, with homemade tartar sauce and mushy peas. The chip-shop classic without the deep fryer.",
+  "p": "Dry the chips really well after rinsing. Wet potatoes steam instead of crisping."
+ },
+ "mac_and_cheese": {
+  "n": "Classic mac and cheese",
+  "s": [
+   "Bring a pot of salted water to a boil. It takes about 10 minutes, so start the next steps while it heats. Cut the broccoli into small florets (about 3 cm / 1 in). Cook the macaroni (pasta) for the time on the package (usually 8 to 10 minutes), adding the broccoli florets for the last 3 minutes. Drain.",
+   "Meanwhile, melt {0} of the butter in a small frying pan on medium heat. Add the breadcrumbs and paprika and stir 2 to 3 minutes until golden. Tip into a bowl.",
+   "In the empty pot, melt the rest of the butter on medium heat. Whisk in the flour and cook 1 minute.",
+   "Slowly whisk in the milk, a little at a time, until smooth. Simmer 3 to 4 minutes, whisking, until it coats a spoon.",
+   "Turn the heat to low. Stir in the mustard and the cheddar until melted and smooth. Season with a pinch of salt and pepper.",
+   "Stir in the macaroni and broccoli until coated.",
+   "Serve topped with the crispy breadcrumbs."
+  ],
+  "t": [
+   "Cook pasta and broccoli",
+   "Toast the breadcrumbs",
+   "Start the sauce",
+   "Add the milk",
+   "Melt in the cheese",
+   "Stir in the pasta",
+   "Top and serve"
+  ],
+  "a": "Creamy, cheesy macaroni made from scratch in one pot, with broccoli stirred through and a crispy golden breadcrumb topping.",
+  "p": "Add the cheese on low heat and stir gently, so the sauce stays smooth instead of grainy."
+ },
+ "tomato_soup_grilled_cheese": {
+  "n": "Tomato soup with grilled cheese",
+  "s": [
+   "Chop the onion. Peel and chop the garlic.",
+   "Melt {0} of the butter in a pot on medium heat. Cook the onion 6 minutes until soft. Add the garlic and stir 1 minute.",
+   "Add the tomatoes, broth and {0} salt. Simmer 15 minutes.",
+   "Blend until smooth with a stick blender (or carefully in a blender with the lid vented). Stir in the cream and most of the basil leaves. Taste and add salt and pepper.",
+   "Meanwhile, butter one side of each bread slice with the rest of the butter. Put 2 slices butter-side down in a frying pan, top each with 2 cheddar slices, and close with the other bread, butter-side up.",
+   "Cook on medium-low heat 3 to 4 minutes per side, pressing gently, until golden and the cheese has melted.",
+   "Cut the sandwiches in half and serve with the soup, topped with the rest of the basil."
+  ],
+  "t": [
+   "Prep onion and garlic",
+   "Soften the onion",
+   "Simmer the soup",
+   "Blend smooth",
+   "Build the sandwiches",
+   "Grill until golden",
+   "Serve"
+  ],
+  "a": "Silky homemade tomato soup with a buttery, golden grilled cheese for dipping. The ultimate cozy dinner.",
+  "p": "Cook the sandwiches low and slow so the cheese melts before the bread gets too dark."
+ },
+ "margherita_pizza": {
+  "n": "Margherita flatbread pizzas",
+  "s": [
+   "Heat the oven to 230°C (450°F) with a baking tray inside so it gets hot (about 15 minutes). Do the prep while it heats.",
+   "Slice the tomato thinly. Tear the mozzarella into small pieces (about 2 cm / ¾ in) and pat dry with a paper towel.",
+   "Spread the marinara over each naan, leaving a small border.",
+   "Scatter over the mozzarella and tomato slices. Drizzle with {0} of the oil each and add a pinch of salt.",
+   "Put the naan on the hot tray and bake 8 to 10 minutes until the cheese is melted and bubbling and the edges are crisp.",
+   "Meanwhile, cut the romaine into strips about 2 cm (¾ in) wide and toss with the rest of the oil, a squeeze of lemon and a pinch of salt.",
+   "Top the pizzas with fresh basil leaves, cut into slices and serve with the salad."
+  ],
+  "t": [
+   "Heat the oven",
+   "Prep the toppings",
+   "Sauce the naan",
+   "Add the toppings",
+   "Bake",
+   "Make the salad",
+   "Top and serve"
+  ],
+  "a": "Crisp flatbread pizzas with tomato sauce, melting fresh mozzarella and basil, ready in 20 minutes, with a simple green salad.",
+  "p": "Pat the fresh mozzarella dry first, or the pizza gets watery."
+ },
+ "minestrone": {
+  "n": "Minestrone soup",
+  "s": [
+   "Chop the onion, carrots and celery into small pieces (about 1 cm / ½ in). Peel and chop the garlic. Cut the zucchini into small cubes (about 1 cm / ½ in). Drain and rinse the beans.",
+   "Heat the oil in a large pot on medium heat until the oil shimmers, about 1 minute. Cook the onion, carrots and celery 8 minutes until starting to soften.",
+   "Add the garlic and Italian seasoning and stir 1 minute.",
+   "Add the tomatoes, broth and {0} salt. Bring to a boil (about 5 minutes), then simmer 10 minutes.",
+   "Add the zucchini, beans and small pasta. Simmer 10 minutes, stirring now and then, until the pasta is tender. Add a splash of water if it's too thick.",
+   "Stir in the spinach until wilted. Taste and add salt and pepper, then serve."
+  ],
+  "t": [
+   "Chop the veggies",
+   "Soften the veggies",
+   "Add garlic and herbs",
+   "Simmer the broth",
+   "Add beans and pasta",
+   "Add spinach and serve"
+  ],
+  "a": "A hearty Italian vegetable soup with white beans and little pasta in a tomato broth. Fully vegan, and even better the next day.",
+  "p": "Making it ahead? Cook the pasta separately and add it to each bowl, so it doesn't soak up all the broth."
+ },
+ "green_curry": {
+  "n": "Thai green curry with tofu and vegetables",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Drain the tofu, press it dry with a clean towel and cut into 2 cm (¾ in) cubes.",
+   "Slice the pepper into strips about 1 cm (½ in) wide. Cut the zucchini into half-moons about 1 cm (½ in) thick. Trim the green beans and cut them in half.",
+   "Heat the oil in a large deep pan on medium-high heat until the oil shimmers, about 1 minute. Fry the tofu 6 to 8 minutes, turning, until golden. Move to a plate.",
+   "Turn the heat to medium. Add the curry paste and stir 1 minute until fragrant, then stir in a splash of the coconut milk.",
+   "Pour in the rest of the coconut milk and the broth, and add the sugar and soy sauce. Bring to a gentle simmer (about 3 minutes).",
+   "Add the green beans and cook 3 minutes, then the pepper and zucchini for 3 to 4 minutes until just tender.",
+   "Put the tofu back in, squeeze in half the lime and stir in the basil leaves. Taste, adding more soy for salt or lime for sour. Serve over the rice with lime wedges."
+  ],
+  "t": [
+   "Cook the rice",
+   "Press and cube the tofu",
+   "Prep the veggies",
+   "Crisp the tofu",
+   "Fry the curry paste",
+   "Add coconut milk",
+   "Cook the veggies",
+   "Finish and serve"
+  ],
+  "a": "Golden tofu and crisp vegetables in a fragrant green coconut curry, served over rice. Fully vegan, ready in 30 minutes.",
+  "p": "Check the curry paste label: most supermarket brands are vegan, but some contain shrimp paste."
+ },
+ "hot_honey_beef_bowl": {
+  "n": "Hot honey beef and sweet potato bowls with cottage cheese",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Scrub the sweet potatoes (no need to peel) and cut them into 2 cm (¾ in) cubes.",
+   "Toss the sweet potatoes on a lined tray with half the oil, the paprika and a pinch of salt. Roast 25 minutes, flipping halfway, until browned at the edges and soft inside.",
+   "Meanwhile, mince the garlic and slice the green onions.",
+   "Heat the rest of the oil in a pan on medium-high for 1 minute. Add the beef and break it up. Cook 6 to 8 minutes until browned and any liquid has cooked off.",
+   "Stir in the garlic, cumin and a good pinch of salt and pepper. Cook 1 minute more.",
+   "Make the hot honey: warm the honey with the chili flakes for 20 seconds in the microwave (or a small pot), then stir. Use less chili if you don't like heat.",
+   "Cut the avocado into small cubes (about 1 cm / ½ in).",
+   "Build the bowls: sweet potatoes, beef, a big spoon of cottage cheese and the avocado. Drizzle with the hot honey and scatter over the green onions."
+  ],
+  "t": [
+   "Heat oven, cut potatoes",
+   "Roast the sweet potatoes",
+   "Prep garlic and onions",
+   "Brown the beef",
+   "Season the beef",
+   "Make hot honey",
+   "Dice the avocado",
+   "Build the bowls"
+  ],
+  "a": "The bowl that took over social media: crispy sweet potato, savoury beef and cool cottage cheese under a drizzle of sweet-spicy hot honey. Big on protein, easy to love.",
+  "p": "It makes a great meal prep: keep the beef and potatoes together, and add the cottage cheese, avocado and hot honey when you eat."
+ },
+ "turkish_pasta": {
+  "n": "Turkish-style pasta with garlic yogurt and spiced beef",
+  "s": [
+   "Bring a large pot of salted water to a boil. It takes about 10 minutes, so start the next steps while it heats. Mince the garlic and finely chop the onion and parsley.",
+   "Stir the yogurt with a third of the garlic, a squeeze of lemon and a pinch of salt. Leave it on the counter so it isn't fridge-cold when you serve.",
+   "When the water boils, cook the pasta until just tender (usually 8 to 11 minutes; check the package). Save a mug of pasta water, then drain.",
+   "Meanwhile, heat the oil in a pan on medium-high for 1 minute. Cook the onion 3 minutes, then add the beef and break it up. Cook 6 minutes until browned.",
+   "Stir in the rest of the garlic, the tomato paste, cumin and half the paprika. Cook 1 minute, then add a splash of pasta water to make it saucy. Season with {0} salt and a pinch of pepper.",
+   "Melt the butter in a small pan (or the microwave) with the chili flakes and the rest of the paprika until it sizzles and turns red.",
+   "Toss the pasta with a splash of pasta water. Spread the garlic yogurt in shallow bowls, pile the pasta on top, then the beef. Drizzle with the chili butter and finish with parsley."
+  ],
+  "t": [
+   "Prep and boil water",
+   "Make garlic yogurt",
+   "Cook the pasta",
+   "Brown the beef",
+   "Season and sauce",
+   "Make chili butter",
+   "Layer and serve"
+  ],
+  "a": "Inspired by Turkish manti: pasta on a bed of cool garlic yogurt with spiced beef and sizzling red chili butter. A viral favourite with serious protein.",
+  "p": "Short pasta like farfalle or shells catches the yogurt and butter best."
+ },
+ "cottage_cheese_pasta": {
+  "n": "Creamy cottage cheese pasta with chicken and spinach",
+  "s": [
+   "Bring a pot of salted water to a boil. It takes about 10 minutes, so start the next steps while it heats. Cut the chicken into bite-size pieces (about 2.5 cm / 1 in) and season with the Italian seasoning, salt and pepper. Mince the garlic and dice the tomato.",
+   "Blend the cottage cheese, parmesan, half the garlic and a squeeze of lemon until completely smooth, about 1 minute. A stick blender works too.",
+   "When the water boils, cook the pasta until just tender (usually 8 to 11 minutes; check the package). Save a mug of pasta water, then drain.",
+   "Meanwhile, heat the oil in a large pan on medium-high until the oil shimmers, about 1 minute. Cook the chicken 6 to 7 minutes until golden with no pink inside, or 74°C (165°F).",
+   "Add the rest of the garlic and the tomato and cook 1 minute. Add the spinach and stir until it wilts.",
+   "Turn the heat to low. Add the pasta and the cottage cheese sauce with a splash of pasta water and toss for 1 minute until creamy. Don't let it boil, or the sauce can turn grainy.",
+   "Taste for salt, add more lemon if you like, and serve with extra parmesan."
+  ],
+  "t": [
+   "Prep and boil water",
+   "Blend the sauce",
+   "Cook the pasta",
+   "Cook the chicken",
+   "Add tomato and spinach",
+   "Toss it creamy",
+   "Season and serve"
+  ],
+  "a": "A silky, alfredo-style sauce made from blended cottage cheese: all the creaminess with far more protein and a fraction of the fat.",
+  "p": "2% or full-fat cottage cheese blends silkiest. Keep the heat low once the sauce goes in."
+ },
+ "cabbage_roll_skillet": {
+  "n": "Unstuffed cabbage roll skillet",
+  "s": [
+   "Chop the onion and mince the garlic. If your cabbage isn't already shredded, slice it thinly.",
+   "Heat the oil in a large deep pan on medium-high until the oil shimmers, about 1 minute. Add the beef and onion and cook 6 to 8 minutes, breaking it up, until browned.",
+   "Stir in the garlic, paprika and tomato paste and cook 1 minute.",
+   "Add the cabbage with a good pinch of salt. Stir 3 to 4 minutes until it starts to wilt.",
+   "Pour in the crushed tomatoes and broth. Cover and simmer 10 to 12 minutes, stirring once or twice, until the cabbage is tender.",
+   "Uncover and simmer 2 more minutes if it looks watery. Taste and add salt and pepper if needed.",
+   "Serve topped with a spoon of yogurt and chopped parsley."
+  ],
+  "t": [
+   "Prep the veg",
+   "Brown beef and onion",
+   "Add the flavour",
+   "Wilt the cabbage",
+   "Simmer",
+   "Season",
+   "Top and serve"
+  ],
+  "a": "All the cosy flavour of cabbage rolls without any rolling: beef, cabbage and paprika tomato sauce in one pan. Low carb, high protein and very budget-friendly.",
+  "p": "It tastes even better the next day. Add a scoop of cooked rice if you want it heartier."
+ },
+ "dumpling_bake": {
+  "n": "Dumpling bake with broccoli and edamame",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Peel and grate the ginger and garlic, and slice the green onions.",
+   "In a baking dish (about 23 x 33 cm / 9 x 13 in), stir together the broth, soy sauce, sesame oil, ginger and garlic.",
+   "Add the broccoli and edamame and stir to coat.",
+   "Lay the frozen dumplings on top in a single layer, flat side down. No need to thaw them.",
+   "Cover tightly with foil and bake 15 minutes.",
+   "Uncover and bake 10 to 12 minutes more, until the dumpling tops are golden with crunchy edges and the filling is piping hot.",
+   "Spoon over the chili crisp, scatter the green onions and serve straight from the dish."
+  ],
+  "t": [
+   "Heat oven, prep",
+   "Mix the broth",
+   "Add the veg",
+   "Add dumplings",
+   "Bake covered",
+   "Uncover and crisp up",
+   "Top and serve"
+  ],
+  "a": "The viral dumpling bake: frozen dumplings baked over vegetables in a gingery broth until golden on top and juicy underneath. Almost no prep.",
+  "p": "Any frozen dumplings work, including veggie ones. Pick ones with 8 g of protein or more per serving for a fuller meal."
+ },
+ "salmon_rice_bowl": {
+  "n": "Salmon rice bowl with kimchi and avocado",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks. When it's done, fluff it and stir in the rice vinegar.",
+   "Pat the salmon dry, brush it with {0} of the soy sauce and season with pepper.",
+   "Heat a non-stick pan on medium-high for 1 to 2 minutes. Cook the salmon skin side down 4 minutes, then flip and cook 3 to 4 minutes until it flakes easily.",
+   "Stir the mayonnaise and gochujang together for a quick spicy mayo.",
+   "Slice the cucumber and avocado thinly (about ½ cm / ¼ in).",
+   "Flake the salmon into the warm rice with the rest of the soy sauce and stir gently.",
+   "Top with kimchi, cucumber, avocado and a swirl of spicy mayo. Scoop each bite up with the seaweed sheets."
+  ],
+  "t": [
+   "Cook the rice",
+   "Season the salmon",
+   "Cook the salmon",
+   "Make spicy mayo",
+   "Slice the veg",
+   "Flake it into rice",
+   "Top and serve"
+  ],
+  "a": "The salmon rice bowl that went viral: flaked salmon on seasoned rice with tangy kimchi, creamy avocado and spicy mayo, eaten with crispy seaweed.",
+  "p": "Kimchi is fermented, so it's good for your gut. Leftover rice and salmon work great here: just warm them first."
+ },
+ "egg_bites": {
+  "n": "Cottage cheese egg bites with spinach and pepper",
+  "s": [
+   "Heat the oven to 160°C (325°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Grease 10 cups of a muffin tin well (silicone works best).",
+   "Finely chop the spinach, pepper and green onion.",
+   "Blend the eggs and cottage cheese with a pinch of salt and pepper until smooth and frothy. No blender? Whisk hard: they'll just be a little less silky.",
+   "Divide the vegetables and cheddar between the muffin cups, then pour in the egg mixture until each is about three-quarters full.",
+   "Set the tin in a larger roasting pan and pour hot water around it to come 1 cm (½ in) up the sides. This keeps them soft and custardy.",
+   "Bake 22 to 25 minutes until just set in the middle. Rest 5 minutes, then run a knife around each one to lift it out.",
+   "Eat warm, or cool and keep in the fridge up to 4 days. Reheat 30 seconds in the microwave."
+  ],
+  "t": [
+   "Heat the oven",
+   "Chop the veg",
+   "Blend the eggs",
+   "Fill the cups",
+   "Add a water bath",
+   "Bake",
+   "Eat or store"
+  ],
+  "a": "Soft, custardy coffee-shop-style egg bites made with cottage cheese. High protein, low carb and perfect for grab-and-go breakfasts all week.",
+  "p": "Don't skip the water bath: it's the secret to the silky texture."
+ },
+ "chia_protein_oats": {
+  "n": "Protein overnight oats with chia and berries",
+  "s": [
+   "In two jars, stir together the oats, chia seeds, milk, yogurt and maple syrup until there are no dry clumps.",
+   "Let it sit 5 minutes, then stir again. This stops the chia seeds from clumping.",
+   "Cover and chill overnight, or at least 4 hours.",
+   "In the morning, stir, loosen with a splash of milk if it's too thick, and top with the berries."
+  ],
+  "t": [
+   "Mix the jars",
+   "Stir again",
+   "Chill overnight",
+   "Top and enjoy"
+  ],
+  "a": "Creamy overnight oats with Greek yogurt and chia seeds: around 25 g of protein and plenty of fibre to keep you full until lunch.",
+  "p": "Frozen berries work great: add them the night before and they thaw into a juicy topping."
+ },
+ "steak_chimichurri": {
+  "n": "Steak with chimichurri and garlicky broccolini",
+  "s": [
+   "Take the steak out of the fridge 15 minutes before cooking. Pat it dry and season well with salt and pepper.",
+   "Make the chimichurri: finely chop the parsley and {0} of garlic. Stir with {1} of the oil, the vinegar, chili flakes and a pinch of salt. Let it sit while you cook.",
+   "Heat {0} oil in a heavy pan on high until it just starts to smoke, about 2 minutes. Sear the steak 3 to 4 minutes a side for medium-rare, or longer if you like it more done.",
+   "Move the steak to a board and let it rest 5 minutes.",
+   "While the steak rests, trim the broccolini and slice the last garlic clove. Turn the heat to medium, add the rest of the oil, the garlic and the broccolini with {0} water. Cover and cook 3 minutes, then uncover and cook 2 more until tender and lightly charred.",
+   "Squeeze the lemon over the broccolini and season with a pinch of salt.",
+   "Slice the steak across the grain and serve with the broccolini and plenty of chimichurri spooned over."
+  ],
+  "t": [
+   "Season the steak",
+   "Make chimichurri",
+   "Sear the steak",
+   "Rest",
+   "Cook the broccolini",
+   "Add lemon",
+   "Slice and serve"
+  ],
+  "a": "Juicy seared steak with a bright, garlicky herb sauce and tender-crisp broccolini. Restaurant flavour, keto-friendly and done in 25 minutes.",
+  "p": "A thermometer takes the guesswork out: 54°C (130°F) for medium-rare, 60°C (140°F) for medium."
+ }
+}
