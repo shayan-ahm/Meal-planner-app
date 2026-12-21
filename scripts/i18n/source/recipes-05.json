@@ -1,0 +1,581 @@
+{
+ "creamy_garlic_chicken": {
+  "n": "Creamy garlic chicken with spinach",
+  "s": [
+   "Peel and chop the garlic. Pat the chicken dry and season both sides with salt and pepper.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chicken 6 minutes per side until golden.",
+   "Check the chicken: no pink inside, or 74°C (165°F). Move it to a plate.",
+   "Turn the heat to medium. Add the butter and the chopped garlic and stir 30 seconds.",
+   "Pour in the cream and simmer 2 minutes. Stir in the parmesan.",
+   "Add the spinach a handful at a time until wilted. Put the chicken back in and spoon the sauce over."
+  ],
+  "t": [
+   "Season the chicken",
+   "Sear the chicken",
+   "Check the chicken",
+   "Sizzle the garlic",
+   "Add cream and cheese",
+   "Add spinach and chicken"
+  ],
+  "a": "Juicy chicken thighs in a rich garlic parmesan cream with lots of spinach. Keto and ready in 25 minutes.",
+  "p": "Don't move the chicken for the first 5 minutes; that's how you get a golden crust."
+ },
+ "pesto_salmon_zucchini": {
+  "n": "Pesto salmon with roasted zucchini",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut the zucchini into half-moons about 1 cm (½ in) thick. Toss on a baking tray with the oil and a pinch of salt. Roast 10 minutes.",
+   "Pat the salmon dry, season with salt and pepper and spread the pesto on top.",
+   "Put the salmon on the tray with the zucchini and roast 12 to 14 minutes until it flakes easily.",
+   "Squeeze lemon over everything and serve."
+  ],
+  "t": [
+   "Heat the oven",
+   "Season the zucchini",
+   "Top salmon with pesto",
+   "Roast",
+   "Add lemon and serve"
+  ],
+  "a": "Salmon baked under a layer of basil pesto, with tender roasted zucchini. Five ingredients, one tray, keto.",
+  "p": "Salmon is done when it flakes easily with a fork in the thickest part."
+ },
+ "burger_salad": {
+  "n": "Bacon cheeseburger salad",
+  "s": [
+   "Cook the bacon in a frying pan on medium heat 6 to 8 minutes until crisp. Move to paper towel, then chop.",
+   "Pour off most of the bacon fat. Turn the heat to medium-high and add the beef with {0} salt and pepper.",
+   "Cook 6 to 7 minutes, breaking it up, until browned with no pink left.",
+   "While the beef cooks, cut the romaine into strips about 2 cm (¾ in) wide. Cut the tomato and cucumber into small cubes (about 1 cm / ½ in).",
+   "Mix the mayo with {0} water, the paprika, a squeeze of lemon and a pinch of pepper. It tastes like burger sauce.",
+   "Pile the lettuce, tomato and cucumber in bowls. Top with the beef, bacon and cheese and drizzle the dressing over."
+  ],
+  "t": [
+   "Crisp the bacon",
+   "Start the beef",
+   "Brown the beef",
+   "Chop the salad",
+   "Make the sauce",
+   "Build the bowls"
+  ],
+  "a": "Everything you love about a bacon cheeseburger, in a crunchy salad bowl. Keto and very filling.",
+  "p": "Add a chopped pickle or a squeeze of mustard to the dressing for a true burger taste."
+ },
+ "garlic_shrimp_zucchini": {
+  "n": "Garlic butter shrimp with zucchini",
+  "s": [
+   "Pat the shrimp dry and toss with the paprika and a pinch of salt.",
+   "Cut the zucchini into half-moons about 1 cm (½ in) thick. Peel and chop the garlic.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the zucchini 4 minutes until golden in spots. Move to a plate.",
+   "Add the butter and the shrimp. Cook 2 minutes per side until pink and curled.",
+   "Add the garlic and stir 30 seconds. Put the zucchini back in.",
+   "Squeeze in the lemon juice, toss and serve right away."
+  ],
+  "t": [
+   "Season the shrimp",
+   "Prep zucchini and garlic",
+   "Brown the zucchini",
+   "Cook the shrimp",
+   "Add the garlic",
+   "Add lemon and serve"
+  ],
+  "a": "Juicy shrimp and golden zucchini in a lemony garlic butter. Keto and done in 15 minutes.",
+  "p": "Shrimp cook fast: take them off as soon as they turn pink and curl into a C."
+ },
+ "pork_mushroom_cream": {
+  "n": "Pork medallions in creamy mushroom sauce",
+  "s": [
+   "Cut the pork into rounds about 2 cm (¾ in) thick. Press each one a little flatter with your palm and season with salt and pepper.",
+   "Bring a pot of salted water to a boil for the green beans (about 8 minutes). While it heats, trim the green beans, slice the mushrooms about ½ cm (¼ in) thick, and peel and chop the garlic.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the pork 3 minutes per side until golden and 63°C (145°F) inside. Move to a plate.",
+   "When the water boils, cook the green beans 4 minutes and drain. add the butter and the mushrooms. Cook 6 minutes until golden. Add the garlic for 30 seconds.",
+   "Pour in the cream and simmer 2 minutes until it thickens a little. Season with {0} salt and a pinch of pepper.",
+   "Put the pork back in to warm through. Serve with the green beans."
+  ],
+  "t": [
+   "Cut the pork",
+   "Heat the water and prep",
+   "Sear the pork",
+   "Brown the mushrooms",
+   "Add the cream",
+   "Warm and serve"
+  ],
+  "a": "Tender pork in a silky mushroom cream sauce, with crisp green beans. Keto and feels like a restaurant meal.",
+  "p": "A little pink in the middle is fine for pork at 63°C (145°F) and keeps it juicy."
+ },
+ "egg_roll_bowl": {
+  "n": "Egg roll in a bowl",
+  "s": [
+   "Peel and grate the garlic and ginger. Grate the carrot. Slice the green onions. Thinly slice the cabbage if it isn't already shredded.",
+   "Heat a large frying pan on medium-high heat for 1 to 2 minutes. Add the pork and cook 6 to 7 minutes, breaking it up, until browned with no pink left.",
+   "Add the garlic and ginger and stir 1 minute.",
+   "Add the cabbage and carrot. Stir-fry 4 to 5 minutes until the cabbage is soft but still a bit crunchy.",
+   "Stir in the soy sauce and sesame oil.",
+   "Top with the green onions and serve."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Brown the pork",
+   "Add garlic and ginger",
+   "Stir-fry the cabbage",
+   "Season",
+   "Top and serve"
+  ],
+  "a": "All the savoury filling of an egg roll, stir-fried in one pan, no wrapper. Keto and ready in 20 minutes.",
+  "p": "Use a bag of coleslaw mix to skip all the chopping."
+ },
+ "butter_chicken": {
+  "n": "Easy butter chicken",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Cut the chicken into bite-size pieces (about 2.5 cm / 1 in). Toss with {0} garam masala and {1} salt.",
+   "Chop the onion finely. Peel and grate the garlic and ginger.",
+   "Melt {0} butter in a large frying pan on medium-high heat until it foams, about 1 minute. Brown the chicken 5 minutes, turning. Move it to a plate (it finishes cooking later).",
+   "Turn the heat to medium. Add the rest of the butter and the onion. Cook 6 minutes until soft and golden.",
+   "Add the garlic, ginger, the rest of the garam masala and the chili powder. Stir 1 minute.",
+   "Pour in the tomatoes and {0} salt. Simmer 8 minutes, stirring now and then, until thick.",
+   "Put the chicken back and simmer 6 minutes until cooked through: no pink inside, or 74°C (165°F).",
+   "Turn off the heat and stir in the cream. Taste and add salt if needed. Serve over rice with cilantro on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Season the chicken",
+   "Prep the aromatics",
+   "Brown the chicken",
+   "Soften the onion",
+   "Toast the spices",
+   "Simmer the sauce",
+   "Finish the chicken",
+   "Stir in the cream"
+  ],
+  "a": "Tender chicken in a rich, buttery tomato sauce with a little cream. Mild, cosy and loved by everyone.",
+  "p": "Let the onions get properly golden; that sweetness is the secret to a deep sauce."
+ },
+ "aloo_gobi": {
+  "n": "Aloo gobi with chickpeas",
+  "s": [
+   "Peel the potatoes and cut them into 2 cm (¾ in) cubes. Cut the cauliflower into small florets (about 3 cm / 1 in). Drain and rinse the chickpeas.",
+   "Chop the onion and tomato (about 1 cm / ½ in). Peel and grate the garlic and ginger.",
+   "Heat the oil in a large pan with a lid on medium heat until the oil shimmers, about 1 minute. Add the cumin and stir 30 seconds until it smells toasty.",
+   "Add the onion and cook 5 minutes until soft. Add the garlic, ginger and garam masala and stir 1 minute.",
+   "Add the potatoes, cauliflower, tomato, {0} salt and {1} water. Stir well, cover and cook on medium-low 15 minutes, stirring twice.",
+   "Add the chickpeas and peas. Cover and cook 5 more minutes until the potatoes are soft when poked with a fork.",
+   "Taste and add salt if needed. Warm the pitas in a dry pan (about 30 seconds per side) and serve with cilantro on top."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Prep the aromatics",
+   "Toast the cumin",
+   "Add onion and spices",
+   "Steam the veggies",
+   "Add chickpeas and peas",
+   "Season and serve"
+  ],
+  "a": "Potatoes and cauliflower cooked with cumin, ginger and warm spices, with chickpeas for protein. A classic Indian home dish, fully vegan.",
+  "p": "Keep the lid on; the veg cooks in its own steam and soaks up the spices."
+ },
+ "palak_paneer": {
+  "n": "Palak paneer (spinach and paneer curry)",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Cut the paneer into 2 cm (¾ in) cubes. Chop the onion and tomato (about 1 cm / ½ in). Peel and grate the garlic and ginger.",
+   "Heat {0} oil in a large pan on medium-high heat until the oil shimmers, about 1 minute. Fry the paneer 4 minutes, turning, until golden on a few sides. Move to a plate.",
+   "Add the rest of the oil and the onion. Cook 6 minutes on medium heat until soft.",
+   "Add the garlic, ginger, cumin and garam masala. Stir 1 minute. Add the tomato and cook 3 minutes until soft.",
+   "Add the spinach a handful at a time with {0} water, stirring until it all wilts.",
+   "Mash the spinach with a potato masher, or blend it smooth with a stick blender if you have one.",
+   "Stir in the cream, the paneer and {0} salt. Heat 2 minutes. Taste, add salt if needed, and serve with rice."
+  ],
+  "t": [
+   "Cook the rice",
+   "Prep everything",
+   "Brown the paneer",
+   "Soften the onion",
+   "Add spices and tomato",
+   "Wilt the spinach",
+   "Make it smooth",
+   "Finish with cream"
+  ],
+  "a": "Golden paneer cubes in a silky, garlicky spinach sauce. A vegetarian Indian favourite that's packed with greens.",
+  "p": "Paneer is mild and doesn't melt, so fry it until golden for the best flavour."
+ },
+ "swedish_meatballs": {
+  "n": "Swedish-style turkey meatballs with mash",
+  "s": [
+   "Peel the potatoes and cut them into chunks (about 3 cm / 1¼ in). Put them in a pot of cold salted water, bring to a boil (about 8 minutes), then cook 15 minutes until very soft. Do the next steps while they cook.",
+   "Grate the onion. Mix the turkey, breadcrumbs, egg, onion and {0} salt in a bowl. Roll into walnut-size balls (about 3 cm / 1¼ in) with wet hands. Wash your hands. Trim the green beans.",
+   "Melt {0} butter in a large frying pan on medium heat. Cook the meatballs 10 to 12 minutes, turning, until browned all over and no pink inside, or 74°C (165°F).",
+   "Move the meatballs to a plate. Pour the broth and soy sauce into the pan and scrape up the brown bits. Let it bubble 3 minutes.",
+   "Turn the heat to low and stir in the cream. Put the meatballs back and simmer 2 minutes until the sauce is creamy.",
+   "Add the green beans to the potato pot for the last 4 minutes. Drain everything.",
+   "Mash the potatoes with the rest of the butter and a pinch of salt. Serve with the meatballs, gravy and beans."
+  ],
+  "t": [
+   "Boil the potatoes",
+   "Mix the meatballs",
+   "Brown the meatballs",
+   "Make the gravy",
+   "Add cream and simmer",
+   "Cook the green beans",
+   "Mash and serve"
+  ],
+  "a": "Tender little meatballs in a creamy gravy with buttery mash. Pure comfort, made lighter with turkey.",
+  "p": "Grating the onion keeps the meatballs juicy and soft."
+ },
+ "pork_schnitzel": {
+  "n": "Crispy pork schnitzel with cucumber salad",
+  "s": [
+   "Cut the potatoes into small chunks (about 2 cm / ¾ in). Put them in a pot of cold salted water, bring to a boil (about 8 minutes), then cook 12 minutes until tender and drain. Do the next steps while they cook.",
+   "Slice the cucumber thinly. Mix with the yogurt, a squeeze of lemon and a pinch of salt.",
+   "Cut the pork into 4 slices. Put them between two sheets of baking paper and pound with a rolling pin until about ½ cm (¼ in) thin.",
+   "Beat the egg in a shallow bowl. Put the breadcrumbs on a plate with {0} salt.",
+   "Dip each slice in egg, then press into the breadcrumbs on both sides. Wash your hands.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Fry the pork 2 to 3 minutes per side until golden and cooked through: no pink inside, or 63°C (145°F).",
+   "Drain on paper towel. Serve with the potatoes, cucumber salad and the rest of the lemon cut into wedges."
+  ],
+  "t": [
+   "Boil the potatoes",
+   "Make cucumber salad",
+   "Pound the pork",
+   "Set up the coating",
+   "Bread the pork",
+   "Fry until golden",
+   "Drain and serve"
+  ],
+  "a": "Thin, golden, crunchy pork with a cool cucumber-yogurt salad and potatoes. A European classic in 30 minutes.",
+  "p": "Pound the pork thin and even so it cooks fast and stays tender."
+ },
+ "spanish_chicken_rice": {
+  "n": "One-pan Spanish chicken and rice",
+  "s": [
+   "Cut the chicken into large bite-size pieces (about 4 cm / 1½ in). Toss with {0} paprika and {1} salt.",
+   "Chop the onion and pepper (about 1 cm / ½ in). Peel and chop the garlic. Rinse the rice.",
+   "Heat the oil in a large deep pan with a lid on medium-high heat until the oil shimmers, about 1 minute. Brown the chicken 5 minutes, turning. Move to a plate.",
+   "Add the onion and pepper and cook 5 minutes. Add the garlic and the rest of the paprika and stir 1 minute.",
+   "Add the rice and stir 1 minute. Pour in the tomatoes and broth, add {0} salt and put the chicken back on top.",
+   "Bring to a boil (about 5 minutes), then cover and cook on low 18 minutes. Don't stir.",
+   "Scatter the peas on top, cover again and rest off the heat 5 minutes. Check the chicken: no pink inside, or 74°C (165°F).",
+   "Squeeze lemon over and serve."
+  ],
+  "t": [
+   "Season the chicken",
+   "Prep the veggies",
+   "Brown the chicken",
+   "Soften the veggies",
+   "Add rice and liquid",
+   "Cook the rice",
+   "Add peas and rest",
+   "Add lemon and serve"
+  ],
+  "a": "Smoky paprika chicken and rice cooked together in one pan, paella-style. Big flavour, little washing up.",
+  "p": "Don't stir the rice once the lid is on; a few crispy bits at the bottom are the best part."
+ },
+ "sweet_sour_pork": {
+  "n": "Sweet and sour pork with pineapple",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Cut the pork into thin strips (about ½ cm / ¼ in wide and 5 cm / 2 in long). Cut the pepper and onion into chunks (about 3 cm / 1¼ in). Peel and chop the garlic.",
+   "Mix the soy sauce, honey, lime juice and {0} juice from the pineapple can (or water) in a cup. This is the sauce.",
+   "Heat the oil in a large frying pan on high heat until the oil shimmers, about 1 minute. Cook the pork 4 minutes, stirring, until browned with no pink inside. Move to a plate.",
+   "Add the pepper and onion. Stir-fry 3 minutes until just tender. Add the garlic and pineapple for 1 minute.",
+   "Put the pork back, pour in the sauce and toss 1 to 2 minutes until glossy and sticky.",
+   "Serve over rice."
+  ],
+  "t": [
+   "Cook the rice",
+   "Cut pork and veggies",
+   "Mix the sauce",
+   "Sear the pork",
+   "Stir-fry the veggies",
+   "Glaze it all",
+   "Serve"
+  ],
+  "a": "Tender pork, juicy pineapple and crisp peppers in a sticky sweet-and-sour glaze. Takeout taste, much lighter.",
+  "p": "Keep the pan very hot so the pork browns quickly and stays juicy."
+ },
+ "pork_noodle_soup": {
+  "n": "Ginger pork noodle soup",
+  "s": [
+   "Bring a small pot of water to a boil (about 5 minutes). Lower in the eggs and cook 7 minutes, then move them to cold water and peel.",
+   "While the eggs cook, peel and grate the ginger and garlic. Slice the mushrooms about ½ cm (¼ in) thick and slice the green onions.",
+   "Heat the sesame oil in a large pot on medium-high heat until the oil shimmers, about 1 minute. Cook the pork 5 minutes, breaking it up, until browned with no pink left.",
+   "Add the ginger and garlic and stir 1 minute. Pour in the broth and soy sauce and bring to a boil (about 5 minutes).",
+   "Add the mushrooms and noodles. Simmer as the noodle pack says, about 4 minutes.",
+   "Stir in the spinach until it wilts. Taste and add more soy sauce if needed.",
+   "Ladle into bowls. Cut the eggs in half and put them on top with the green onions."
+  ],
+  "t": [
+   "Boil the eggs",
+   "Prep the veggies",
+   "Brown the pork",
+   "Build the broth",
+   "Add mushrooms and noodles",
+   "Add the spinach",
+   "Top and serve"
+  ],
+  "a": "A steaming bowl of gingery broth with savoury pork, noodles and a jammy egg. Ramen-shop comfort at home.",
+  "p": "Cook the eggs exactly 7 minutes for soft, jammy yolks."
+ },
+ "turkey_sweet_potato_skillet": {
+  "n": "Turkey and sweet potato skillet",
+  "s": [
+   "Peel the sweet potato and cut into small 1 cm (½ in) cubes. Chop the onion and pepper (about 1 cm / ½ in). Peel and chop the garlic.",
+   "Heat the oil in a large frying pan with a lid on medium heat until the oil shimmers, about 1 minute. Add the sweet potato, a pinch of salt and {0} water. Cover and cook 8 minutes, stirring once.",
+   "Uncover, turn the heat to medium-high and add the turkey, onion and pepper. Cook 7 minutes, breaking up the turkey, until browned with no pink left.",
+   "Add the garlic, paprika, cumin and {0} salt. Stir 1 minute.",
+   "Stir in the spinach until it wilts. Check a sweet potato cube is soft.",
+   "Crumble the feta on top and serve."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Steam the sweet potato",
+   "Brown the turkey",
+   "Season",
+   "Add spinach",
+   "Top with feta"
+  ],
+  "a": "Smoky turkey, sweet potato and peppers in one pan, finished with salty feta. High in protein and easy to love.",
+  "p": "Cutting the sweet potato small means it cooks in under 10 minutes."
+ },
+ "turkey_zucchini_boats": {
+  "n": "Cheesy turkey stuffed zucchini boats",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut the zucchini in half lengthwise. Scoop out the soft middle with a spoon and chop it. Put the halves on a baking tray, cut side up.",
+   "Chop the onion. Peel and chop the garlic.",
+   "Heat the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the turkey and onion 6 minutes, breaking it up, until browned with no pink left.",
+   "Add the garlic and chopped zucchini middle for 2 minutes. Stir in the tomatoes and {0} salt. Simmer 3 minutes until thick.",
+   "Spoon the filling into the zucchini halves. Top with mozzarella and parmesan.",
+   "Bake 15 to 18 minutes until the zucchini is tender and the cheese is bubbly and golden."
+  ],
+  "t": [
+   "Heat the oven",
+   "Hollow the zucchini",
+   "Chop onion and garlic",
+   "Brown the turkey",
+   "Make the filling",
+   "Fill and top",
+   "Bake"
+  ],
+  "a": "Tender zucchini filled with a saucy turkey filling under bubbly cheese. Low carb, high protein and fun to eat.",
+  "p": "Pick medium zucchini; big ones are watery and take longer to soften."
+ },
+ "joojeh_kabab": {
+  "n": "Joojeh kabab (saffron lemon chicken) with rice",
+  "s": [
+   "Crush the saffron between your fingers into a cup and add {0} hot water. Let it steep while you cook.",
+   "Start the rice next, as it takes the longest (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water, {1} butter and {2} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes. Marinate the chicken while it cooks.",
+   "Cut the chicken into large chunks (about 4 cm / 1½ in). Grate the onion. Mix the chicken with the onion, yogurt, juice of the lemon, turmeric, half the saffron water and {0} salt. Leave 10 minutes (or up to a day in the fridge).",
+   "Heat the oil in a large frying pan or grill pan on medium-high heat until the oil shimmers, about 1 minute. Shake the extra marinade off the chicken and add it in one layer.",
+   "Cook 10 to 12 minutes, turning every few minutes, until golden with charred edges and no pink inside, or 74°C (165°F).",
+   "Cut the tomatoes in half. Cook them cut side down in the same pan for 3 minutes until soft and charred.",
+   "Fluff the rice and drizzle the rest of the saffron water over the top. Serve with the chicken and tomatoes."
+  ],
+  "t": [
+   "Bloom the saffron",
+   "Cook the rice",
+   "Marinate the chicken",
+   "Start the chicken",
+   "Char the chicken",
+   "Char the tomatoes",
+   "Finish and serve"
+  ],
+  "a": "Juicy chicken marinated in saffron, lemon and yogurt, with buttery rice and charred tomatoes. Iran's favourite kabab, made in a pan.",
+  "p": "The longer it marinates the better: overnight makes it extra tender."
+ },
+ "kabab_koobideh": {
+  "n": "Pan kabab koobideh with saffron rice",
+  "s": [
+   "Crush the saffron between your fingers into a cup and add {0} hot water. Let it steep while you cook.",
+   "Start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water, {1} butter and {2} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes. Do the next steps while it cooks.",
+   "Grate the onion, then squeeze out as much juice as you can with your hands.",
+   "Mix the beef, onion, turmeric, {0} salt and a pinch of pepper. Knead with your hand for 2 minutes until sticky. Wash your hands.",
+   "Shape into 4 long flat logs, about 2 cm (¾ in) thick. Press a few lines along the top with your finger.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the kababs 4 minutes per side until browned with no pink inside, or 71°C (160°F).",
+   "Cut the tomatoes in half and cook them cut side down in the same pan for 3 minutes.",
+   "Drizzle the saffron water over the rice. Serve the kababs on the rice with the tomatoes."
+  ],
+  "t": [
+   "Bloom the saffron",
+   "Cook the rice",
+   "Squeeze the onion",
+   "Knead the meat",
+   "Shape the kababs",
+   "Cook the kababs",
+   "Char the tomatoes",
+   "Finish and serve"
+  ],
+  "a": "Juicy, onion-y minced beef kababs with buttery saffron rice and charred tomatoes. A Persian classic made easy in a frying pan.",
+  "p": "Squeezing the onion dry stops the kababs falling apart."
+ },
+ "kuku_sabzi": {
+  "n": "Kuku sabzi (Persian herb frittata)",
+  "s": [
+   "Wash and dry the herbs well. Chop the cilantro, parsley, dill and green onions very finely (stalks too, except thick ones).",
+   "Beat the eggs in a big bowl with the turmeric, {0} salt and a pinch of pepper. Stir in all the herbs. It should look more green than yellow.",
+   "Heat the oil in a 20 to 24 cm (8 to 10 in) non-stick pan with a lid on medium-low heat until the oil shimmers, about 1 minute. Pour in the mixture and spread it flat.",
+   "Cover and cook 12 to 15 minutes until the top is almost set.",
+   "Slide it onto a plate, flip it back into the pan, and cook 4 more minutes. Or cut it into quarters and flip each one.",
+   "While it cooks, grate the cucumber and mix it with the yogurt and a pinch of salt.",
+   "Cut the kuku into wedges. Serve warm or cold with the cucumber yogurt and pita warmed in a dry pan (about 30 seconds per side)."
+  ],
+  "t": [
+   "Chop the herbs",
+   "Mix the eggs",
+   "Start the kuku",
+   "Cook covered",
+   "Flip and finish",
+   "Make cucumber yogurt",
+   "Cut and serve"
+  ],
+  "a": "A thick, herb-packed frittata that's more green than egg. Fresh, fragrant and great warm or cold.",
+  "p": "Dry the herbs really well, or the kuku turns soggy."
+ },
+ "khoresh_bademjan": {
+  "n": "Khoresh bademjan (chicken and eggplant stew)",
+  "s": [
+   "Crush the saffron between your fingers into a cup and add {0} hot water. Let it steep while you cook.",
+   "Peel the eggplant and cut it into strips about 2 cm (¾ in) thick. Sprinkle with {0} salt and leave 10 minutes. Pat dry.",
+   "While it sits, chop the onion. Cut the chicken into large pieces (about 5 cm / 2 in).",
+   "Heat {0} oil in a large pot on medium-high heat until the oil shimmers, about 1 minute. Fry the eggplant 6 minutes, turning, until golden. Move to a plate.",
+   "Add the rest of the oil and the onion. Cook 6 minutes on medium heat until golden. Add the chicken and turmeric and cook 4 minutes, turning.",
+   "Add the canned tomatoes, {0} water and {1} salt. Cover and simmer 15 minutes.",
+   "While the stew simmers, start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water, {1} butter and {2} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Lay the eggplant and the tomato, cut in wedges, on top. Add the saffron water and lime juice. Cover and simmer 10 minutes. Check the chicken: no pink inside, or 74°C (165°F).",
+   "Taste and add salt or more lime if needed. Serve with the rice."
+  ],
+  "t": [
+   "Bloom the saffron",
+   "Salt the eggplant",
+   "Prep onion and chicken",
+   "Fry the eggplant",
+   "Brown onion and chicken",
+   "Simmer the stew",
+   "Cook the rice",
+   "Add eggplant and saffron",
+   "Season and serve"
+  ],
+  "a": "Tender chicken and silky golden eggplant in a tangy tomato-saffron sauce. A cosy Persian stew served over rice.",
+  "p": "Fry the eggplant until truly golden; that's where its sweet, rich taste comes from."
+ },
+ "adasi": {
+  "n": "Adasi (Persian lentil soup)",
+  "s": [
+   "Rinse the lentils. Chop the onion. Peel and chop the garlic.",
+   "Heat the oil in a pot on medium heat until the oil shimmers, about 1 minute. Cook the onion 8 minutes until golden. Keep {0} of the onion aside for the top.",
+   "Add the garlic, turmeric and cumin to the pot and stir 1 minute.",
+   "Add the lentils, broth, {0} water and {1} salt. Bring to a boil (about 5 minutes), then simmer 18 minutes, stirring now and then, until the lentils are soft and creamy.",
+   "Mash about a third of the lentils with a spoon to thicken. Add a splash of water if it's too thick.",
+   "Squeeze in half the lemon. Taste and add salt if needed.",
+   "Serve topped with the golden onions, with lemon wedges and pita warmed in a dry pan (about 30 seconds per side)."
+  ],
+  "t": [
+   "Prep everything",
+   "Brown the onion",
+   "Toast the spices",
+   "Simmer the lentils",
+   "Thicken",
+   "Add lemon",
+   "Top and serve"
+  ],
+  "a": "A warm, earthy lentil soup with golden onions, cumin and lemon. A comforting Persian breakfast or dinner, fully vegan.",
+  "p": "The golden onion on top is not optional; it makes the soup."
+ },
+ "chicken_parm": {
+  "n": "Chicken parmesan with spaghetti",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Line a baking tray with parchment paper and brush it with half the oil.",
+   "Slice each chicken breast in half through the middle to make thin cutlets, about 1.5 cm (½ in) thick. Season both sides with salt and pepper.",
+   "Set up 3 plates: the flour on the first, the egg beaten with a fork on the second, and the breadcrumbs mixed with half the parmesan and the Italian seasoning on the third.",
+   "Coat each cutlet in flour, then egg, then press it firmly into the breadcrumbs on both sides. Lay them on the tray and drizzle with the rest of the oil.",
+   "Bake 15 minutes until golden. Meanwhile, bring a pot of salted water to a boil (about 10 minutes).",
+   "Spoon {0} of the marinara over each cutlet and top with the mozzarella and the rest of the parmesan. Bake 5 to 8 minutes more, until the cheese bubbles and the chicken reaches 74°C (165°F) inside.",
+   "While it bakes, cook the spaghetti (pasta) for the time on the package (usually 8 to 11 minutes). Drain, put it back in the pot with the rest of the marinara and warm through for 1 minute.",
+   "Serve the chicken on the spaghetti with torn basil leaves on top."
+  ],
+  "t": [
+   "Heat the oven",
+   "Make thin cutlets",
+   "Set up the coating",
+   "Bread the chicken",
+   "Bake",
+   "Add sauce and cheese",
+   "Cook the spaghetti",
+   "Serve"
+  ],
+  "a": "Crispy breaded chicken under bubbling mozzarella and marinara, served over spaghetti. The Italian-American classic, baked instead of fried.",
+  "p": "Press the crumbs on firmly and don't move the cutlets around on the tray; that's what keeps the coating on."
+ },
+ "chicken_alfredo": {
+  "n": "Chicken and broccoli fettuccine Alfredo",
+  "s": [
+   "Bring a large pot of salted water to a boil. It takes about 10 minutes, so start the next steps while it heats. Cut the chicken into bite-size strips (about 1 cm / ½ in wide) and season with salt and pepper. Cut the broccoli into small florets (about 3 cm / 1 in). Peel and finely chop the garlic.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chicken 6 to 7 minutes, turning, until golden and no pink is left inside. Move to a plate.",
+   "Add the fettuccine to the boiling water and set a timer for the time on the package (usually 10 to 12 minutes). Add the broccoli to the pot for the last 3 minutes. Make the sauce while it cooks.",
+   "While the pasta cooks, in the same frying pan on medium-low heat, melt the butter. Add the garlic and stir 1 minute without letting it brown.",
+   "Pour in the cream and milk. Simmer gently 3 minutes until slightly thickened.",
+   "Turn the heat to low and stir in the parmesan a handful at a time until smooth. Don't let it boil, or the cheese can turn grainy.",
+   "Save a mug of the pasta water, then drain the pasta and broccoli. Add them and the chicken to the sauce and toss, adding splashes of pasta water until the sauce is silky and coats everything.",
+   "Finish with plenty of black pepper and serve straight away."
+  ],
+  "t": [
+   "Prep everything",
+   "Cook the chicken",
+   "Start pasta and broccoli",
+   "Sizzle the garlic",
+   "Simmer the cream",
+   "Melt in the parmesan",
+   "Drain and toss",
+   "Serve"
+  ],
+  "a": "Tender chicken and broccoli tossed with fettuccine in a silky garlic and parmesan cream sauce. Restaurant comfort food in 25 minutes.",
+  "p": "Take the pan off the heat before adding the cheese if your stove runs hot."
+ },
+ "teriyaki_chicken": {
+  "n": "Teriyaki chicken rice bowls",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Make the teriyaki sauce in a cup: mix the soy sauce, honey, ginger and garlic (both peeled and grated), cornstarch and {0} water.",
+   "Cut the chicken into bite-size pieces (about 2.5 cm / 1 in) and pat dry. Cut the broccoli into florets (about 4 cm / 1½ in). Peel the carrot and slice it into thin rounds (about ½ cm / ¼ in).",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chicken 6 minutes, turning, until browned on all sides.",
+   "Add the broccoli, carrot and {0} water. Cover and steam 3 minutes until the broccoli is bright green.",
+   "Stir the sauce again (the cornstarch settles) and pour it in. Bubble 1 to 2 minutes, stirring, until thick and glossy. Check the chicken has no pink inside.",
+   "Spoon over the rice and scatter the sliced green onions on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Mix the teriyaki sauce",
+   "Prep chicken and veggies",
+   "Brown the chicken",
+   "Steam the veggies",
+   "Glaze",
+   "Serve"
+  ],
+  "a": "Sticky, glossy homemade teriyaki chicken with broccoli and carrots over rice. Better than takeout, and you know what's in it.",
+  "p": "Thighs stay juicy even if you cook them a minute too long, which makes this hard to get wrong."
+ },
+ "orange_chicken": {
+  "n": "Air fryer orange chicken",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Cut the chicken into 2.5 cm (1 in) cubes. Beat the egg in a bowl, add the chicken and {0} salt and toss, then with {1} of the cornstarch until every piece is coated.",
+   "Brush the air fryer basket with a third of the oil and add the chicken in one layer. Brush or spray the tops with the rest of the oil. Air fry at 200°C (400°F) for 10 to 12 minutes, shaking halfway, until golden, crisp and 74°C (165°F) inside.",
+   "Meanwhile, grate the zest of 1 orange, then squeeze the juice from both (about {0}). Put the juice and zest in a small pot with the honey, soy sauce, garlic and ginger (both peeled and grated).",
+   "Bring the orange sauce to a bubble. Mix the last {0} cornstarch with {1} water, stir it in and cook 1 minute until thick and glossy.",
+   "Cut the broccoli into florets (about 4 cm / 1½ in). Steam in a covered pan with {0} water for 4 minutes until bright green.",
+   "Toss the chicken in the sauce right before serving so it stays crisp.",
+   "Serve over the rice with the broccoli, and sliced green onions on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Coat the chicken",
+   "Air fry the chicken",
+   "Start the orange sauce",
+   "Thicken the sauce",
+   "Steam the broccoli",
+   "Toss in the sauce",
+   "Serve"
+  ],
+  "a": "Crispy chicken in a sticky, tangy orange glaze, made in the air fryer instead of deep-fried. The takeout favourite, lighter.",
+  "p": "Toss the chicken in the sauce at the very last minute so the coating stays crunchy."
+ }
+}

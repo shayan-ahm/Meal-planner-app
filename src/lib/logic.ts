@@ -8,6 +8,7 @@ import {
 import { ingCountName, ingName, recipeText, subParts } from '../i18n/content';
 import { lang, lower, t, t as tx, unit } from '../i18n';
 import { STEP_TITLES } from '../data/steps';
+import { AMOUNT, NUM, UNIT } from './amounts';
 import type { AppState, Ingredient, PlanEntry, Prefs, Recipe } from './types';
 
 export const ing = (id: string): Ingredient | null => {
@@ -455,7 +456,9 @@ export function subsFor(id: string, avoid: string[]): string {
   // The English parts decide what's left out; the person's language is shown.
   const tr = subParts(id);
   const all = en.split(/, | or /);
-  const parts = all.map((x, k) => [x, (tr && tr[k]) || x]).filter(([x]) => !AVOID_KEYWORDS.some(([k, rx]) => avoid.includes(k) && rx.test(x.toLowerCase()))).map(([, x]) => x);
+  const parts = all.map((x, k) => [x, (tr && tr[k]) || x.replace(/^or /, '')]).filter(([x]) => !AVOID_KEYWORDS.some(([k, rx]) => avoid.includes(k) && rx.test(x.toLowerCase()))).map(([, x]) => x)
+    // A translation may join two English parts into one, leaving the other empty.
+    .filter(Boolean);
   if (!parts.length) return '';
   return parts.length === 1 ? parts[0] : t('{list} or {last}', { list: parts.slice(0, -1).join(t(', ')), last: parts[parts.length - 1] });
 }
@@ -655,9 +658,6 @@ const OTHERS: [RegExp, string][] = ([
 ] as [string, string][]).map(([p, o]) => [new RegExp('\\b' + p + '\\b', 'g'), o]);
 
 const FRAC: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
-const NUM = '(?:\\d+(?:\\.\\d+)?(?: ?[½¼¾⅓⅔⅛])?|[½¼¾⅓⅔⅛])';
-const UNIT = '(?:tbsp|tsp|cups?|ml|g|kg|oz|lb|cans?|cloves?)';
-const AMOUNT = new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT})\\b(?! of a\\b)`, 'g');
 const num = (x: string) => { const m = x.replace(' ', '').match(/^(\d+(?:\.\d+)?)?([½¼¾⅓⅔⅛])?$/); return m ? (+(m[1] || 0)) + (m[2] ? FRAC[m[2]] : 0) : 0; };
 const plural = (u: string, q: number) => (/^(cup|can|clove)s?$/.test(u) ? u.replace(/s$/, '') + (q > 1 ? 's' : '') : u);
 
@@ -695,11 +695,6 @@ export function stepAmounts(step: string, servings: number): [string, string][] 
   return out;
 }
 
-/** A step with its amounts swapped for {0}, {1}…, the way translations are written. */
-export function stepTemplate(step: string): string {
-  let k = 0;
-  return (step.match(/\([^)]*\)|[^(]+/g) || []).map((part) => part.replace(AMOUNT, () => `{${k++}}`)).join('');
-}
 
 /**
  * The ingredients a step mentions, with the amount this step uses: the amount written in the step

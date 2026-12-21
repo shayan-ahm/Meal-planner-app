@@ -1,0 +1,547 @@
+{
+ "lentil_bolognese": {
+  "n": "Red lentil bolognese",
+  "s": [
+   "Fill a large pot with water, add {0} salt, and bring to a boil. It takes about 10 minutes, so start the next steps while it heats.",
+   "Chop the onion and carrot very finely (or grate the carrot). Peel and chop the garlic. Rinse the lentils in a sieve.",
+   "Heat the oil in a large frying pan on medium heat until the oil shimmers, about 1 minute. Add the onion and carrot and cook 5 minutes until soft.",
+   "Add the garlic and stir 1 minute.",
+   "Add the lentils, tomatoes, {0} water and {1} salt. Bring to a bubble, then simmer on low 15 minutes, stirring now and then, until the lentils are soft. Add a splash of water if it gets too thick.",
+   "Meanwhile, cook the pasta for the time on the package (usually 8 to 11 minutes). Save a mug of the pasta water, then drain.",
+   "Toss the pasta with the sauce, adding a splash of pasta water if it looks dry."
+  ],
+  "t": [
+   "Boil the water",
+   "Prep the veggies",
+   "Soften the veggies",
+   "Add the garlic",
+   "Simmer the lentils",
+   "Cook the pasta",
+   "Toss and serve"
+  ],
+  "a": "A rich, hearty bolognese made with red lentils instead of meat. Vegan and full of fibre.",
+  "p": "Red lentils melt into the sauce, so it feels meaty without any meat."
+ },
+ "chickpea_sweet_potato_stew": {
+  "n": "Moroccan-style chickpea and sweet potato stew",
+  "s": [
+   "Chop the onion. Peel and chop the garlic. Peel the sweet potato and cut it into 2 cm (¾ in) cubes.",
+   "Heat the oil in a large pot on medium heat until the oil shimmers, about 1 minute. Add the onion and cook 5 minutes until soft.",
+   "Add the garlic, cumin and paprika and stir 1 minute until fragrant.",
+   "Drain and rinse the chickpeas. Add them with the sweet potato, tomatoes, broth and {0} salt. Bring to a boil (about 5 minutes).",
+   "Turn the heat to low, partly cover, and simmer 20 minutes until the sweet potato is soft when poked with a knife.",
+   "Stir in the spinach until wilted. Squeeze in the lemon. Taste and add salt if needed."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Soften the onion",
+   "Toast the spices",
+   "Add everything",
+   "Simmer",
+   "Add spinach and lemon"
+  ],
+  "a": "A warmly spiced stew of chickpeas, sweet potato and spinach. Vegan, gluten-free and very filling.",
+  "p": "Even better the next day. It keeps 4 days in the fridge."
+ },
+ "coconut_dal": {
+  "n": "Coconut red lentil dal",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Chop the onion. Peel and grate the garlic and ginger. Rinse the lentils in a sieve.",
+   "Heat the oil in a pot on medium heat until the oil shimmers, about 1 minute. Add the onion and cook 5 minutes until soft.",
+   "Add the garlic, ginger, garam masala and cumin. Stir 1 minute until fragrant.",
+   "Add the lentils, half the can of tomatoes, half the can of coconut milk (save the rest in the fridge), {0} water and {1} salt.",
+   "Bring to a boil (about 5 minutes), then simmer on low 15 minutes, stirring now and then, until the lentils are soft and creamy.",
+   "Stir in the spinach until wilted. Taste and add salt if needed. Serve over rice."
+  ],
+  "t": [
+   "Cook the rice",
+   "Prep everything",
+   "Soften the onion",
+   "Toast the spices",
+   "Add lentils and coconut",
+   "Simmer",
+   "Add spinach and serve"
+  ],
+  "a": "Creamy, gently spiced red lentils with coconut and spinach. Vegan comfort food that costs very little.",
+  "p": "Stir often near the end; red lentils like to stick to the bottom of the pot."
+ },
+ "stuffed_peppers": {
+  "n": "Mexican rice and bean stuffed peppers",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Start the rice now (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Cut the peppers in half from top to bottom and pull out the seeds. Rub with the oil and a pinch of salt. Put them cut side up on a baking tray.",
+   "Bake the empty peppers 10 minutes to soften.",
+   "Drain and rinse the beans. Mix them with the cooked rice, corn, salsa, cumin, chili powder and {0} salt.",
+   "Fill the peppers with the mix, pressing it in. Bake 15 minutes until hot and the peppers are tender.",
+   "Slice the avocado and serve on top."
+  ],
+  "t": [
+   "Heat the oven",
+   "Cook the rice",
+   "Prep the peppers",
+   "Pre-bake the peppers",
+   "Make the filling",
+   "Fill and bake",
+   "Top and serve"
+  ],
+  "a": "Sweet roasted peppers filled with spiced rice, beans and corn. Vegan and great for leftovers.",
+  "p": "Make a double batch: they reheat well in the microwave for lunch."
+ },
+ "tempeh_broccoli": {
+  "n": "Sticky maple-soy tempeh with broccoli and rice",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Cut the tempeh into thin slices, about ½ cm (¼ in). Cut the broccoli into small florets (about 3 cm / 1 in). Peel and grate the garlic and ginger. Slice the green onions.",
+   "Mix the soy sauce, maple syrup, garlic, ginger, sesame oil and {0} water in a small bowl. This is the sauce.",
+   "Heat the olive oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Add the tempeh in one layer and cook 3 minutes per side until golden.",
+   "Push the tempeh to one side. Add the broccoli and {0} water, cover, and steam 3 minutes until bright green.",
+   "Pour in the sauce and toss for 1 to 2 minutes until it turns thick and sticky.",
+   "Serve over rice with the green onions on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Slice tempeh and broccoli",
+   "Mix the sauce",
+   "Brown the tempeh",
+   "Steam the broccoli",
+   "Glaze",
+   "Serve"
+  ],
+  "a": "Golden tempeh and crisp broccoli in a glossy maple-soy glaze. Plant-based and packed with protein.",
+  "p": "Steaming the tempeh slices in a splash of water for 2 minutes first takes away any bitterness."
+ },
+ "edamame_noodles": {
+  "n": "Peanut-lime noodles with edamame",
+  "s": [
+   "Cook the noodles as the pack says (usually 4 to 8 minutes). Add the edamame to the same pot for the last 3 minutes.",
+   "While they cook, peel the carrots into ribbons with a vegetable peeler. Cut the cucumber into thin sticks (about ½ cm / ¼ in thick). Slice the green onions.",
+   "Drain, then rinse with cold water so the noodles don't stick together.",
+   "Whisk the peanut butter, soy sauce, lime juice, maple syrup and the garlic (peeled and grated) with {0} warm water until smooth.",
+   "Toss the noodles and edamame with the sauce. Add {0} more warm water if it's too thick.",
+   "Top with the carrot, cucumber and green onions. Serve warm or cold."
+  ],
+  "t": [
+   "Cook noodles and edamame",
+   "Prep the veggies",
+   "Drain and rinse",
+   "Make peanut sauce",
+   "Toss with sauce",
+   "Top and serve"
+  ],
+  "a": "Slurpy noodles in a creamy peanut-lime sauce with protein-rich edamame and crunchy veg. Great cold for lunch the next day.",
+  "p": "Thin the sauce with warm water, not cold, so the peanut butter stays smooth."
+ },
+ "tempeh_tacos": {
+  "n": "Smoky tempeh tacos with lime slaw",
+  "s": [
+   "Thinly slice the cabbage if it isn't already shredded. Toss it with half the lime juice and a pinch of salt. Set aside.",
+   "Crumble the tempeh into small pieces (about 1 cm / ½ in) with your fingers.",
+   "Heat the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Add the tempeh and cook 5 minutes, stirring, until browned.",
+   "Add the chili powder, cumin, soy sauce and {0} water. Stir 2 minutes until the tempeh soaks it up.",
+   "Halve the avocado, scoop it into a bowl and mash it with the rest of the lime juice and a pinch of salt.",
+   "Warm the tortillas in a dry pan for 30 seconds per side.",
+   "Fill each tortilla with avocado, tempeh, slaw and salsa."
+  ],
+  "t": [
+   "Make the slaw",
+   "Crumble the tempeh",
+   "Brown the tempeh",
+   "Season the tempeh",
+   "Make the avocado mash",
+   "Warm the tortillas",
+   "Fill and serve"
+  ],
+  "a": "Crumbled tempeh cooked with smoky spices, with creamy avocado and a crunchy lime slaw. Vegan and filling.",
+  "p": "Crumble the tempeh small so it browns on lots of sides."
+ },
+ "lentil_shepherds_pie": {
+  "n": "Lentil shepherd's pie with sweet potato mash",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Peel the sweet potatoes and cut them into chunks (about 3 cm / 1¼ in). Cover with cold salted water, bring to a boil (about 8 minutes), then cook 15 minutes until very soft.",
+   "While they boil, chop the onion and carrots small (about ½ cm / ¼ in). Peel and chop the garlic. Rinse the lentils.",
+   "Heat {0} oil in an ovenproof pan or pot on medium heat until the oil shimmers, about 1 minute. Cook the onion and carrot 6 minutes until soft. Add the garlic and paprika for 1 minute.",
+   "Add the lentils, half the can of tomatoes and the broth. Simmer 15 minutes, stirring now and then, until thick. Stir in the peas and season with {0} salt and a pinch of pepper.",
+   "While the lentils simmer, drain the sweet potatoes and mash with the rest of the oil and a pinch of salt.",
+   "Spread the mash over the lentils (move them to a baking dish first if your pan can't go in the oven).",
+   "Bake 15 minutes until the top starts to brown. Rest 5 minutes before serving."
+  ],
+  "t": [
+   "Heat the oven",
+   "Boil the sweet potatoes",
+   "Prep the veggies",
+   "Soften the veggies",
+   "Simmer the lentils",
+   "Mash",
+   "Top with mash",
+   "Bake"
+  ],
+  "a": "A cosy, rich lentil filling under fluffy sweet potato mash. Comfort food that's fully plant-based.",
+  "p": "Rough up the mash with a fork before baking; the ridges get crispy."
+ },
+ "chickpea_shawarma_bowls": {
+  "n": "Chickpea shawarma bowls with tahini",
+  "s": [
+   "Start the quinoa first (about 20 minutes): rinse it, put it in a pot with {0} water and a pinch of salt and bring to a boil (about 4 minutes). Cover and cook on low 15 minutes. Do the next steps while it cooks.",
+   "Drain and rinse the chickpeas, then pat them very dry with a towel.",
+   "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Add the chickpeas, cumin, paprika and a pinch of salt.",
+   "Cook 10 minutes, shaking the pan now and then, until the chickpeas are crisp.",
+   "While they crisp, whisk the tahini with half the lemon juice, the garlic (peeled and grated), a pinch of salt and {0} water until smooth and pourable.",
+   "Cut the cucumber and tomatoes into small cubes (about 1 cm / ½ in) and toss with the rest of the lemon juice.",
+   "Fill bowls with quinoa, chickpeas and salad. Drizzle with the tahini sauce."
+  ],
+  "t": [
+   "Cook the quinoa",
+   "Dry the chickpeas",
+   "Season the chickpeas",
+   "Crisp the chickpeas",
+   "Make tahini sauce",
+   "Make the salad",
+   "Build the bowls"
+  ],
+  "a": "Crispy spiced chickpeas over quinoa with a fresh salad and creamy tahini sauce. Vegan and very filling.",
+  "p": "Tahini thickens before it thins; keep whisking in water a spoon at a time."
+ },
+ "vegan_chili_mac": {
+  "n": "One-pot vegan chili mac",
+  "s": [
+   "Chop the onion and pepper (about 1 cm / ½ in). Peel and chop the garlic. Drain and rinse the beans.",
+   "Heat the oil in a large pot on medium heat until the oil shimmers, about 1 minute. Cook the onion and pepper 5 minutes until soft.",
+   "Add the garlic, chili powder and cumin. Stir 1 minute.",
+   "Add the tomatoes, broth, beans, corn and {0} salt. Bring to a boil (about 5 minutes).",
+   "Stir in the dry pasta. Simmer with the lid off 10 to 12 minutes, stirring often so it doesn't stick, until the pasta is tender.",
+   "If it gets too thick before the pasta is done, add a splash of water. Rest 2 minutes, then serve."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Soften the veggies",
+   "Toast the spices",
+   "Add everything",
+   "Cook the pasta",
+   "Adjust and rest"
+  ],
+  "a": "Pasta cooked right in a smoky bean chili. One pot, cosy and fully vegan.",
+  "p": "Stir every couple of minutes; pasta cooked in sauce likes to stick to the bottom."
+ },
+ "tofu_lettuce_wraps": {
+  "n": "Peanut tofu lettuce wraps",
+  "s": [
+   "Press the tofu between clean towels for 10 minutes. While it presses, grate the carrot and cut the cucumber into thin sticks (about ½ cm / ¼ in thick). Then crumble the tofu into small pieces (about 1 cm / ½ in).",
+   "Heat the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the tofu 8 minutes, stirring now and then, until golden.",
+   "While the tofu cooks, whisk the peanut butter, soy sauce, lime juice, maple syrup and ginger (peeled and grated) with {0} warm water.",
+   "Pour the sauce over the tofu and stir 1 minute until coated.",
+   "Separate the romaine leaves, rinse and pat dry.",
+   "Spoon the tofu into the lettuce leaves and top with carrot and cucumber."
+  ],
+  "t": [
+   "Press and crumble tofu",
+   "Crisp the tofu",
+   "Make peanut sauce",
+   "Coat the tofu",
+   "Prep the veggies",
+   "Fill and serve"
+  ],
+  "a": "Savoury peanut tofu in crisp lettuce cups. Light, low in carbs and plant-based.",
+  "p": "Use the inner romaine leaves; they're the best shape for cups."
+ },
+ "tofu_tikka": {
+  "n": "Tofu tikka masala",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Press the tofu between clean towels for 10 minutes, then cut into 2 cm (¾ in) cubes.",
+   "Heat {0} oil in a large pan on medium-high heat until the oil shimmers, about 1 minute. Fry the tofu 8 minutes, turning, until golden. Move to a plate.",
+   "While the tofu fries, chop the onion. Peel and grate the garlic and ginger.",
+   "Add the rest of the oil and the onion to the pan. Cook 5 minutes on medium heat. Add the garlic, ginger and garam masala for 1 minute.",
+   "Add the tomatoes and half the can of coconut milk (save the rest in the fridge). Simmer 8 minutes until thick. Season with {0} salt.",
+   "Stir in the tofu and spinach until the spinach wilts. Serve over rice."
+  ],
+  "t": [
+   "Cook the rice",
+   "Press and cube tofu",
+   "Crisp the tofu",
+   "Prep the aromatics",
+   "Build the sauce base",
+   "Simmer the sauce",
+   "Add tofu and spinach"
+  ],
+  "a": "Golden tofu in a creamy, gently spiced tomato sauce. All the comfort of tikka masala, fully plant-based.",
+  "p": "Fry the spices for a full minute before adding the tomatoes; it deepens the flavour."
+ },
+ "cauli_chickpea_traybake": {
+  "n": "Roasted cauliflower and chickpeas with tahini",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut the cauliflower into small florets (about 3 cm / 1 in). Drain, rinse and pat dry the chickpeas.",
+   "Toss the cauliflower and chickpeas on a baking tray with the oil, paprika, cumin and {0} salt. Spread them out in one layer.",
+   "Roast 25 minutes, turning once, until the cauliflower is browned at the edges.",
+   "While it roasts, whisk the tahini with the lemon juice, garlic (peeled and grated), a pinch of salt and {0} water until smooth.",
+   "Toss the spinach with the hot cauliflower and chickpeas on the tray so it wilts a little.",
+   "Serve drizzled with the tahini sauce."
+  ],
+  "t": [
+   "Heat the oven",
+   "Prep cauliflower and chickpeas",
+   "Season the tray",
+   "Roast",
+   "Make tahini sauce",
+   "Wilt the spinach",
+   "Drizzle and serve"
+  ],
+  "a": "Crispy spiced cauliflower and chickpeas with a creamy lemon-tahini drizzle. One tray, plant-based.",
+  "p": "Use two trays if one is crowded; crowded veg steams instead of browning."
+ },
+ "eggplant_chickpea_stew": {
+  "n": "Eggplant and chickpea tomato stew",
+  "s": [
+   "Start the quinoa first (about 20 minutes): rinse it, put it in a pot with {0} water and a pinch of salt and bring to a boil (about 4 minutes). Cover and cook on low 15 minutes. Do the next steps while it cooks.",
+   "Cut the eggplant into 2 cm (¾ in) cubes. Chop the onion. Peel and chop the garlic. Drain and rinse the chickpeas.",
+   "Heat the oil in a large pot on medium-high heat until the oil shimmers, about 1 minute. Add the eggplant with a pinch of salt and cook 8 minutes, stirring, until soft and browned.",
+   "Add the onion and cook 4 minutes. Add the garlic, cumin and paprika and stir 1 minute.",
+   "Add the tomatoes, chickpeas and {0} water. Simmer 10 minutes until thick.",
+   "Stir in the spinach until it wilts. Season with {0} salt and a pinch of pepper and serve over quinoa."
+  ],
+  "t": [
+   "Cook the quinoa",
+   "Prep the veggies",
+   "Brown the eggplant",
+   "Add onion and spices",
+   "Simmer",
+   "Add spinach and serve"
+  ],
+  "a": "Silky eggplant and chickpeas in a warmly spiced tomato sauce. Vegan, gluten-free and great for leftovers.",
+  "p": "Let the eggplant brown properly before adding the onion; that's where the flavour comes from."
+ },
+ "tofu_coconut_curry_keto": {
+  "n": "Coconut tofu and spinach curry",
+  "s": [
+   "Press the tofu between clean towels for 10 minutes. While it presses, peel and grate the garlic and ginger. Then cut the tofu into 2 cm (¾ in) cubes.",
+   "Heat the oil in a large pan on medium-high heat until the oil shimmers, about 1 minute. Fry the tofu 8 minutes, turning, until golden.",
+   "Add the garlic, ginger and curry paste to the pan and stir 1 minute.",
+   "Add half the can of coconut milk (save the rest in the fridge) and {0} water. Simmer 5 minutes.",
+   "Add the spinach a handful at a time and stir until wilted.",
+   "Squeeze in the lime juice and season with {0} salt. Serve as it is, or with cauliflower rice."
+  ],
+  "t": [
+   "Press and cube tofu",
+   "Crisp the tofu",
+   "Fry the curry paste",
+   "Add coconut milk",
+   "Wilt the spinach",
+   "Add lime and serve"
+  ],
+  "a": "Golden tofu and lots of spinach in a fragrant coconut curry sauce. Vegan and keto at the same time.",
+  "p": "Add the lime at the very end so it stays bright."
+ },
+ "halloumi_traybake": {
+  "n": "Halloumi and veggie tray bake",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut the zucchini, peppers and onion into chunks (about 3 cm / 1¼ in). Cut the tomatoes into quarters. Drain and rinse the chickpeas.",
+   "Toss everything except the halloumi on a large baking tray with the oil, paprika and {0} salt.",
+   "Roast 15 minutes.",
+   "While it roasts, cut the halloumi into slices about 1 cm (½ in) thick. Lay them on top of the veggies.",
+   "Roast 12 minutes more until the halloumi is golden at the edges.",
+   "Squeeze the lemon over everything and serve."
+  ],
+  "t": [
+   "Heat the oven",
+   "Chop the veggies",
+   "Season the tray",
+   "Roast the veggies",
+   "Add the halloumi",
+   "Roast until golden",
+   "Add lemon and serve"
+  ],
+  "a": "Salty, golden halloumi on roasted peppers, zucchini and chickpeas. One tray and very little washing up.",
+  "p": "Halloumi is salty, so go easy on the salt on the veggies."
+ },
+ "baked_feta_pasta": {
+  "n": "Baked feta and tomato pasta",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut the tomatoes into quarters (or use about {0} of cherry tomatoes whole). Peel the garlic cloves and leave them whole.",
+   "Put the tomatoes and garlic in a baking dish, toss with the oil and a pinch of salt, and put the feta in the middle.",
+   "Bake 25 minutes until the tomatoes burst and the feta is soft.",
+   "While it bakes, bring a pot of salted water to a boil (about 10 minutes) and cook the pasta as the pack says (usually 8 to 11 minutes). Save a cup of the pasta water, then drain.",
+   "Mash the feta, tomatoes and garlic together with a fork into a creamy sauce.",
+   "Stir in the pasta, spinach and a splash of pasta water until glossy."
+  ],
+  "t": [
+   "Heat the oven",
+   "Prep the tomatoes",
+   "Fill the dish",
+   "Bake",
+   "Cook the pasta",
+   "Make the sauce",
+   "Toss and serve"
+  ],
+  "a": "Tomatoes and feta bake into a creamy, tangy sauce with almost no effort.",
+  "p": "Use a block of feta if you can; it melts creamier than crumbled."
+ },
+ "huevos_bowls": {
+  "n": "Huevos rancheros rice bowls",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Drain and rinse the beans. Warm them in a small pot with the cumin, a pinch of salt and {0} water for 5 minutes. Mash about a quarter of them with a fork.",
+   "Slice the avocado and squeeze half the lime over it. Cut the other half into wedges.",
+   "Heat the oil in a frying pan on medium heat until the oil shimmers, about 1 minute. Crack in the eggs and cook 3 to 4 minutes until the whites are set. Cover the pan for softer tops.",
+   "Fill bowls with rice and beans. Top with the eggs, salsa, cheese and avocado, with the lime wedges on the side."
+  ],
+  "t": [
+   "Cook the rice",
+   "Warm the beans",
+   "Prep the avocado",
+   "Fry the eggs",
+   "Build the bowls"
+  ],
+  "a": "Fried eggs over rice and smoky beans with salsa, cheese and avocado. Hearty and quick.",
+  "p": "Cook the eggs on medium, not high, so the edges don't burn before the whites set."
+ },
+ "mushroom_rice": {
+  "n": "Creamy one-pot mushroom rice",
+  "s": [
+   "Slice the mushrooms about ½ cm (¼ in) thick. Chop the onion. Peel and chop the garlic.",
+   "Heat the oil and butter in a pot on medium-high heat until the oil shimmers, about 1 minute. Cook the mushrooms 6 minutes until golden.",
+   "Add the onion and cook 4 minutes. Add the garlic and stir 1 minute.",
+   "Add the rice and stir 1 minute so it's coated.",
+   "Add the broth and bring to a boil (about 5 minutes). Lower the heat and simmer with the lid on 18 minutes, stirring twice, until the rice is soft.",
+   "Stir in the parmesan and spinach until creamy. Add a splash of water if it's too thick. Taste and add salt and pepper if needed (the broth is already salty)."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Brown the mushrooms",
+   "Soften the onion",
+   "Toast the rice",
+   "Simmer",
+   "Make it creamy"
+  ],
+  "a": "A creamy, risotto-style rice with golden mushrooms and parmesan. Much less stirring than real risotto.",
+  "p": "Brown the mushrooms well before adding anything else; they bring all the flavour."
+ },
+ "egg_noodle_stirfry": {
+  "n": "Egg and veggie noodle stir-fry",
+  "s": [
+   "Cook the noodles as the pack says (usually 4 to 8 minutes). Rinse with cold water and drain well. Prep the veggies while they cook.",
+   "Grate or thinly slice the carrot. Slice the pepper into thin strips (about ½ cm / ¼ in). Thinly slice the cabbage if it isn't already shredded. Peel and chop the garlic. Slice the green onions.",
+   "Heat the olive oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Beat the eggs, pour them in and scramble 1 minute until just set. Move to a plate.",
+   "Add the cabbage, carrot and pepper and stir-fry 3 minutes until just soft. Add the garlic for 30 seconds.",
+   "Add the noodles, soy sauce and sesame oil and toss 2 minutes until hot.",
+   "Stir the eggs back in and top with green onions."
+  ],
+  "t": [
+   "Cook the noodles",
+   "Prep the veggies",
+   "Scramble the eggs",
+   "Stir-fry the veggies",
+   "Toss the noodles",
+   "Add eggs and serve"
+  ],
+  "a": "Saucy noodles with soft scrambled egg and crunchy veg. Faster than takeout.",
+  "p": "Have everything chopped before you start; a stir-fry moves fast."
+ },
+ "halloumi_quinoa_salad": {
+  "n": "Warm halloumi, chickpea and quinoa salad",
+  "s": [
+   "Start the quinoa first (about 20 minutes): rinse it, put it in a pot with {0} water and a pinch of salt and bring to a boil (about 4 minutes). Cover and cook on low 15 minutes. Do the next steps while it cooks. When it's done, spread it on a plate to cool a little.",
+   "Drain and rinse the chickpeas. Cut the cucumber and tomatoes into small cubes (about 1 cm / ½ in).",
+   "Whisk {0} oil with the lemon juice and a pinch of salt and pepper.",
+   "Cut the halloumi into slices about 1 cm (½ in) thick. Heat the rest of the oil in a frying pan on medium-high heat for 1 minute, then fry 2 minutes per side until golden.",
+   "Toss the quinoa, chickpeas, cucumber, tomato and spinach with the dressing.",
+   "Top with the warm halloumi and eat right away, while it's soft."
+  ],
+  "t": [
+   "Cook the quinoa",
+   "Prep the salad",
+   "Make the dressing",
+   "Fry the halloumi",
+   "Toss the salad",
+   "Top and serve"
+  ],
+  "a": "Squeaky golden halloumi on a lemony quinoa and chickpea salad. Fresh, filling and vegetarian.",
+  "p": "Halloumi is best hot; fry it last, right before eating."
+ },
+ "broccoli_cheddar_soup": {
+  "n": "Broccoli cheddar potato soup",
+  "s": [
+   "Chop the onion. Peel and chop the garlic. Peel the potatoes and cut into small cubes (about 1 cm / ½ in). Cut the broccoli into small florets (about 3 cm / 1 in).",
+   "Melt the butter in a pot on medium heat. Cook the onion 5 minutes until soft. Add the garlic for 1 minute.",
+   "Add the potatoes, broccoli and broth. Bring to a boil (about 5 minutes), then simmer with the lid on 15 minutes until the potatoes are very soft.",
+   "Mash about half the soup in the pot with a potato masher, or blend it briefly, so it's thick but still chunky.",
+   "Turn the heat to low. Stir in the milk, then the cheese a handful at a time until melted. Don't let it boil.",
+   "Taste and add salt and pepper if needed, then serve."
+  ],
+  "t": [
+   "Prep the veggies",
+   "Soften the onion",
+   "Simmer",
+   "Mash it thick",
+   "Melt in the cheese",
+   "Season and serve"
+  ],
+  "a": "Thick, cheesy soup with tender broccoli and potato. Cosy comfort in one pot.",
+  "p": "Add the cheese off the boil so it melts smoothly instead of going grainy."
+ },
+ "cauli_mac": {
+  "n": "Cauliflower mac and cheese",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut the cauliflower into small florets (about 3 cm / 1 in). Bring a pot of salted water to a boil (about 8 minutes) and cook the florets 6 minutes until just tender. Drain very well and pat dry.",
+   "In the same pot on low heat, melt the butter with the cream cheese, cream and garlic (peeled and grated). Stir until smooth.",
+   "Stir in {0} of the cheddar until melted. Season with a pinch of salt and pepper.",
+   "Add the cauliflower and stir to coat. Tip it into a baking dish.",
+   "Top with the rest of the cheddar and the parmesan. Bake 12 minutes until bubbly and golden."
+  ],
+  "t": [
+   "Heat the oven",
+   "Boil the cauliflower",
+   "Make the sauce",
+   "Melt in the cheddar",
+   "Coat the cauliflower",
+   "Top and bake"
+  ],
+  "a": "Tender cauliflower in a rich cheese sauce with a golden top. All the comfort of mac and cheese, keto and vegetarian.",
+  "p": "Dry the cauliflower really well after boiling, or the sauce goes watery."
+ },
+ "halloumi_greek_salad": {
+  "n": "Greek salad with crispy halloumi",
+  "s": [
+   "Cut the cucumber and tomato into chunks (about 3 cm / 1¼ in). Halve the olives if they're big.",
+   "Whisk {0} oil with the juice of the lemon, a pinch of salt and lots of pepper.",
+   "Cut the halloumi into slices about 1 cm (½ in) thick.",
+   "Heat the rest of the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Fry the halloumi 2 minutes per side until golden.",
+   "Toss the salad with the dressing and top with the hot halloumi."
+  ],
+  "t": [
+   "Chop the salad",
+   "Make the dressing",
+   "Slice the halloumi",
+   "Fry the halloumi",
+   "Toss and top"
+  ],
+  "a": "A crunchy Greek salad topped with hot, golden halloumi. Keto, vegetarian and ready in 15 minutes.",
+  "p": "Pat the halloumi dry before frying so it browns instead of spitting."
+ },
+ "zoodle_alfredo": {
+  "n": "Zucchini noodle alfredo with spinach",
+  "s": [
+   "Bring a small pot of water to a boil (about 5 minutes). Lower in the eggs and cook 7 minutes, then cool them in cold water, peel and cut in half.",
+   "While the eggs cook, make zucchini noodles: use a spiralizer, or a vegetable peeler to cut long thin ribbons. Pat them dry with paper towel.",
+   "Melt the butter in a large frying pan on medium heat. Add the garlic (peeled and grated) and stir 30 seconds.",
+   "Add the cream and simmer 3 minutes until a little thicker. Stir in the parmesan until smooth.",
+   "Add the spinach and stir until wilted. Add the zucchini noodles and toss 2 minutes, just until warm.",
+   "Season with a pinch of pepper and serve with the eggs on top."
+  ],
+  "t": [
+   "Boil the eggs",
+   "Make zucchini noodles",
+   "Start the sauce",
+   "Add cream and cheese",
+   "Add spinach and zoodles",
+   "Season and serve"
+  ],
+  "a": "Zucchini noodles in a silky garlic parmesan sauce, with jammy eggs for protein. Keto and vegetarian.",
+  "p": "Don't cook the zucchini noodles longer than 2 minutes or they go soft and watery."
+ }
+}

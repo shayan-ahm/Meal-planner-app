@@ -1,0 +1,610 @@
+{
+ "chicken_thigh": [
+  "chicken breast",
+  "drumsticks"
+ ],
+ "chicken_breast": [
+  "chicken thighs",
+  "turkey cutlets"
+ ],
+ "ground_beef": [
+  "ground turkey",
+  "ground pork"
+ ],
+ "ground_turkey": [
+  "ground chicken",
+  "lean ground beef"
+ ],
+ "salmon": [
+  "trout",
+  "arctic char"
+ ],
+ "cod": [
+  "haddock",
+  "tilapia",
+  "pollock"
+ ],
+ "shrimp": [
+  "scallops",
+  "firm white fish"
+ ],
+ "steak": [
+  "flank steak",
+  "strip loin"
+ ],
+ "pork_tenderloin": [
+  "boneless pork chops",
+  "chicken breast"
+ ],
+ "ground_pork": [
+  "ground turkey",
+  "ground chicken"
+ ],
+ "bacon": [
+  "pancetta",
+  "turkey bacon"
+ ],
+ "tofu": [
+  "extra-firm tofu",
+  "tempeh"
+ ],
+ "tuna": [
+  "canned salmon",
+  "canned chicken"
+ ],
+ "eggs": [
+  ""
+ ],
+ "milk": [
+  "oat",
+  "soy milk"
+ ],
+ "greek_yogurt": [
+  "plain yogurt",
+  "sour cream"
+ ],
+ "butter": [
+  "olive oil",
+  "margarine"
+ ],
+ "cheddar": [
+  "Monterey Jack",
+  "mozzarella"
+ ],
+ "parmesan": [
+  "Grana Padano",
+  "pecorino"
+ ],
+ "feta": [
+  "goat cheese",
+  "ricotta salata"
+ ],
+ "mozzarella": [
+  "provolone",
+  "Monterey Jack"
+ ],
+ "bell_pepper": [
+  "zucchini",
+  "poblano pepper"
+ ],
+ "broccoli": [
+  "broccolini",
+  "green beans",
+  "cauliflower"
+ ],
+ "spinach": [
+  "kale",
+  "Swiss chard"
+ ],
+ "kale": [
+  "spinach",
+  "Swiss chard"
+ ],
+ "romaine": [
+  "iceberg",
+  "mixed greens"
+ ],
+ "zucchini": [
+  "yellow squash",
+  "eggplant"
+ ],
+ "cauliflower": [
+  "broccoli"
+ ],
+ "sweet_potato": [
+  "butternut squash",
+  "regular potato"
+ ],
+ "potato": [
+  "sweet potato",
+  "baby potatoes"
+ ],
+ "carrot": [
+  "parsnip",
+  "baby carrots"
+ ],
+ "cucumber": [
+  "celery",
+  "zucchini"
+ ],
+ "tomato": [
+  "cherry tomatoes"
+ ],
+ "mushrooms": [
+  "zucchini",
+  "eggplant"
+ ],
+ "cabbage": [
+  "coleslaw mix",
+  "lettuce"
+ ],
+ "lime": [
+  "lemon",
+  "bottled lime juice"
+ ],
+ "lemon": [
+  "lime",
+  "bottled lemon juice"
+ ],
+ "cilantro": [
+  "parsley",
+  "basil"
+ ],
+ "green_onion": [
+  "chives",
+  "a little red onion"
+ ],
+ "ginger": [
+  "ground ginger (¼ tsp per inch)",
+  "ginger paste"
+ ],
+ "avocado": [
+  "guacamole cup"
+ ],
+ "berries": [
+  "frozen berries",
+  "banana"
+ ],
+ "banana": [
+  "apple",
+  "berries"
+ ],
+ "bread": [
+  "wraps",
+  "English muffins"
+ ],
+ "tortillas": [
+  "corn tortillas",
+  "lettuce wraps"
+ ],
+ "pita": [
+  "naan",
+  "flour tortillas"
+ ],
+ "rice": [
+  "quinoa",
+  "microwave rice"
+ ],
+ "pasta": [
+  "any short pasta shape",
+  "gnocchi"
+ ],
+ "quinoa": [
+  "couscous",
+  "rice"
+ ],
+ "rice_noodles": [
+  "spaghetti",
+  "egg noodles"
+ ],
+ "oats": [
+  "quick oats"
+ ],
+ "lentils": [
+  "canned lentils (1 can per ½ cup dry)"
+ ],
+ "breadcrumbs": [
+  "panko",
+  "crushed crackers"
+ ],
+ "black_beans": [
+  "pinto",
+  "kidney beans"
+ ],
+ "chickpeas": [
+  "white beans"
+ ],
+ "canned_tomato": [
+  "diced tomatoes",
+  "passata"
+ ],
+ "coconut_milk": [
+  "heavy cream",
+  "light coconut milk"
+ ],
+ "curry_paste": [
+  "curry powder plus a little chili"
+ ],
+ "peanut_butter": [
+  "almond",
+  "sunflower butter"
+ ],
+ "pesto": [
+  "olive oil",
+  "garlic and basil"
+ ],
+ "salsa": [
+  "diced tomato",
+  "onion and lime"
+ ],
+ "bbq_sauce": [
+  "ketchup with honey and smoked paprika"
+ ],
+ "broth": [
+  "bouillon cube with water"
+ ],
+ "frozen_peas": [
+  "frozen edamame",
+  "green beans"
+ ],
+ "corn": [
+  "canned corn"
+ ],
+ "pineapple": [
+  "mango",
+  "canned pineapple"
+ ],
+ "cashews": [
+  "peanuts",
+  "almonds"
+ ],
+ "tempeh": [
+  "extra-firm tofu"
+ ],
+ "edamame": [
+  "frozen peas",
+  "chickpeas"
+ ],
+ "eggplant": [
+  "zucchini",
+  "mushrooms"
+ ],
+ "halloumi": [
+  "paneer",
+  "firm feta"
+ ],
+ "cream_cheese": [
+  "mascarpone",
+  "ricotta"
+ ],
+ "cream": [
+  "half-and-half",
+  "coconut cream"
+ ],
+ "olives": [
+  "green olives",
+  "capers"
+ ],
+ "tahini": [
+  "peanut butter",
+  "sunflower seed butter"
+ ],
+ "maple": [
+  "honey",
+  "brown sugar"
+ ],
+ "paneer": [
+  "halloumi",
+  "extra-firm tofu"
+ ],
+ "saffron": [
+  "skip it",
+  "or a pinch of turmeric for colour"
+ ],
+ "parsley": [
+  "more cilantro"
+ ],
+ "dill": [
+  "more parsley"
+ ],
+ "turmeric": [
+  "a little curry powder"
+ ],
+ "flour": [
+  "cornstarch (use half as much)"
+ ],
+ "cornstarch": [
+  "potato starch",
+  "all-purpose flour (use twice as much)"
+ ],
+ "marinara": [
+  "crushed tomatoes simmered with garlic",
+  "olive oil and basil"
+ ],
+ "orange": [
+  "½ cup orange juice per orange"
+ ],
+ "enchilada_sauce": [
+  "salsa blended smooth with 1 tsp chili powder"
+ ],
+ "sun_dried_tomatoes": [
+  "roasted red peppers"
+ ],
+ "sour_cream": [
+  "plain Greek yogurt"
+ ],
+ "egg_noodles": [
+  "fettuccine",
+  "any wide pasta"
+ ],
+ "burger_buns": [
+  "brioche buns",
+  "big lettuce leaves"
+ ],
+ "cheese_slices": [
+  "American cheese",
+  "Monterey Jack slices"
+ ],
+ "pickles": [
+  "relish",
+  "capers"
+ ],
+ "ketchup": [
+  "tomato paste with a little honey"
+ ],
+ "mustard": [
+  "yellow mustard"
+ ],
+ "tomato_paste": [
+  "ketchup (use half as much)"
+ ],
+ "worcestershire": [
+  "soy sauce"
+ ],
+ "ricotta": [
+  "cottage cheese"
+ ],
+ "basil": [
+  "1 tsp dried basil"
+ ],
+ "kidney_beans": [
+  "black",
+  "pinto beans"
+ ],
+ "pork_chops": [
+  "pork tenderloin",
+  "chicken thighs"
+ ],
+ "bean_sprouts": [
+  "shredded cabbage"
+ ],
+ "peanuts": [
+  "cashews"
+ ],
+ "fish_sauce": [
+  "soy sauce"
+ ],
+ "tamarind": [
+  "1 tbsp lime juice plus 1 tsp brown sugar per tbsp"
+ ],
+ "brown_sugar": [
+  "honey",
+  "maple syrup"
+ ],
+ "naan": [
+  "pita",
+  "ready-made pizza crusts"
+ ],
+ "fresh_mozzarella": [
+  "shredded mozzarella"
+ ],
+ "celery": [
+  "more carrot",
+  "a little fennel"
+ ],
+ "cannellini": [
+  "white kidney beans",
+  "navy beans",
+  "chickpeas"
+ ],
+ "green_curry_paste": [
+  "red curry paste"
+ ],
+ "italian_seasoning": [
+  "dried oregano and basil"
+ ],
+ "lean_ground_beef": [
+  "lean ground turkey",
+  "regular ground beef"
+ ],
+ "cottage_cheese": [
+  "ricotta",
+  "thick Greek yogurt"
+ ],
+ "chili_flakes": [
+  "a pinch of cayenne",
+  "chili powder"
+ ],
+ "kimchi": [
+  "sauerkraut",
+  "or a vegan kimchi"
+ ],
+ "nori": [
+  "seaweed snack packs",
+  "or skip"
+ ],
+ "broccolini": [
+  "broccoli florets",
+  "green beans"
+ ],
+ "red_wine_vinegar": [
+  "white wine vinegar",
+  "lemon juice"
+ ],
+ "rice_vinegar": [
+  "apple cider vinegar",
+  "lime juice"
+ ],
+ "chicken_sausage": [
+  "turkey sausages",
+  "Italian pork sausages"
+ ],
+ "bok_choy": [
+  "broccolini",
+  "spinach",
+  "napa cabbage"
+ ],
+ "miso": [
+  "1 tbsp soy sauce mixed with 1 tsp tahini"
+ ],
+ "gochujang": [
+  "sriracha with a little honey",
+  "maple"
+ ],
+ "harissa": [
+  "chili paste",
+  "1 tsp chili powder with a little tomato paste"
+ ],
+ "chia": [
+  "ground flaxseed"
+ ],
+ "dumplings": [
+  "any frozen dumplings",
+  "potstickers (veggie ones work too)"
+ ],
+ "red_onion": [
+  "yellow onion",
+  "shallot"
+ ],
+ "chili_crisp": [
+  "chili oil",
+  "or sriracha mixed with a little oil"
+ ],
+ "stew_beef": [
+  "lamb shoulder",
+  "boneless short rib"
+ ],
+ "lamb_shoulder": [
+  "beef stewing cubes (chuck)"
+ ],
+ "dried_lime": [
+  "juice of ½ lime per dried lime",
+  "stirred in at the end"
+ ],
+ "fenugreek": [
+  "leave it out (the stew is still lovely)",
+  "use 1 tbsp more parsley"
+ ],
+ "barberries": [
+  "dried cranberries",
+  "chopped",
+  "with ½ tsp lemon juice"
+ ],
+ "berbere": [
+  "2 tsp paprika with ¼ tsp each chili flakes",
+  "ginger and cinnamon"
+ ],
+ "allspice": [
+  "¼ tsp each cinnamon and nutmeg plus a pinch of cloves"
+ ],
+ "thyme": [
+  "dried oregano",
+  "Italian seasoning"
+ ],
+ "curry_powder": [
+  "garam masala with a pinch of turmeric"
+ ],
+ "mint": [
+  "more cilantro",
+  "basil"
+ ],
+ "chili_bean_paste": [
+  "1 tbsp gochujang mixed with 1 tsp soy sauce"
+ ],
+ "oyster_sauce": [
+  "vegetarian stir-fry sauce",
+  "or 1 tbsp soy sauce with 1 tsp brown sugar"
+ ],
+ "bay_leaves": [
+  "leave them out"
+ ],
+ "chipotle": [
+  "1 tsp smoked paprika with ½ tsp chili flakes"
+ ],
+ "corn_tortillas": [
+  "flour tortillas",
+  "or tortilla chips for chilaquiles"
+ ],
+ "cinnamon": [
+  "pumpkin pie spice"
+ ],
+ "dried_apricots": [
+  "pitted dates",
+  "prunes"
+ ],
+ "couscous": [
+  "rice",
+  "quinoa (gluten-free)"
+ ],
+ "rice_paper": [
+  "soft lettuce leaves to wrap"
+ ],
+ "sumac": [
+  "lemon zest with a pinch of paprika"
+ ],
+ "lemongrass": [
+  "1 tbsp lemongrass paste per stalk",
+  "or the zest of 1 lime"
+ ],
+ "green_lentils": [
+  "1 can (425 g / 15 oz) lentils",
+  "drained",
+  "added with the rice"
+ ],
+ "ham": [
+  "cooked chicken",
+  "turkey slices",
+  "crispy bacon"
+ ],
+ "almond_milk": [
+  "oat milk",
+  "soy milk"
+ ],
+ "baking_powder": [
+  "½ tsp baking soda plus 1 tsp lemon juice"
+ ],
+ "sugar": [
+  "the same amount of brown sugar",
+  "honey"
+ ],
+ "rosewater": [
+  "1 tsp vanilla",
+  "or leave it out"
+ ],
+ "pistachios": [
+  "slivered almonds"
+ ],
+ "apples": [
+  "pears"
+ ],
+ "dark_chocolate": [
+  "semi-sweet chocolate chips"
+ ],
+ "ladyfingers": [
+  "sponge cake cut in fingers"
+ ],
+ "mascarpone": [
+  "cream cheese",
+  "softened"
+ ],
+ "instant_coffee": [
+  "½ cup strong brewed coffee (skip the water)"
+ ],
+ "cocoa": [
+  "melted dark chocolate (1 oz / 30 g per 2 tbsp)"
+ ],
+ "vanilla": [
+  "leave it out",
+  "or a pinch of cinnamon"
+ ]
+}
