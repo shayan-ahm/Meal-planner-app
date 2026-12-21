@@ -3,9 +3,11 @@ import type { Content } from '../content';
 import p0 from './fr/ingredients.json';
 import p1 from './fr/recipes-01a.json';
 import p2 from './fr/recipes-01b.json';
-import p3 from './fr/subs.json';
+import p3 from './fr/recipes-02a.json';
+import p4 from './fr/recipes-02b.json';
+import p5 from './fr/subs.json';
 
-const parts: Partial<Content>[] = [p0, p1, p2, p3];
+const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5];
 export const CONTENT_FR: Content = {
   r: Object.assign({}, ...parts.map((p) => p.r || {})),
   i: Object.assign({}, ...parts.map((p) => p.i || {})),
