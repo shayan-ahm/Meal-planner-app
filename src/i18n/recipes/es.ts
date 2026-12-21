@@ -5,9 +5,11 @@ import p1 from './es/recipes-01a.json';
 import p2 from './es/recipes-01b.json';
 import p3 from './es/recipes-02a.json';
 import p4 from './es/recipes-02b.json';
-import p5 from './es/subs.json';
+import p5 from './es/recipes-03a.json';
+import p6 from './es/recipes-03b.json';
+import p7 from './es/subs.json';
 
-const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5];
+const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7];
 export const CONTENT_ES: Content = {
   r: Object.assign({}, ...parts.map((p) => p.r || {})),
   i: Object.assign({}, ...parts.map((p) => p.i || {})),
