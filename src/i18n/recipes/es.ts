@@ -10,9 +10,10 @@ import p6 from './es/recipes-03b.json';
 import p7 from './es/recipes-04a.json';
 import p8 from './es/recipes-04b.json';
 import p9 from './es/recipes-05a.json';
-import p10 from './es/subs.json';
+import p10 from './es/recipes-05b.json';
+import p11 from './es/subs.json';
 
-const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10];
+const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11];
 export const CONTENT_ES: Content = {
   r: Object.assign({}, ...parts.map((p) => p.r || {})),
   i: Object.assign({}, ...parts.map((p) => p.i || {})),
