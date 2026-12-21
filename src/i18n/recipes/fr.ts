@@ -17,9 +17,10 @@ import p13 from './fr/recipes-06b.json';
 import p14 from './fr/recipes-06c.json';
 import p15 from './fr/recipes-07a.json';
 import p16 from './fr/recipes-07b.json';
-import p17 from './fr/subs.json';
+import p17 from './fr/recipes-07c.json';
+import p18 from './fr/subs.json';
 
-const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17];
+const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18];
 export const CONTENT_FR: Content = {
   r: Object.assign({}, ...parts.map((p) => p.r || {})),
   i: Object.assign({}, ...parts.map((p) => p.i || {})),
