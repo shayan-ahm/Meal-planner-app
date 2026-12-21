@@ -69,6 +69,21 @@ const NOT_PALEO = new Set(('bread tortillas rice pasta oats quinoa rice_noodles 
   + 'milk greek_yogurt butter cheddar parmesan feta mozzarella fresh_mozzarella halloumi cream_cheese cream paneer sour_cream cheese_slices ricotta cottage_cheese '
   + 'brown_sugar ketchup bbq_sauce mayo gochujang enchilada_sauce curry_paste pesto '
   + 'chili_bean_paste oyster_sauce corn_tortillas couscous rice_paper green_lentils sugar dark_chocolate ladyfingers mascarpone').split(' '));
+/** Where the first ingredient found isn't the real main ingredient ('' = none). */
+const PROTEIN_FIX: Record<string, string> = {
+  eggplant_parm: 'Veggie-packed', zoodle_alfredo: 'Veggie-packed', halloumi_traybake: 'Veggie-packed',
+  mapo_tofu: 'Tofu', huevos_bowls: 'Eggs',
+};
+const SAVOURY_SNACK = new Set(['avo_toast', 'hummus_plate', 'roast_chickpeas']);
+/** Kind of meal, where the name alone gets it wrong ("chili" flakes are not a chili, a tray bake is one pan). */
+const DISH_FIX: Record<string, string[]> = {
+  avo_toast: [], salmon_pineapple_salsa: [], chili_crisp_shrimp: ['salads'], summer_rolls: ['tacos'],
+  tuna_wrap: ['tacos'], pork_schnitzel: [], sheet_shawarma_chicken: ['onepan'],
+  coconut_dal: ['soups'], butter_chicken: ['soups'], lamb_tagine: ['soups'], misir_wot: ['soups'], beef_goulash: ['soups'],
+  beef_keema: ['soups'], aloo_gobi: ['soups'], spanish_chicken_rice: ['onepan'], dumpling_bake: ['onepan'],
+  harissa_chicken_veg: ['onepan'], halloumi_traybake: ['onepan'], cauli_chickpea_traybake: ['onepan'],
+  fajita_cauli_bowl: ['bowls'], beef_burrito_skillet: ['onepan'], lomo_saltado: [],
+};
 const TYPE: Record<string, Info['type']> = { B: 'Breakfast', L: 'Meal', D: 'Meal', S: 'Snack', T: 'Dessert' };
 const MEAL_NAME: Record<string, string> = { B: 'Breakfast', L: 'Lunch', D: 'Dinner', S: 'Snack', T: 'Dessert' };
 
@@ -101,6 +116,9 @@ export function info(r: Recipe): Info {
 
   let protein = 'Veggie-packed';
   for (const [lab, rx] of PROTEINS) if (names.some((n) => rx.test(n))) { protein = lab; break; }
+  if (r.id in PROTEIN_FIX) protein = PROTEIN_FIX[r.id];
+  // Desserts and sweet breakfasts have no "main ingredient", so they never show under Veggie, Eggs and so on.
+  else if (r.m === 'T' || ((r.m === 'B' || r.m === 'S') && protein === 'Veggie-packed' && !SAVOURY_SNACK.has(r.id))) protein = '';
 
   const nu = [0, 0, 0, 0, 0, 0, 0];
   let known = 0;
@@ -116,14 +134,16 @@ export function info(r: Recipe): Info {
     : null;
   // Labels use share of calories so a small snack can't pass as "high protein" or "low carb".
   const share = (g: number, kcalPerG: number) => (macro && macro.kcal ? (g * kcalPerG) / macro.kcal : 0);
-  const hp = !!macro && macro.prot >= 25 && share(macro.prot, 4) >= 0.2;
-  const loC = !!macro && macro.carb <= 30 && share(macro.carb, 4) <= 0.26;
-  const loF = !!macro && share(macro.fat, 9) <= 0.3;
-  const loCal = !!macro && macro.kcal <= 500;
+  // A dessert is never offered as a "light", "low fat" or "keto" choice, even when its numbers would pass.
+  const sweet = r.m === 'T';
+  const hp = !sweet && !!macro && macro.prot >= 25 && share(macro.prot, 4) >= 0.2;
+  const loC = !sweet && !!macro && macro.carb <= 30 && share(macro.carb, 4) <= 0.26;
+  const loF = !sweet && !!macro && share(macro.fat, 9) <= 0.3;
+  const loCal = !sweet && !!macro && macro.kcal <= 500;
   if (hp) labels.push('High protein');
   if (loC) labels.push('Low carb');
   if (loF) labels.push('Low fat');
-  const keto = !!macro && macro.carb <= 15;
+  const keto = !sweet && !!macro && macro.carb <= 15;
   if (keto) labels.push('Keto');
   const paleo = !r.i.some(([id]) => NOT_PALEO.has(id));
   if (paleo) labels.push('Paleo');
@@ -250,6 +270,9 @@ export function prefRank(r: Recipe, P: Prefs): number {
 }
 
 function dishTypes(r: Recipe) {
+  // Bowls, pasta, soups and so on are kinds of main meal: breakfasts, snacks and desserts have their own chips.
+  if (r.m === 'B' || r.m === 'S' || r.m === 'T') return new Set<string>();
+  if (DISH_FIX[r.id]) return new Set(DISH_FIX[r.id]);
   const n = r.n.toLowerCase(), ids = r.i.map((x) => x[0]), d = new Set<string>();
   if (/bowl/.test(n)) d.add('bowls');
   if (ids.includes('pasta') || ids.includes('rice_noodles') || /pasta|noodle|stroganoff|scampi/.test(n)) d.add('pasta');
@@ -289,7 +312,7 @@ export const EMPTY_FILTER: RecipeFilter = { time: 0, prot: [], kind: [], goal: [
 type Opt = [string, string, string];
 /** Each group: [key, emoji, label]. Within a group any one may match; every group used must match. */
 export const FILTER_GROUPS: { k: 'prot' | 'kind' | 'goal' | 'cook'; title: string; opts: Opt[] }[] = [
-  { k: 'prot', title: 'Main ingredient', opts: [['Chicken', '🍗', 'Chicken'], ['Beef', '🥩', 'Beef'], ['Pork', '🐖', 'Pork'], ['Turkey', '🦃', 'Turkey'], ['Fish', '🐟', 'Fish'], ['Shrimp', '🦐', 'Shrimp'], ['Eggs', '🥚', 'Eggs'], ['Beans & lentils', '🫘', 'Beans & lentils'], ['Tofu', '🧈', 'Tofu'], ['Veggie-packed', '🥦', 'Veggie']] },
+  { k: 'prot', title: 'Main ingredient', opts: [['Chicken', '🍗', 'Chicken'], ['Beef', '🥩', 'Beef'], ['Pork', '🐖', 'Pork'], ['Turkey', '🦃', 'Turkey'], ['Lamb', '🐑', 'Lamb'], ['Fish', '🐟', 'Fish'], ['Shrimp', '🦐', 'Shrimp'], ['Eggs', '🥚', 'Eggs'], ['Beans & lentils', '🫘', 'Beans & lentils'], ['Tofu', '🧈', 'Tofu'], ['Veggie-packed', '🥦', 'Veggie']] },
   { k: 'kind', title: 'Kind of meal', opts: [['bowls', '🥣', 'Bowls'], ['pasta', '🍝', 'Pasta & noodles'], ['tacos', '🌮', 'Tacos & wraps'], ['soups', '🍲', 'Soups & curries'], ['salads', '🥬', 'Salads'], ['onepan', '🫕', 'One pan'], ['Breakfast', '🍳', 'Breakfast'], ['Snack', '🍎', 'Snacks'], ['Dessert', '🍰', 'Desserts']] },
   { k: 'goal', title: 'Goal', opts: [['hp', '💪', 'High protein'], ['loCal', '🥗', 'Light'], ['loC', '🥑', 'Low carb']] },
   { k: 'cook', title: 'Cooking', opts: [['Air fryer', '💨', 'Air fryer'], ['Oven', '🔥', 'Oven'], ['No cooking', '🥪', 'No cooking']] },
@@ -321,9 +344,9 @@ export const stillToBuy = (r: Recipe, fridge: string[]) =>
 
 export function searchText(r: Recipe): string {
   const f = info(r);
-  const words = [r.n, ...r.i.map(([id]) => ing(id)?.name || id), ...f.labels, f.cui, ...f.eq, f.type, ...f.meals, f.protein];
+  const words = [r.n, ...r.i.map(([id]) => ing(id)?.name || id), ...f.labels, f.cui, ...f.eq, f.type, ...f.meals, f.protein].filter(Boolean);
   // In another language, its words count too (English still works).
-  if (lang() !== 'en') words.push(rName(r), ...r.i.map(([id]) => ingName(id)), ...[...f.labels, f.cui, ...f.eq, f.type, ...f.meals, f.protein].map((w) => t(w)));
+  if (lang() !== 'en') words.push(rName(r), ...r.i.map(([id]) => ingName(id)), ...[...f.labels, f.cui, ...f.eq, f.type, ...f.meals, f.protein].filter(Boolean).map((w) => t(w)));
   return words.join(' ').toLowerCase();
 }
 
