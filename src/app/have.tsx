@@ -1,4 +1,4 @@
-// "What I have": tick what's in your kitchen, see the meals that use the most of it,
+// "Use what I have": tick what's in your kitchen, see the meals that use the most of it,
 // and what each one still needs from the store.
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';

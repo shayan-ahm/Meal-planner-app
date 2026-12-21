@@ -95,7 +95,7 @@ function Root() {
         <Stack.Screen name="preferences" options={{ presentation: 'modal', title: t('Settings') }} />
         <Stack.Screen name="filter" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="favourites" options={{ title: t('Favourites'), headerBackTitle: t('Recipes') }} />
-        <Stack.Screen name="have" options={{ title: t('What I have'), headerBackTitle: t('Recipes') }} />
+        <Stack.Screen name="have" options={{ title: t('Use what I have'), headerBackTitle: t('Recipes') }} />
         <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="saved" options={{ presentation: 'modal', title: t('Saved plans') }} />
         <Stack.Screen name="past" options={{ presentation: 'modal', title: t('Past meals') }} />

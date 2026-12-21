@@ -84,8 +84,8 @@ export default function Recipes() {
           <Text style={s.tileSub} numberOfLines={1}>{state.favs.length ? tn(state.favs.length, '{n} meal', '{n} meals') : t('Tap ♡ to save meals')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => { tap(); if (!need('have')) return; track('have_opened', { picked: (state.fridge || []).length }); router.push('/have'); }} style={({ pressed }) => [s.tile, s.tileHave, pressed && { opacity: 0.8 }]}>
-          <Text style={s.tileTitle}>🧺 {t('What I have')}</Text>
-          <Text style={s.tileSub} numberOfLines={1}>{(state.fridge || []).length ? tn((state.fridge || []).length, '{n} thing at home', '{n} things at home') : t('Cook from your kitchen')}</Text>
+          <Text style={s.tileTitle}>🧺 {t('Use what I have')}</Text>
+          <Text style={s.tileSub} numberOfLines={1}>{(state.fridge || []).length ? tn((state.fridge || []).length, '{n} thing at home', '{n} things at home') : t('Tick what’s in your kitchen')}</Text>
         </Pressable>
       </View>
       {/* A quiet line that shows the person's settings and opens them (only once they have some). */}
