@@ -10,8 +10,8 @@ export type Ingredient = {
   staple: boolean;
 };
 
-/** B = breakfast, L = lunch, D = dinner, S = snack. Used as a tag only. */
-export type MealTag = 'B' | 'L' | 'D' | 'S';
+/** B = breakfast, L = lunch, D = dinner, S = snack, T = dessert (treat). */
+export type MealTag = 'B' | 'L' | 'D' | 'S' | 'T';
 
 export type Recipe = {
   id: string;
@@ -32,7 +32,7 @@ export type PlanEntry = { r: string; s: number; cooked?: boolean };
 
 export type Prefs = {
   units: 'metric' | 'imperial';
-  diet: 'any' | 'pescatarian' | 'vegetarian' | 'vegan';
+  diet: 'any' | 'pescatarian' | 'vegetarian' | 'vegan' | 'flexitarian' | 'paleo';
   avoid: string[];
   eq: string[];
   maxT: number;

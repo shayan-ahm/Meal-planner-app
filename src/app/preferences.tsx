@@ -147,7 +147,7 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
           </View>
         </Card>
 
-        <Card icon="leaf" title="Diet" hint="Pick one. Keto can go with any of them.">
+        <Card icon="leaf" title="Diet" hint="Pick one. Keto or Low carb can go with any of them.">
           <DietPicker prefs={P} onChange={setP} />
         </Card>
 
@@ -168,9 +168,9 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
           {!pro && (
             <View style={s.row}>
               <Button title="Unlock with Pro" kind="ghost" style={{ flex: 1 }} onPress={() => need('nutrition')} />
-              {/* Limits set while on Pro stay until cleared (keto's carb limit belongs to the Diet card). */}
-              {NUTRITION_SLIDERS.some((n) => P[n.k] && !(n.k === 'maxCarb' && P.maxCarb <= 20)) && (
-                <Button title="Clear limits" kind="link" onPress={() => set(Object.fromEntries(NUTRITION_SLIDERS.filter((n) => !(n.k === 'maxCarb' && P.maxCarb <= 20)).map((n) => [n.k, 0])))} />
+              {/* Limits set while on Pro stay until cleared (keto's and low carb's carb limit belongs to the Diet card). */}
+              {NUTRITION_SLIDERS.some((n) => P[n.k] && !(n.k === 'maxCarb' && P.maxCarb <= 35)) && (
+                <Button title="Clear limits" kind="link" onPress={() => set(Object.fromEntries(NUTRITION_SLIDERS.filter((n) => !(n.k === 'maxCarb' && P.maxCarb <= 35)).map((n) => [n.k, 0])))} />
               )}
             </View>
           )}

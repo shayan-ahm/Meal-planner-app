@@ -2,7 +2,7 @@
 // Later, accounts and sync can be added here without touching the screens.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { defaultPrefs, NUTRITION_SLIDERS, snapTo } from './logic';
+import { defaultPrefs, liveId, NUTRITION_SLIDERS, snapTo } from './logic';
 import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
@@ -14,7 +14,7 @@ export const defaults = (): AppState => ({
 function normalize(raw: unknown): AppState {
   const d = defaults();
   if (!raw || typeof raw !== 'object') return d;
-  const s = raw as Partial<AppState>;
+  const s = migrateIds(raw as Partial<AppState>);
   return {
     ...d,
     ...s,
@@ -36,7 +36,28 @@ function normalize(raw: unknown): AppState {
   };
 }
 
-/** "No red meat" used to be a diet. It is now just beef and pork in the leave-out list. */
+/** Recipes that were taken out are swapped for their twin in plans, favourites, history and reviews. */
+function migrateIds(s: Partial<AppState>): Partial<AppState> {
+  const plan = (p?: PlanEntry[]) => {
+    if (!Array.isArray(p)) return p;
+    const seen = new Set<string>();
+    return p.map((e) => ({ ...e, r: liveId(e.r) })).filter((e) => !seen.has(e.r) && !!seen.add(e.r));
+  };
+  const reviews = { ...(s.reviews || {}) };
+  for (const k of Object.keys(reviews)) {
+    const n = liveId(k);
+    if (n !== k) { if (!reviews[n]) reviews[n] = reviews[k]; delete reviews[k]; }
+  }
+  return {
+    ...s,
+    plan: plan(s.plan),
+    past: Array.isArray(s.past) ? s.past.map((x: PastSet) => ({ ...x, meals: plan(x.meals) || [] })) : s.past,
+    saved: Array.isArray(s.saved) ? s.saved.map((x) => ({ ...x, plan: plan(x.plan) || [] })) : s.saved,
+    favs: Array.isArray(s.favs) ? [...new Set(s.favs.map(liveId))] : s.favs,
+    reviews,
+  };
+}
+
 /** Old goal chips become the new nutrition limits; keto becomes a diet; Mediterranean is only a cuisine. */
 function migratePrefs(p: Prefs): Prefs {
   // An old daily calorie goal becomes calories per serving; older numbers snap into the slider ranges.
@@ -51,8 +72,7 @@ function migratePrefs(p: Prefs): Prefs {
     if (g.includes('keto')) p.maxCarb = 15;
   }
   if ((p.diet as string) === 'keto') p = { ...p, diet: 'any', maxCarb: 15 };
-  if ((p.diet as string) !== 'flexitarian') return p;
-  return { ...p, diet: 'any', avoid: [...new Set([...p.avoid, 'beef', 'pork'])] };
+  return p;
 }
 
 type Update = (fn: (s: AppState) => AppState) => void;
