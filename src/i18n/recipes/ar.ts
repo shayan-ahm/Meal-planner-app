@@ -7,9 +7,10 @@ import p3 from './ar/recipes-02a.json';
 import p4 from './ar/recipes-02b.json';
 import p5 from './ar/recipes-03a.json';
 import p6 from './ar/recipes-03b.json';
-import p7 from './ar/subs.json';
+import p7 from './ar/recipes-04a.json';
+import p8 from './ar/subs.json';
 
-const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7];
+const parts: Partial<Content>[] = [p0, p1, p2, p3, p4, p5, p6, p7, p8];
 export const CONTENT_AR: Content = {
   r: Object.assign({}, ...parts.map((p) => p.r || {})),
   i: Object.assign({}, ...parts.map((p) => p.i || {})),
