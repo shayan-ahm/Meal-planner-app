@@ -2,7 +2,7 @@
 // It learns from the meals they cook and heart. About one pick in five is something new.
 import { RECIPES } from '../data/recipes';
 import { fits, info, isMeat, needs, newItemsFor, prefRank, recipe, sharedFor } from './logic';
-import { canPrep, MAX_PREP_MEALS, planMinutes, prepPlan, together } from './prepPlan';
+import { canPrep, planMinutes, prepPlan } from './prepPlan';
 import type { AppState, PlanEntry, Recipe } from './types';
 import { DAY, disliked, eatsVeg, partsOf, type Part } from './variety';
 
@@ -89,13 +89,24 @@ export function swapMeal(S: AppState, id: string, skip: string[] = [], rand: () 
   if (at < 0) return null;
   const rest = S.plan.filter((e) => e.r !== id);
   const next = pickOne(S, rest, new Set([id, ...skip]), rand, tasteOf(S, now), now, false);
-  if (!next || (S.prep?.on && canPrep(id) && !canPrep(next))) return null;
+  if (!next) return null;
   const plan = S.plan.slice();
   plan[at] = { r: next, s: S.plan[at].s };
   return plan;
 }
 
-function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () => number, taste: Taste, now: number, fresh: boolean): string | null {
+/** Dinners that would go well in one cooking session with `chosen`. `skip` = already on the screen, or seen. */
+export function prepIdeas(S: AppState, chosen: PlanEntry[], n: number, skip: string[], rand: () => number = Math.random, now = Date.now()): string[] {
+  const taste = tasteOf(S, now), out: string[] = [];
+  while (out.length < n) {
+    const id = pickOne(S, chosen, new Set([...skip, ...out]), rand, taste, now, false, true);
+    if (!id) break;
+    out.push(id);
+  }
+  return out;
+}
+
+function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () => number, taste: Taste, now: number, fresh: boolean, prep = false): string | null {
   const planned = plan.map((e) => recipe(e.r)).filter(Boolean) as Recipe[];
   const taken = new Set(planned.map((r) => r.id));
   let pool = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && info(r).type === 'Meal' && fits(r, S.prefs));
@@ -109,15 +120,10 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
   prefer((r) => !rested.has(r.id));
   if (fresh) prefer((r) => !taste.weight.has(r.id));
   // Meal prep: dinners that keep well and can be cooked together, in a reasonable time.
-  if (S.prep?.on) {
-    const mine = together(plan);
-    if (mine.length < MAX_PREP_MEALS) {
-      prefer((r) => canPrep(r.id));
-      if (mine.length) {
-        const limit = mine.length === 1 ? PREP_TIME : PREP_TIME_3;
-        prefer((r) => { const p = canPrep(r.id) && prepPlan([...mine, { r: r.id, s: 4 }].map((e) => ({ r: e.r, s: 4 }))); return !!p && planMinutes(p) <= limit; });
-      }
-    }
+  if (prep) {
+    pool = pool.filter((r) => canPrep(r.id));
+    const limit = plan.length === 1 ? PREP_TIME : PREP_TIME_3;
+    if (plan.length) prefer((r) => { const p = prepPlan([...plan.map((e) => e.r), r.id].map((id) => ({ r: id, s: 4 }))); return !!p && planMinutes(p) <= limit; });
   }
   if (!pool.length) return null;
 

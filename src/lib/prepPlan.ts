@@ -5,18 +5,12 @@
 import { prepFact } from '../data/prep';
 import { PREP_TRACKS, type Cut, type PrepText } from '../data/prepTracks';
 import { countName, fmt, ing, qtyText, recipe } from './logic';
-import type { PlanEntry, Prefs } from './types';
+import type { Prefs } from './types';
 import { t as tr, unit } from '../i18n';
 
 export type PrepMeal = { r: string; s: number };
 export const MAX_PREP_MEALS = 3;
 export const canPrep = (id: string) => !!PREP_TRACKS[id];
-
-/** More servings than fit in one pot, pan or oven at once. */
-export const tooMany = (e: PlanEntry) => canPrep(e.r) && e.s > PREP_TRACKS[e.r].max;
-
-/** The meals of a plan that are cooked together: the first 3 that can be, not cooked yet. */
-export const together = (plan: PlanEntry[]): PlanEntry[] => plan.filter((e) => !e.cooked && canPrep(e.r) && !tooMany(e)).slice(0, MAX_PREP_MEALS);
 
 export type ChopLine = { ing: string; q: number; uses: { r: string; cut: Cut; q: number }[] };
 export type SetOut = { r: string; items: { ing: string; q: number; rinse: boolean }[] };

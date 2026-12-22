@@ -1,15 +1,12 @@
-// Meal prep pieces used on more than one screen. Only shown while the Meal prep switch is on.
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+// Meal prep pieces used on more than one screen.
+import { StyleSheet, Text, View } from 'react-native';
 import { prepFact } from '../data/prep';
 import { router } from 'expo-router';
 import { recipe, rName } from '../lib/logic';
-import { together } from '../lib/prepPlan';
-import type { AppState } from '../lib/types';
 import { actions, useStore } from '../lib/store';
 import { track } from '../lib/analytics';
 import { lang, locale, t, tn } from '../i18n';
-import { Button, Photo, tap } from './kit';
+import { Button, Photo } from './kit';
 import { C, F, shadow } from './theme';
 
 /** "Keeps 4 days · freezes well" */
@@ -19,63 +16,25 @@ export const keepsText = (id: string) => {
   return tn(f.days, 'Keeps {n} day', 'Keeps {n} days') + (f.freeze ? ' · ' + t('freezes well') : '');
 };
 
-/** On a recipe page: how well this meal keeps. */
-export function PrepNote({ id }: { id: string }) {
-  const f = prepFact(id);
-  if (!f) return null;
-  return (
-    <View style={s.note}>
-      <Ionicons name={f.level === 2 ? 'checkmark-circle' : 'snow-outline'} size={18} color={C.leaf} />
-      <Text style={s.noteText}>
-        <Text style={s.bold}>{t(f.level === 2 ? 'Great for meal prep' : f.level === 1 ? 'Fine for a few days' : 'Best eaten fresh')}</Text>
-        {f.days ? ' · ' + keepsText(id) : ''}
-      </Text>
-    </View>
-  );
+/**
+ * The only thing Meal prep adds to My meals: a quiet link to its own screen, once there are 2 meals to cook.
+ * English only for now: the plan's texts aren't translated yet.
+ */
+export function PrepLink() {
+  const { state } = useStore();
+  const left = state.plan.filter((e) => recipe(e.r) && !e.cooked).length;
+  if (lang() !== 'en' || (left < 2 && !state.prepRun && !state.boxes)) return null;
+  const [title, to] = state.prepRun ? [t('Meal prep: carry on cooking'), '/prep'] as const
+    : left < 2 ? [t('Meal prep: your boxes'), '/meal-prep'] as const
+    : [t('Meal prep: cook these in one go, for later'), '/meal-prep'] as const;
+  return <Button title={title} kind="link" onPress={() => { track('prep_opened', { meals: left }); router.push(to); }} />;
 }
-
-/** Everything about Meal prep in one card on My meals. English only for now: the plan's texts aren't translated yet. */
-export function PrepCard() {
-  const { state, update } = useStore();
-  if (lang() !== 'en') return null;
-  const on = !!state.prep?.on;
-  return (
-    <View style={s.prep}>
-      <View style={s.switch}>
-      <View style={{ flex: 1 }}>
-        <Text style={s.switchText}>{t('Meal prep')}</Text>
-        <Text style={s.sub}>{t('Cook it all together, store it for later')}</Text>
-      </View>
-      <Switch
-        value={on}
-        onValueChange={(v) => { tap(); track('prep_switched', { on: v }); update(actions.setPrep(v)); }}
-        trackColor={{ true: C.leaf, false: C.line }}
-        thumbColor="#fff"
-        ios_backgroundColor={C.line}
-        accessibilityLabel={t('Meal prep')}
-        accessibilityHint={t('Cook it all together, store it for later')}
-      />
-      </View>
-    </View>
-  );
-}
-
-/** A session was started with the meals that are on My meals now. */
-export const resumes = (S: AppState) => {
-  const now = together(S.plan).map((e) => e.r);
-  return !!S.prepRun && S.prepRun.meals.length === now.length && S.prepRun.meals.every((m) => now.includes(m.r));
-};
-/** Opens the cooking plan: carries on where they were, or starts fresh if the meals have changed since. */
-export const openPrep = (S: AppState, update: (f: (s: AppState) => AppState) => void) => {
-  if (S.prepRun && !resumes(S)) update(actions.setRun(undefined));
-  router.push('/prep');
-};
 
 const DAY = 864e5;
 /** "Thursday": the last day to eat something cooked `at`, after `days` in the fridge. */
 export const eatBy = (at: number, days: number) => new Date(at + days * DAY).toLocaleDateString(locale(), { weekday: 'long' });
 
-/** On My meals after a session: what's in the fridge and until when. */
+/** After a session: what's in the fridge and until when. */
 export function BoxesCard() {
   const { state, update } = useStore();
   const b = state.boxes;
@@ -106,12 +65,6 @@ export function BoxesCard() {
 }
 
 const s = StyleSheet.create({
-  prep: { backgroundColor: C.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, gap: 10, ...shadow },
-  switch: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  switchText: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.leafSoft, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
-  noteText: { flex: 1, fontFamily: F.body, fontSize: 14, color: C.ink },
-  bold: { fontFamily: F.semibold },
   card: { backgroundColor: C.surface, borderRadius: 14, padding: 14, paddingBottom: 4, gap: 10, ...shadow },
   title: { fontFamily: F.display, fontSize: 17, color: C.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },

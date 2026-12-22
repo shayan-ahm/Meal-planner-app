@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +13,7 @@ import { CUT_SIZE, PREP_TRACKS, type PrepText } from '../data/prepTracks';
 import { track } from '../lib/analytics';
 import { fmt, recipe, rName, stepMinutes, timeText } from '../lib/logic';
 import {
-  amountText, blockSteps, boxPlan, fillText, planMinutes, prepPlan, RICE_LOW, together, type PlanStep, type PrepMeal, type PrepPlan,
+  amountText, blockSteps, boxPlan, fillText, planMinutes, prepPlan, RICE_LOW, type PlanStep, type PrepMeal, type PrepPlan,
 } from '../lib/prepPlan';
 import { actions, useStore } from '../lib/store';
 import type { PrepRun } from '../lib/types';
@@ -38,8 +38,9 @@ export default function Prep() {
   const { state, update } = useStore();
   const insets = useSafeAreaInsets();
   const run = state.prepRun;
-  // Before starting: the meals on My meals now. After: the ones the session was started with.
-  const [picked] = useState<PrepMeal[]>(() => together(state.plan).map(({ r, s }) => ({ r, s })));
+  // Before starting: the meals ticked on the Meal prep screen ("turkey_chili.4,curry.2"). After: the ones the session was started with.
+  const { m: param } = useLocalSearchParams<{ m?: string }>();
+  const [picked] = useState<PrepMeal[]>(() => (param || '').split(',').filter(Boolean).map((x) => { const [r, n] = x.split('.'); return { r, s: Math.max(1, Number(n) || 2) }; }));
   const meals = run?.meals || picked;
   const key = JSON.stringify(meals);
   const plan = useMemo(() => prepPlan(JSON.parse(key)), [key]);
@@ -108,7 +109,7 @@ export default function Prep() {
     if (packing) {
       track('prep_finished', { meals: meals.length, minutes: Math.round((clock() - run.at) / 60000), planned: planMinutes(plan) });
       update(actions.finishPrep(meals));
-      if (router.canGoBack()) router.back(); else router.replace('/');
+      router.dismissTo('/meal-prep'); // where the boxes are listed
       return;
     }
     const st = page.st;

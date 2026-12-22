@@ -109,17 +109,9 @@ export type AppState = {
   cooks?: number;
   /** answer to the "which extra would you use?" card: an idea key, or 'no' */
   premiumAsk?: string;
-  /**
-   * Meal prep: the switch on My meals.
-   */
-  prep?: {
-    on: boolean;
-    /** "Swap in meal prep dinners": the meals taken out, and the ids put in. Undone when it's switched off before cooking. */
-    had?: PlanEntry[]; got?: string[];
-  };
   /** A combined cooking session that was started, so leaving the app doesn't lose the place. */
   prepRun?: PrepRun;
-  /** Boxes made in the last session, for the reminder on My meals. */
+  /** Boxes made in the last session: shown on the Meal prep screen. */
   boxes?: { at: number; meals: { r: string; fridge: number; freezer: number }[] };
   /** App language picked in Settings; not set = the phone's language. */
   lang?: import('../i18n').Lang;

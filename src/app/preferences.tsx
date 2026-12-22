@@ -8,7 +8,7 @@ import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { analyticsConfigured, track } from '../lib/analytics';
 import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
 import { usePro } from '../lib/premium';
-import { actions, useStore } from '../lib/store';
+import { useStore } from '../lib/store';
 import { setWeeklyReminder } from '../lib/weekly';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, Stepper, T, tap } from '../ui/kit';
@@ -255,7 +255,7 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
 /** Language: the phone's own by default, or any one picked here. Saved right away. */
 function LanguageCard() {
   const { state, update } = useStore();
-  const pick = (l: Lang | undefined) => { track('language_set', { lang: l || 'phone' }); update((st) => ({ ...(st.prep?.on && l !== 'en' ? actions.setPrep(false)(st) : st), lang: l })); };
+  const pick = (l: Lang | undefined) => { track('language_set', { lang: l || 'phone' }); update((st) => ({ ...st, lang: l })); };
   return (
     <Card icon="language" title={t('Language')} hint={t('Recipes, steps and the grocery list follow it too.')}>
       <Chips>

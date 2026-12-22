@@ -92,6 +92,7 @@ function Root() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="recipe/[id]" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="cook/[id]" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="meal-prep" options={{ presentation: 'modal', title: t('Meal prep') }} />
         <Stack.Screen name="prep" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="preferences" options={{ presentation: 'modal', title: t('Settings') }} />
         <Stack.Screen name="filter" options={{ presentation: 'modal', headerShown: false }} />

@@ -13,17 +13,18 @@ export const defaults = (): AppState => ({
   v: 1, hh: 2, plan: [], checks: {}, have: {}, extras: [], reviews: {}, saved: [], log: [], pickN: 2, favs: [], intro: false, analytics: true, cooks: 0, prefs: defaultPrefs(),
 });
 
-/** The first test of Meal prep changed the servings by itself: gives back the ones people had set. */
-function putBack(s: Partial<AppState>): Partial<AppState> {
-  const old = s.prep as { on: boolean; before?: Record<string, number> } | undefined;
-  if (!old?.before) return {};
-  return { prep: { on: old.on }, plan: (s.plan || []).map((e) => (e.cooked || !old.before![e.r] ? e : { ...e, s: old.before![e.r] })) };
+/** The first test of Meal prep was a switch that changed the servings by itself: gives back the ones people had set. */
+function dropPrepSwitch(s: Partial<AppState>): Partial<AppState> {
+  const { prep, ...rest } = s as Partial<AppState> & { prep?: { before?: Record<string, number> } };
+  const before = prep?.before;
+  if (!before || !Array.isArray(rest.plan)) return rest;
+  return { ...rest, plan: rest.plan.map((e) => (e.cooked || !before[e.r] ? e : { ...e, s: before[e.r] })) };
 }
 
 function normalize(raw: unknown): AppState {
   const d = defaults();
   if (!raw || typeof raw !== 'object') return d;
-  const s = migrateIds(raw as Partial<AppState>);
+  const s = migrateIds(dropPrepSwitch(raw as Partial<AppState>));
   return {
     ...d,
     ...s,
@@ -44,7 +45,6 @@ function normalize(raw: unknown): AppState {
     filter: undefined,
     // A session left half way can be picked up again for a few hours.
     prepRun: s.prepRun && Date.now() - s.prepRun.at < 6 * 36e5 ? s.prepRun : undefined,
-    ...putBack(s),
     lang: isLang(s.lang) ? s.lang : undefined,
     prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
@@ -172,22 +172,14 @@ export const actions = {
   /** Starts a fresh set of meals: the old set goes into Past meals, and the list starts over. */
   newSet: (plan: PlanEntry[]) => (s: AppState): AppState => ({
     ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
-    ...(s.prep ? { prep: { on: s.prep.on } } : {}),
   }),
-  /** The Meal prep switch. Meals and servings stay exactly as they were set. */
-  setPrep: (on: boolean) => (s: AppState): AppState => {
-    const { had, got } = s.prep || {};
-    // Meals were swapped in for meal prep and none of it was cooked: the old ones come back.
-    if (!on && had && got && got.every((id) => s.plan.some((e) => e.r === id && !e.cooked))) {
-      s = { ...s, plan: [...s.plan.filter((e) => !got.includes(e.r)), ...had.filter((h) => !s.plan.some((e) => e.r === h.r))] };
-    }
-    return { ...s, prep: { on } };
-  },
-  /** Meals that can't be cooked together make room for ones that can (`plan` = the cooked meals plus the new ones). */
-  swapToPrep: (plan: PlanEntry[]) => (s: AppState): AppState => {
-    const ids = new Set(plan.map((e) => e.r)), old = new Set(s.plan.map((e) => e.r));
-    return { ...s, plan, prep: { on: true, had: s.plan.filter((e) => !ids.has(e.r)), got: plan.filter((e) => !old.has(e.r)).map((e) => e.r) } };
-  },
+  /** From the Meal prep screen, when they say so: new dinners are added and servings set. Nothing is taken out. */
+  applyPrep: (meals: PrepRun['meals']) => (s: AppState): AppState => ({
+    ...s, plan: [
+      ...s.plan.map((e) => { const m = meals.find((x) => x.r === e.r); return m && !e.cooked ? { ...e, s: m.s } : e; }),
+      ...meals.filter((m) => !s.plan.some((e) => e.r === m.r)).map(({ r, s: n }) => ({ r, s: n })),
+    ],
+  }),
   setRun: (run: PrepRun | undefined) => (s: AppState): AppState => ({ ...s, prepRun: run }),
   /** The session is done: its meals count as cooked, and the boxes are remembered. */
   finishPrep: (meals: PrepRun['meals']) => (s: AppState): AppState => {

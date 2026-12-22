@@ -9,7 +9,6 @@ import { aboutOf, info, ingredientLine, recipe, rName, stepText, stepTitle, time
 import { mealRoom, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { Button, ChefTip, H2, H3, Muted, Photo, Stepper, T, Tag, servingsLabel, tap } from '../../ui/kit';
-import { PrepNote } from '../../ui/PrepKit';
 import { C, F } from '../../ui/theme';
 import { locale, t, tn } from '../../i18n';
 
@@ -55,7 +54,6 @@ export default function RecipeScreen() {
           <Text style={s.factVal}>{f.eq.map((e) => t(e)).join(t(', '))}</Text>
         </View>
 
-        {state.prep?.on && <PrepNote id={r.id} />}
         {f.labels.length > 0 && <View style={s.tags}>{f.labels.map((l) => <Tag key={l} label={l} />)}</View>}
         {allergens.length > 0 && <Muted>{t('Contains: {list}', { list: allergens.join(t(', ')) })}</Muted>}
 
