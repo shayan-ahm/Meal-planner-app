@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { deviceLang, isLang, setLang } from '../i18n';
 import { defaultPrefs, liveId, NUTRITION_SLIDERS, snapTo } from './logic';
-import { balance, boxPlan, together } from './prepPlan';
+import { boxPlan } from './prepPlan';
 import type { AppState, Cooked, PastSet, PlanEntry, PrepRun, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
@@ -12,6 +12,13 @@ const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the ren
 export const defaults = (): AppState => ({
   v: 1, hh: 2, plan: [], checks: {}, have: {}, extras: [], reviews: {}, saved: [], log: [], pickN: 2, favs: [], intro: false, analytics: true, cooks: 0, prefs: defaultPrefs(),
 });
+
+/** The first test of Meal prep changed the servings by itself: gives back the ones people had set. */
+function putBack(s: Partial<AppState>): Partial<AppState> {
+  const old = s.prep as { on: boolean; before?: Record<string, number> } | undefined;
+  if (!old?.before) return {};
+  return { prep: { on: old.on }, plan: (s.plan || []).map((e) => (e.cooked || !old.before![e.r] ? e : { ...e, s: old.before![e.r] })) };
+}
 
 function normalize(raw: unknown): AppState {
   const d = defaults();
@@ -37,6 +44,7 @@ function normalize(raw: unknown): AppState {
     filter: undefined,
     // A session left half way can be picked up again for a few hours.
     prepRun: s.prepRun && Date.now() - s.prepRun.at < 6 * 36e5 ? s.prepRun : undefined,
+    ...putBack(s),
     lang: isLang(s.lang) ? s.lang : undefined,
     prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
@@ -140,15 +148,12 @@ export function useStore() {
 
 /* ---------- Actions ---------- */
 
-/** With Meal prep on, the servings follow the days wanted whenever the meals change. Off: untouched. */
-export const fit = (s: AppState): AppState => (s.prep?.on ? { ...s, plan: balance(s.plan, s.hh, s.prep.days) } : s);
-
 export const actions = {
   addMeal: (id: string, servings: number) => (s: AppState): AppState => {
     const has = s.plan.some((p) => p.r === id);
-    return fit({ ...s, plan: has ? s.plan.map((p) => (p.r === id ? { ...p, s: servings } : p)) : [...s.plan, { r: id, s: servings }] });
+    return { ...s, plan: has ? s.plan.map((p) => (p.r === id ? { ...p, s: servings } : p)) : [...s.plan, { r: id, s: servings }] };
   },
-  removeMeal: (id: string) => (s: AppState): AppState => fit({ ...s, plan: s.plan.filter((p) => p.r !== id) }),
+  removeMeal: (id: string) => (s: AppState): AppState => ({ ...s, plan: s.plan.filter((p) => p.r !== id) }),
   setServings: (id: string, servings: number) => (s: AppState): AppState => ({
     ...s, plan: s.plan.map((p) => (p.r === id ? { ...p, s: Math.max(1, Math.min(12, servings)) } : p)),
   }),
@@ -161,32 +166,28 @@ export const actions = {
     const again = log.some((x) => x.r === id && now - x.at < SAME_COOK);
     return { ...s, cooks: (s.cooks || 0) + 1, log: again ? log : [{ r: id, at: now }, ...log].slice(0, MAX_LOG) };
   },
-  setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => fit({ ...s, plan }),
+  setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan }),
   /** Empties the plan and the ticks on the list, ready for next week. */
   clearPlan: () => (s: AppState): AppState => actions.newSet([])(s),
   /** Starts a fresh set of meals: the old set goes into Past meals, and the list starts over. */
-  newSet: (plan: PlanEntry[]) => (s: AppState): AppState => fit({
+  newSet: (plan: PlanEntry[]) => (s: AppState): AppState => ({
     ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
-    ...(s.prep ? { prep: { on: s.prep.on, days: s.prep.days } } : {}),
+    ...(s.prep ? { prep: { on: s.prep.on } } : {}),
   }),
-  /** The Meal prep switch. On: servings follow the days. Off: servings go back to what they were. */
+  /** The Meal prep switch. Meals and servings stay exactly as they were set. */
   setPrep: (on: boolean) => (s: AppState): AppState => {
-    const days = s.prep?.days || 4;
-    if (on) return fit({ ...s, prep: { on, days, before: Object.fromEntries(s.plan.map((e) => [e.r, e.s])) } });
     const { had, got } = s.prep || {};
     // Meals were swapped in for meal prep and none of it was cooked: the old ones come back.
-    if (had && got && got.every((id) => s.plan.some((e) => e.r === id && !e.cooked))) {
+    if (!on && had && got && got.every((id) => s.plan.some((e) => e.r === id && !e.cooked))) {
       s = { ...s, plan: [...s.plan.filter((e) => !got.includes(e.r)), ...had.filter((h) => !s.plan.some((e) => e.r === h.r))] };
     }
-    const mine = new Set(together(s.plan).map((e) => e.r));
-    return { ...s, prep: { on, days }, plan: s.plan.map((e) => (mine.has(e.r) ? { ...e, s: s.prep?.before?.[e.r] || s.hh } : e)) };
+    return { ...s, prep: { on } };
   },
   /** Meals that can't be cooked together make room for ones that can (`plan` = the cooked meals plus the new ones). */
   swapToPrep: (plan: PlanEntry[]) => (s: AppState): AppState => {
     const ids = new Set(plan.map((e) => e.r)), old = new Set(s.plan.map((e) => e.r));
-    return fit({ ...s, plan, prep: { days: 4, ...s.prep, on: true, had: s.plan.filter((e) => !ids.has(e.r)), got: plan.filter((e) => !old.has(e.r)).map((e) => e.r) } });
+    return { ...s, plan, prep: { on: true, had: s.plan.filter((e) => !ids.has(e.r)), got: plan.filter((e) => !old.has(e.r)).map((e) => e.r) } };
   },
-  setPrepDays: (days: number) => (s: AppState): AppState => fit({ ...s, prep: { ...s.prep, on: true, days } }),
   setRun: (run: PrepRun | undefined) => (s: AppState): AppState => ({ ...s, prepRun: run }),
   /** The session is done: its meals count as cooked, and the boxes are remembered. */
   finishPrep: (meals: PrepRun['meals']) => (s: AppState): AppState => {
@@ -203,10 +204,10 @@ export const actions = {
     const cooked = s.plan.filter((e) => e.cooked);
     const past = cooked.length ? [{ at: Date.now(), meals: cooked.map((p) => ({ r: p.r, s: p.s, cooked: true })) }, ...(s.past || [])].slice(0, 30) : s.past;
     const changed = plan.length !== s.plan.length || cooked.length > 0;
-    return fit({
+    return {
       ...s, plan, past, week: { on: true, n: s.week?.n || 4, last: Date.now() },
       ...(changed ? { checks: {}, extras: s.extras.filter((x) => !x.done) } : {}),
-    });
+    };
   },
   toggleCheck: (id: string) => (s: AppState): AppState => ({ ...s, checks: { ...s.checks, [id]: !s.checks[id] } }),
   uncheckAll: () => (s: AppState): AppState => ({ ...s, checks: {}, extras: s.extras.map((x) => ({ ...x, done: false })) }),
@@ -238,7 +239,7 @@ export const actions = {
   }),
   loadSaved: (id: string) => (s: AppState): AppState => {
     const sp = s.saved.find((x) => x.id === id);
-    return sp ? fit({ ...s, plan: sp.plan.map((p) => ({ ...p })), checks: {} }) : s;
+    return sp ? { ...s, plan: sp.plan.map((p) => ({ ...p })), checks: {} } : s;
   },
   deleteSaved: (id: string) => (s: AppState): AppState => ({ ...s, saved: s.saved.filter((x) => x.id !== id) }),
 };

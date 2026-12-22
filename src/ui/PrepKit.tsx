@@ -4,13 +4,12 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { prepFact } from '../data/prep';
 import { router } from 'expo-router';
 import { recipe, rName } from '../lib/logic';
-import { PREP_DAYS, together } from '../lib/prepPlan';
+import { together } from '../lib/prepPlan';
 import type { AppState } from '../lib/types';
 import { actions, useStore } from '../lib/store';
 import { track } from '../lib/analytics';
 import { lang, locale, t, tn } from '../i18n';
 import { Button, Photo, tap } from './kit';
-import { Segments } from './SettingsKit';
 import { C, F, shadow } from './theme';
 
 /** "Keeps 4 days · freezes well" */
@@ -36,10 +35,10 @@ export function PrepNote({ id }: { id: string }) {
 }
 
 /** Everything about Meal prep in one card on My meals. English only for now: the plan's texts aren't translated yet. */
-export function PrepCard({ boxes }: { boxes: number }) {
+export function PrepCard() {
   const { state, update } = useStore();
   if (lang() !== 'en') return null;
-  const on = !!state.prep?.on, days = state.prep?.days || 4;
+  const on = !!state.prep?.on;
   return (
     <View style={s.prep}>
       <View style={s.switch}>
@@ -57,12 +56,6 @@ export function PrepCard({ boxes }: { boxes: number }) {
         accessibilityHint={t('Cook it all together, store it for later')}
       />
       </View>
-      {on && (
-        <>
-          <Segments<number> value={days} options={PREP_DAYS.map((d): [number, string] => [d, tn(d, '{n} day', '{n} days')])} onChange={(d) => { track('prep_days_set', { days: d }); update(actions.setPrepDays(d)); }} />
-          <Text style={s.sub}>{tn(state.hh, 'Dinner for {n} person, {days} days = {boxes} boxes', 'Dinner for {n} people, {days} days = {boxes} boxes', { days, boxes })}</Text>
-        </>
-      )}
     </View>
   );
 }

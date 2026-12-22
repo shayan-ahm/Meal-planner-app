@@ -12,8 +12,11 @@ export type PrepMeal = { r: string; s: number };
 export const MAX_PREP_MEALS = 3;
 export const canPrep = (id: string) => !!PREP_TRACKS[id];
 
+/** More servings than fit in one pot, pan or oven at once. */
+export const tooMany = (e: PlanEntry) => canPrep(e.r) && e.s > PREP_TRACKS[e.r].max;
+
 /** The meals of a plan that are cooked together: the first 3 that can be, not cooked yet. */
-export const together = (plan: PlanEntry[]): PlanEntry[] => plan.filter((e) => !e.cooked && canPrep(e.r)).slice(0, MAX_PREP_MEALS);
+export const together = (plan: PlanEntry[]): PlanEntry[] => plan.filter((e) => !e.cooked && canPrep(e.r) && !tooMany(e)).slice(0, MAX_PREP_MEALS);
 
 export type ChopLine = { ing: string; q: number; uses: { r: string; cut: Cut; q: number }[] };
 export type SetOut = { r: string; items: { ing: string; q: number; rinse: boolean }[] };
@@ -176,7 +179,7 @@ export function amountText(id: string, q: number, units: Prefs['units']): string
   const g = ing(id);
   if (!g) return id;
   // 3 teaspoons make a tablespoon: "2 tbsp" is easier to measure than "6 tsp".
-  if (g.unit === 'tsp' && q >= 3 && Math.abs(q / 3 - Math.round(q / 3)) < 0.01) return `${Math.round(q / 3)} ${unit('tbsp')} ${countName(g, q)}`;
+  if (g.unit === 'tsp' && q > 2.98 && Math.abs(q / 3 - Math.round(q / 3)) < 0.01) return `${Math.round(q / 3)} ${unit('tbsp')} ${countName(g, q)}`;
   // And 8 tablespoons are half a cup.
   if (g.unit === 'tbsp' && q >= 8 && q % 4 < 0.01) return `${fmt(q / 16)} ${unit(q > 16 ? 'cups' : 'cup')} ${countName(g, q)}`;
   return `${qtyText(g, q, units)} ${countName(g, q).replace(/,.*$/, '').replace(/\s*\(.*\)$/, '')}`;
@@ -198,35 +201,7 @@ export function fillText(text: string, m: PrepMeal, units: Prefs['units']): stri
 /** The screens of one cooking block. */
 export const blockSteps = (r: string, block: number): PrepText[] => PREP_TRACKS[r].blocks[block].steps;
 
-/* ---------- Servings and boxes ---------- */
-
-export const PREP_DAYS = [2, 3, 4, 5];
-
-/**
- * Shares the boxes over the meals: one box per person a day. In twos, because recipes are
- * written for 2 (no half cans or half onions). The ones that keep longest get the extra.
- */
-export function shareServings(ids: string[], people: number, days: number): number[] {
-  if (!ids.length) return [];
-  const out = ids.map(() => 2);
-  let left = Math.ceil((people * days) / 2) - ids.length;
-  const keep = (i: number) => { const f = prepFact(ids[i])!; return f.days + (f.freeze ? 5 : 0); };
-  while (left > 0) {
-    const i = ids.map((_, k) => k).filter((k) => out[k] < PREP_TRACKS[ids[k]].max).sort((a, b) => out[a] - out[b] || keep(b) - keep(a))[0];
-    if (i === undefined) break;
-    out[i] += 2;
-    left--;
-  }
-  return out;
-}
-
-/** The plan with servings set for the days wanted. Meals not cooked together keep their own. */
-export function balance(plan: PlanEntry[], people: number, days: number): PlanEntry[] {
-  const mine = together(plan);
-  const n = shareServings(mine.map((e) => e.r), people, days);
-  if (mine.every((e, i) => e.s === n[i])) return plan;
-  return plan.map((e) => { const i = mine.indexOf(e); return i < 0 ? e : { ...e, s: n[i] }; });
-}
+/* ---------- Boxes ---------- */
 
 /**
  * fridge: boxes that get eaten within their fridge days. freezer: boxes to freeze.

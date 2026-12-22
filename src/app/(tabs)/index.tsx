@@ -6,8 +6,8 @@ import { track } from '../../lib/analytics';
 import { fits, info, listModel, recipe, rName, shoppingCount, timeText } from '../../lib/logic';
 import { pickForMe, swapMeal } from '../../lib/pick';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
-import { boxPlan, canPrep, MAX_PREP_MEALS, planMinutes, prepPlan, together } from '../../lib/prepPlan';
-import { actions, fit, useStore } from '../../lib/store';
+import { boxPlan, canPrep, MAX_PREP_MEALS, planMinutes, prepPlan, together, tooMany } from '../../lib/prepPlan';
+import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import type { PlanEntry } from '../../lib/types';
 import { weekDue } from '../../lib/weekly';
@@ -26,15 +26,12 @@ export default function MyMeals() {
   const items = shoppingCount(plan);
   // Meal prep: the dinners that get cooked in one go. Empty while the switch is off.
   const prepOn = !!state.prep?.on;
-  const days = state.prep?.days || 4;
   const mine = prepOn ? together(plan) : [];
   const boxes = mine.reduce((a, e) => a + e.s, 0);
-  /** Dinners a session needs: 2, or 3 for a lot of boxes. */
-  const prepMeals = state.hh * days > 12 ? MAX_PREP_MEALS : 2;
-  /** Boxes the days add up to: in twos, and at least 2 of each dinner. */
-  const wanted = Math.max(Math.ceil((state.hh * days) / 2), mine.length || prepMeals) * 2;
+  /** Dinners picked for a session. A third can be added after. */
+  const prepMeals = 2;
   /** Meal prep is on, but none of the chosen meals can be cooked together. */
-  const noneFit = prepOn && !mine.length && plan.some((e) => !e.cooked);
+  const noneFit = prepOn && !mine.length && plan.some((e) => !e.cooked) && !plan.some((e) => !e.cooked && canPrep(e.r));
   const macros = plan.map((e) => info(recipe(e.r)!).macro).filter(Boolean) as { kcal: number; prot: number }[];
   // First launch: show the short guide once.
   useEffect(() => { if (!state.intro) router.push('/welcome'); }, [state.intro]);
@@ -46,7 +43,7 @@ export default function MyMeals() {
   const pick = () => {
     tap();
     // Free plan: only as many as still fit (3 meals at a time). Full? Show what Pro adds.
-    const want = prepOn ? prepMeals - mine.length : state.pickN;
+    const want = prepOn ? Math.min(MAX_PREP_MEALS - mine.length, Math.max(1, prepMeals - mine.length)) : state.pickN;
     const n = Math.min(want, mealRoom(state, pro));
     if (want <= 0) { setNote(t('You have enough meals for one session. Tap Swap to change one.')); return; }
     if (n === 0) { need('meals'); return; }
@@ -124,7 +121,7 @@ export default function MyMeals() {
     const picked = how === 'pick' ? pickForMe({ ...state, plan: [] }, n, Math.random, plan.map((e) => e.r))
       : how === 'favs' ? [...favPool].sort(() => Math.random() - 0.5).slice(0, n).map((r) => ({ r, s: state.hh }))
       : [];
-    const fresh = fit({ ...state, plan: picked }).plan;
+    const fresh = picked;
     swapped.current = {};
     setUndo({ t: how === 'pick' || how === 'favs' ? t('New meals picked. Old ones are in Past meals.') : t('Meals cleared. They’re in Past meals.'), prev: state, plan: fresh });
     update(actions.newSet(fresh));
@@ -154,7 +151,7 @@ export default function MyMeals() {
       const n = state.week!.n;
       const keep = state.plan.filter((e) => !e.cooked);
       const cooked = state.plan.filter((e) => e.cooked).map((e) => e.r);
-      const fresh = fit({ ...state, plan: keep.length < n ? pickForMe({ ...state, plan: keep }, n - keep.length, Math.random, cooked) : keep }).plan;
+      const fresh = keep.length < n ? pickForMe({ ...state, plan: keep }, n - keep.length, Math.random, cooked) : keep;
       const added = fresh.length - keep.length;
       track('week_planned', { kept: keep.length, added, cooked: cooked.length });
       if (added || cooked.length) {
@@ -197,7 +194,7 @@ export default function MyMeals() {
 
         <Steps />
 
-        <PrepCard boxes={wanted} />
+        <PrepCard />
 
         {prepOn && <BoxesCard />}
 
@@ -263,7 +260,7 @@ export default function MyMeals() {
           const open = () => router.push(`/recipe/${r.id}`);
           return (
             <Fragment key={e.r}>
-            {mine.length > 0 && !inPrep && !e.cooked && mine.includes(list[k - 1]) && <><PrepCook mine={mine} /><View style={{ marginTop: 8, gap: 2 }}><Text style={s.sect}>{t('Cook these on their own')}</Text><Muted style={{ fontSize: 14 }}>{t(canPrep(e.r) ? 'One session takes up to 3 dinners.' : 'Tap Swap on one to cook it with the others.')}</Muted></View></>}
+            {mine.length > 0 && !inPrep && !e.cooked && mine.includes(list[k - 1]) && <><PrepCook mine={mine} /><View style={{ marginTop: 8, gap: 2 }}><Text style={s.sect}>{t('Cook these on their own')}</Text><Muted style={{ fontSize: 14 }}>{t(tooMany(e) ? 'Lower the servings to cook it with the others.' : canPrep(e.r) ? 'One session takes up to 3 dinners.' : 'Tap Swap on one to cook it with the others.')}</Muted></View></>}
             <View style={[s.slot, e.cooked && { opacity: 0.7 }]}>
               <Pressable onPress={open} accessibilityLabel={t('Open {name}', { name: rName(r) })}>
                 <Photo r={r} style={s.thumb} />
@@ -278,7 +275,7 @@ export default function MyMeals() {
                   </Pressable>
                 </View>
                 {/* Time and calories, then a clear way straight into cooking. */}
-                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ ' + t('Cooked') : inPrep ? tn(e.s, '{n} box', '{n} boxes') + (m ? ` · ${m.kcal} ${t('kcal')}` : '') : `${timeText(r.t)}${m ? ` · ${m.kcal} ${t('kcal')}` : ''}`}</Muted>
+                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ ' + t('Cooked') : prepOn && tooMany(e) ? t('{n} at most to cook it together', { n: PREP_TRACKS[e.r].max }) : inPrep ? (m ? `${m.kcal} ${t('kcal')}` : '') : `${timeText(r.t)}${m ? ` · ${m.kcal} ${t('kcal')}` : ''}`}</Muted>
                 {inPrep ? (
                   <View style={s.mid}>
                     <Muted style={{ flex: 1, color: C.ink, fontSize: 14, lineHeight: 19 }}>{keepsText(r.id)}</Muted>
@@ -299,8 +296,7 @@ export default function MyMeals() {
                   <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
                 </View>}
                 <View style={s.bottom}>
-                  {/* Meal prep: boxes go in twos, so no half cans or half onions are left over. */}
-                  <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, inPrep ? Math.max(2, Math.min(max, e.s + 2 * Math.sign(v - e.s))) : v))} />
+                  <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, Math.min(max, v)))} />
                   <View style={{ flex: 1 }} />
                   {!e.cooked && (
                     <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={t('Swap {name} for another meal', { name: rName(r) })} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
@@ -339,14 +335,10 @@ function PrepCook({ mine }: { mine: PlanEntry[] }) {
   const plan = prepPlan(mine.map(({ r, s }) => ({ r, s })));
   if (!plan) return null;
   const about = timeText(planMinutes(plan));
-  const days = state.prep?.days || 4;
-  const boxes = mine.reduce((a, e) => a + e.s, 0), need = state.hh * days;
+  const boxes = mine.reduce((a, e) => a + e.s, 0);
   const spare = boxPlan(mine, state.hh).filter((b) => b.spare);
-  const note = boxes < need ? (mine.length < MAX_PREP_MEALS
-    ? tn(boxes, 'This makes {n} box. Add a dinner to cover all {days} days.', 'This makes {n} boxes. Add a dinner to cover all {days} days.', { days })
-    : tn(boxes, 'This makes {n} box, the most for one session.', 'This makes {n} boxes, the most for one session.'))
-    : spare.length ? t('Some of the {meals} won’t keep until you get to it. Swap it for one that freezes well, or make fewer boxes.', { meals: spare.map((b) => PREP_TRACKS[b.r].short).join(t(' and ')) })
-    : mine.length === 1 ? t('Add one more dinner and cook both at once.') : '';
+  const note = spare.length ? t('Some of the {meals} won’t keep until you get to it. Swap it for one that freezes well, or make fewer boxes.', { meals: spare.map((b) => PREP_TRACKS[b.r].short).join(t(' and ')) })
+    : mine.every((e) => e.s <= state.hh) ? tn(boxes, 'Makes {n} box. Tap + on a meal to have more for later.', 'Makes {n} boxes. Tap + on a meal to have more for later.') : '';
   return (
     <View style={{ gap: 8 }}>
       {!!note && <Muted style={{ fontSize: 14, lineHeight: 20 }}>{note}</Muted>}

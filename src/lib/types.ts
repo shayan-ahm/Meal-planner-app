@@ -110,11 +110,10 @@ export type AppState = {
   /** answer to the "which extra would you use?" card: an idea key, or 'no' */
   premiumAsk?: string;
   /**
-   * Meal prep: the switch on My meals. `days` = days of food wanted. `before` = servings from
-   * before it was switched on, put back when it's switched off.
+   * Meal prep: the switch on My meals.
    */
   prep?: {
-    on: boolean; days: number; before?: Record<string, number>;
+    on: boolean;
     /** "Swap in meal prep dinners": the meals taken out, and the ids put in. Undone when it's switched off before cooking. */
     had?: PlanEntry[]; got?: string[];
   };

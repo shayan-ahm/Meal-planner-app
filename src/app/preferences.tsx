@@ -8,7 +8,7 @@ import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { analyticsConfigured, track } from '../lib/analytics';
 import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
 import { usePro } from '../lib/premium';
-import { actions, fit, useStore } from '../lib/store';
+import { actions, useStore } from '../lib/store';
 import { setWeeklyReminder } from '../lib/weekly';
 import type { Prefs } from '../lib/types';
 import { Button, Chip, Stepper, T, tap } from '../ui/kit';
@@ -77,10 +77,7 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
   const commit = () => {
     const { P: p, hh: n } = latest.current;
     // Meals that were set for the old number of people follow the new number; ones changed by hand stay.
-    update((st) => {
-      const next = { ...st, prefs: p, hh: n, plan: n !== st.hh ? st.plan.map((e) => (e.s === st.hh ? { ...e, s: n } : e)) : st.plan };
-      return n !== st.hh ? fit(next) : next;
-    });
+    update((st) => ({ ...st, prefs: p, hh: n, plan: n !== st.hh ? st.plan.map((e) => (e.s === st.hh ? { ...e, s: n } : e)) : st.plan }));
   };
   const first = useRef(true);
   useEffect(() => {
