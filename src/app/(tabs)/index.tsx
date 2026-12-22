@@ -1,16 +1,21 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
 import { fits, info, listModel, recipe, rName, shoppingCount, timeText } from '../../lib/logic';
 import { pickForMe, swapMeal } from '../../lib/pick';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
+import { boxPlan, MAX_PREP_MEALS, planMinutes, PREP_DAYS, prepPlan, together } from '../../lib/prepPlan';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
+import type { PlanEntry } from '../../lib/types';
 import { weekDue } from '../../lib/weekly';
 import { Button, H2, Heart, Muted, Photo, Stepper, tap } from '../../ui/kit';
+import { PREP_TRACKS } from '../../data/prepTracks';
+import { BoxesCard, keepsText, openPrep, PrepSwitch, resumes } from '../../ui/PrepKit';
 import { TopBar } from '../../ui/Screen';
+import { Segments } from '../../ui/SettingsKit';
 import { C, F, RTL, shadow } from '../../ui/theme';
 import { locale, t, tn } from '../../i18n';
 
@@ -20,6 +25,13 @@ export default function MyMeals() {
   const { pro, need } = usePro();
   const plan = state.plan.filter((e) => recipe(e.r));
   const items = shoppingCount(plan);
+  // Meal prep: the dinners that get cooked in one go. Empty while the switch is off.
+  const prepOn = !!state.prep?.on;
+  const days = state.prep?.days || 4;
+  const mine = prepOn ? together(plan) : [];
+  const boxes = mine.reduce((a, e) => a + e.s, 0);
+  /** Dinners a session needs: 2, or 3 for a lot of boxes. */
+  const prepMeals = state.hh * days > 12 ? MAX_PREP_MEALS : 2;
   const macros = plan.map((e) => info(recipe(e.r)!).macro).filter(Boolean) as { kcal: number; prot: number }[];
   // First launch: show the short guide once.
   useEffect(() => { if (!state.intro) router.push('/welcome'); }, [state.intro]);
@@ -31,14 +43,16 @@ export default function MyMeals() {
   const pick = () => {
     tap();
     // Free plan: only as many as still fit (3 meals at a time). Full? Show what Pro adds.
-    const n = Math.min(state.pickN, mealRoom(state, pro));
+    const want = prepOn ? prepMeals - mine.length : state.pickN;
+    const n = Math.min(want, mealRoom(state, pro));
+    if (want <= 0) { setNote(t('You have enough meals for one session. Tap Swap to change one.')); return; }
     if (n === 0) { need('meals'); return; }
     const next = pickForMe(state, n);
     const added = next.length - state.plan.length;
     track('pick_for_me_used', { count: n, meals_before: state.plan.length, meals_after: next.length });
     update(actions.setPlan(next));
     setNote(
-      added >= state.pickN ? ''
+      added >= want ? ''
         : added === n && !pro ? t('The free plan holds {n} meals at a time.', { n: FREE_MEALS })
         : added === 0 ? t('No more meals fit your preferences. Loosen them in Settings to see more.')
         : tn(added, 'Only {n} more meal fits your preferences, so we added that one.', 'Only {n} more meals fit your preferences, so we added those.'),
@@ -103,7 +117,7 @@ export default function MyMeals() {
   const renew = (how: 'pick' | 'favs' | 'choose' | 'clear') => {
     tap();
     track(how === 'clear' ? 'plan_cleared' : 'new_set_started', { how, meals: plan.length, cooked: plan.filter((e) => e.cooked).length });
-    const n = Math.min(state.pickN, mealRoom({ ...state, plan: [] }, pro));
+    const n = Math.min(prepOn ? prepMeals : state.pickN, mealRoom({ ...state, plan: [] }, pro));
     const fresh = how === 'pick' ? pickForMe({ ...state, plan: [] }, n, Math.random, plan.map((e) => e.r))
       : how === 'favs' ? [...favPool].sort(() => Math.random() - 0.5).slice(0, n).map((r) => ({ r, s: state.hh }))
       : [];
@@ -151,20 +165,32 @@ export default function MyMeals() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <TopBar />
       <ScrollView contentContainerStyle={s.main}>
-        <View style={s.head}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <H2>{plan.length ? t('My meals ({n})', { n: plan.length }) : t('My meals')}</H2>
+        <View style={{ gap: 2 }}>
+          <View style={s.head}>
+            <H2 style={{ flex: 1 }}>{plan.length ? t('My meals ({n})', { n: plan.length }) : t('My meals')}</H2>
+            <PrepSwitch />
+          </View>
             {plan.length > 0 && (
               // Tap for what the meals add up to. Looks like plain text on purpose: no score, no nudge to change anything.
               <Pressable hitSlop={8} accessibilityRole="button" accessibilityHint={t('At a glance')} onPress={() => { tap(); router.push('/glance'); }} style={({ pressed }) => [s.glance, pressed && { opacity: 0.6 }]}>
-                <Text style={[s.forPeople, { flexShrink: 1 }]}>{forPeople}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>
+                <Text style={[s.forPeople, { flexShrink: 1 }]}>{mine.length ? tn(boxes, '{n} box', '{n} boxes') + ' · ' : prepOn ? '' : forPeople + (macros.length ? ' · ' : '')}{macros.length ? t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>
                 <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={14} color={C.leaf} />
               </Pressable>
             )}
-          </View>
         </View>
 
         <Steps />
+
+        {prepOn && <BoxesCard />}
+
+        {prepOn && !showRenew && (
+          <View style={s.days}>
+            <Text style={s.daysText}>{t('Days of food')}</Text>
+            <View style={{ flex: 1 }}>
+              <Segments<number> value={days} options={PREP_DAYS.map((d): [number, string] => [d, String(d)])} onChange={(d) => { track('prep_days_set', { days: d }); update(actions.setPrepDays(d)); }} />
+            </View>
+          </View>
+        )}
 
         {!!undo && (
           <View style={s.undo}>
@@ -188,8 +214,8 @@ export default function MyMeals() {
             <Text style={s.emptyTitle}>{allCooked ? t('All cooked! Ready for new meals?') : t('Start a new set of meals?')}</Text>
             <Muted>{t('Your current meals move to Past meals.')}</Muted>
             <View style={s.pickRow}>
-              <Button title={tn(Math.min(state.pickN, mealRoom({ ...state, plan: [] }, pro)), 'Pick {n} new meal for me', 'Pick {n} new meals for me')} style={{ flex: 1 }} onPress={() => renew('pick')} />
-              <PickCount />
+              <Button title={tn(Math.min(prepOn ? prepMeals : state.pickN, mealRoom({ ...state, plan: [] }, pro)), 'Pick {n} new meal for me', 'Pick {n} new meals for me')} style={{ flex: 1 }} onPress={() => renew('pick')} />
+              {!prepOn && <PickCount />}
             </View>
             {favPool.length > 0 && <Button title={'♥  ' + t('Pick from my favourites ({n})', { n: favPool.length })} kind="ghost" onPress={() => renew('favs')} />}
             <Button title={t('I’ll choose them myself')} kind="ghost" onPress={() => renew('choose')} />
@@ -202,21 +228,25 @@ export default function MyMeals() {
         {!plan.length && (
           <View style={s.empty}>
             <Text style={s.emptyTitle}>{t('No meals yet')}</Text>
-            <Muted>{t('Add a few meals and we’ll make one grocery list for all of them.')}</Muted>
+            <Muted>{prepOn ? t('Choose 2 dinners to cook in one go. We’ll plan the cooking and the boxes.') : t('Add a few meals and we’ll make one grocery list for all of them.')}</Muted>
             <Button title={t('Add meals')} big onPress={() => router.navigate('/recipes?cat=all')} />
             <View style={s.pickRow}>
-              <Button title={t('Pick {n} for me', { n: Math.min(state.pickN, mealRoom(state, pro)) })} kind="ghost" style={{ flex: 1 }} onPress={pick} />
-              <PickCount />
+              <Button title={t('Pick {n} for me', { n: Math.min(prepOn ? prepMeals : state.pickN, mealRoom(state, pro)) })} kind="ghost" style={{ flex: 1 }} onPress={pick} />
+              {!prepOn && <PickCount />}
             </View>
           </View>
         )}
 
-        {[...plan].sort((a, b) => Number(!!a.cooked) - Number(!!b.cooked)).map((e) => {
+        {[...plan].sort((a, b) => Number(!!a.cooked) - Number(!!b.cooked) || Number(mine.includes(b)) - Number(mine.includes(a))).map((e, k, list) => {
+          const inPrep = mine.includes(e);
+          const max = inPrep ? PREP_TRACKS[e.r].max : 12;
           const r = recipe(e.r)!;
           const m = info(r).macro;
           const open = () => router.push(`/recipe/${r.id}`);
           return (
-            <View key={e.r} style={[s.slot, e.cooked && { opacity: 0.7 }]}>
+            <Fragment key={e.r}>
+            {mine.length > 0 && !inPrep && !e.cooked && mine.includes(list[k - 1]) && <><PrepCook mine={mine} /><Text style={s.sect}>{t('Cook these on their own')}</Text></>}
+            <View style={[s.slot, e.cooked && { opacity: 0.7 }]}>
               <Pressable onPress={open} accessibilityLabel={t('Open {name}', { name: rName(r) })}>
                 <Photo r={r} style={s.thumb} />
               </Pressable>
@@ -230,8 +260,13 @@ export default function MyMeals() {
                   </Pressable>
                 </View>
                 {/* Time and calories, then a clear way straight into cooking. */}
-                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ ' + t('Cooked') : `${timeText(r.t)}${m ? ` · ${m.kcal} ${t('kcal')}` : ''}`}</Muted>
-                <View style={s.mid}>
+                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ ' + t('Cooked') : inPrep ? tn(e.s, '{n} box', '{n} boxes') + (m ? ` · ${m.kcal} ${t('kcal')}` : '') : `${timeText(r.t)}${m ? ` · ${m.kcal} ${t('kcal')}` : ''}`}</Muted>
+                {inPrep ? (
+                  <View style={s.mid}>
+                    <Muted style={{ flex: 1, color: C.ink, fontSize: 14, lineHeight: 19 }}>{keepsText(r.id)}</Muted>
+                    <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
+                  </View>
+                ) : <View style={s.mid}>
                   <Pressable
                     hitSlop={6}
                     accessibilityRole="button"
@@ -244,9 +279,10 @@ export default function MyMeals() {
                   </Pressable>
                   <View style={{ flex: 1 }} />
                   <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
-                </View>
+                </View>}
                 <View style={s.bottom}>
-                  <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, v))} />
+                  {/* Meal prep: boxes go in twos, so no half cans or half onions are left over. */}
+                  <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, inPrep ? Math.max(2, Math.min(max, e.s + 2 * Math.sign(v - e.s))) : v))} />
                   <View style={{ flex: 1 }} />
                   {!e.cooked && (
                     <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={t('Swap {name} for another meal', { name: rName(r) })} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
@@ -257,10 +293,12 @@ export default function MyMeals() {
                 </View>
               </View>
             </View>
+            {mine.length > 0 && inPrep && k === mine.length - 1 && (list.length === mine.length || !!list[k + 1]?.cooked) && <PrepCook mine={mine} />}
+            </Fragment>
           );
         })}
 
-        {plan.length > 0 && <Button title={tn(items, 'See grocery list ({n} item)', 'See grocery list ({n} items)')} big onPress={() => router.navigate('/list')} />}
+        {plan.length > 0 && <Button title={tn(items, 'See grocery list ({n} item)', 'See grocery list ({n} items)')} kind={mine.length ? 'ghost' : 'primary'} big onPress={() => router.navigate('/list')} />}
 
         {!!note && <Muted style={{ textAlign: 'center', color: C.ink }}>{note}</Muted>}
 
@@ -273,6 +311,32 @@ export default function MyMeals() {
           {((state.past?.length || 0) > 0 || (state.log?.length || 0) > 0) && <Button title={t('Past meals')} kind="link" onPress={() => router.push('/past')} />}
         </View>
       </ScrollView>
+    </View>
+  );
+}
+
+/** Meal prep: the one big button that cooks these dinners in one go, and a line when the boxes don't add up. */
+function PrepCook({ mine }: { mine: PlanEntry[] }) {
+  const { state, update } = useStore();
+  const plan = prepPlan(mine.map(({ r, s }) => ({ r, s })));
+  if (!plan) return null;
+  const about = timeText(planMinutes(plan));
+  const days = state.prep?.days || 4;
+  const boxes = mine.reduce((a, e) => a + e.s, 0), need = state.hh * days;
+  const spare = boxPlan(mine, state.hh).filter((b) => b.spare);
+  const note = boxes < need ? (mine.length < MAX_PREP_MEALS
+    ? tn(boxes, 'This makes {n} box. Add a meal for all {days} days.', 'This makes {n} boxes. Add a meal for all {days} days.', { days })
+    : tn(boxes, 'This makes {n} box, the most for one session.', 'This makes {n} boxes, the most for one session.'))
+    : spare.length ? t('Some of the {meals} won’t keep until you get to it. Swap it for one that freezes well, or make fewer boxes.', { meals: spare.map((b) => PREP_TRACKS[b.r].short).join(t(' and ')) })
+    : mine.length === 1 ? t('Add one more dinner and cook both at once.') : '';
+  return (
+    <View style={{ gap: 8 }}>
+      {!!note && <Muted style={{ fontSize: 14, lineHeight: 20 }}>{note}</Muted>}
+      <Button
+        title={resumes(state) ? t('Carry on cooking') : t(mine.length > 1 ? 'Cook them together · {time}' : 'Cook it · {time}', { time: about })}
+        big
+        onPress={() => { tap(); openPrep(state, update); }}
+      />
     </View>
   );
 }
@@ -292,15 +356,16 @@ function Tool({ icon, label, onPress, muted }: { icon: keyof typeof Ionicons.gly
  * A step is done when: meals are chosen / nothing left to buy / every meal is cooked.
  */
 function Steps() {
-  const { state } = useStore();
+  const { state, update } = useStore();
   const plan = state.plan.filter((e) => recipe(e.r));
   const toGet = plan.length ? listModel(state).toGet : 0;
   const cooked = plan.filter((e) => e.cooked).length;
   const next = plan.find((e) => !e.cooked);
+  const prep = !!state.prep?.on && together(plan).length > 0;
   const steps: { key: string; label: string; sub: string; done: boolean; go: () => void }[] = [
     { key: 'choose', label: t('Choose'), sub: plan.length ? tn(plan.length, '{n} meal', '{n} meals') : t('Pick meals'), done: plan.length > 0, go: () => router.navigate('/recipes?cat=all') },
     { key: 'shop', label: t('Shop'), sub: !plan.length ? t('Grocery list') : toGet ? t('{n} to buy', { n: toGet }) : t('All bought'), done: plan.length > 0 && toGet === 0, go: () => router.navigate('/list') },
-    { key: 'cook', label: t('Cook'), sub: plan.length ? t('{n} of {total} cooked', { n: cooked, total: plan.length }) : t('Step by step'), done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes?cat=all')) },
+    { key: 'cook', label: t('Cook'), sub: prep && !cooked ? t(together(plan).length > 1 ? 'All together' : 'Step by step') : plan.length ? t('{n} of {total} cooked', { n: cooked, total: plan.length }) : t('Step by step'), done: plan.length > 0 && cooked === plan.length, go: () => (prep ? openPrep(state, update) : next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes?cat=all')) },
   ];
   const current = steps.findIndex((x) => !x.done);
   return (
@@ -372,6 +437,9 @@ const s = StyleSheet.create({
   empty: { gap: 12, padding: 16, backgroundColor: C.surface, borderRadius: 14 },
   emptyTitle: { fontFamily: F.display, fontSize: 17, color: C.ink },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  days: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  daysText: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
+  sect: { fontFamily: F.display, fontSize: 17, color: C.ink, marginTop: 8 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tools: { flexDirection: 'row', gap: 8 },
   tool: { flex: 1, alignItems: 'center', gap: 3, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, ...shadow },

@@ -7,6 +7,7 @@ import { EMPTY_FILTER, filterChips, fits, listModel, matchFilter, prefRank, pref
 import { track } from '../../lib/analytics';
 import { recipeSeed } from '../../lib/shuffle';
 import { usePro } from '../../lib/premium';
+import { canPrep } from '../../lib/prepPlan';
 import { useStore } from '../../lib/store';
 import { H2, Muted, tap } from '../../ui/kit';
 import { RecipeCard } from '../../ui/RecipeCard';
@@ -34,6 +35,9 @@ export default function Recipes() {
   const navigation = useNavigation();
   useEffect(() => navigation.addListener('tabPress' as never, () => update((st) => ({ ...st, filter: undefined }))), [navigation, update]);
   const [all, setAll] = useState(false);
+  // Meal prep on: only the dinners that can be cooked together, until "Show all".
+  const [prepAll, setPrepAll] = useState(false);
+  const prepOnly = !!state.prep?.on && !prepAll;
   const P = state.prefs;
   const chosen = state.plan.length;
   const toGet = chosen ? listModel(state).toGet : 0;
@@ -49,9 +53,9 @@ export default function Recipes() {
     // Shuffle, but keep the broad order: favourite cuisines first, main meals before breakfast and snacks.
     const key = (id: string) => { let h = Math.floor(seed * 2 ** 31); for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
     const bucket = (r: (typeof RECIPES)[number]) => Math.floor(prefRank(r, P) / 1000);
-    return RECIPES.filter((r) => (all || fits(r, P)) && matchFilter(r, F) && (!qq || searchText(r).includes(qq)))
+    return RECIPES.filter((r) => (all || fits(r, P)) && (!prepOnly || canPrep(r.id)) && matchFilter(r, F) && (!qq || searchText(r).includes(qq)))
       .sort((a, b) => bucket(a) - bucket(b) || key(a.id) - key(b.id));
-  }, [q, all, P, F, seed]);
+  }, [q, all, P, F, seed, prepOnly]);
 
   const removeChip = (g: keyof RecipeFilter, k: string) => {
     tap();
@@ -103,6 +107,17 @@ export default function Recipes() {
           </Pressable>
         )}
       </View>}
+      {state.prep?.on && (
+        <View style={s.fitbar}>
+          <View style={s.prefLine}>
+            <Ionicons name="layers-outline" size={16} color={C.leaf} />
+            <Text style={s.prefText} numberOfLines={1}><Text style={s.prefLead}>{t('Meal prep:')} </Text>{t(prepOnly ? 'dinners that keep well' : 'all recipes')}</Text>
+          </View>
+          <Pressable hitSlop={8} accessibilityRole="button" onPress={() => { tap(); setPrepAll(!prepAll); }}>
+            <Text style={s.showAll}>{t(prepOnly ? 'All recipes' : 'Only these')}</Text>
+          </Pressable>
+        </View>
+      )}
       {chips.length > 0 && (
         <View style={s.chips}>
           {chips.map(([g, k, l]) => (
@@ -116,7 +131,7 @@ export default function Recipes() {
           </Pressable>
         </View>
       )}
-      <H2>{chips.length || q ? tn(list.length, '{n} recipe', '{n} recipes') : t('All recipes')} {!chips.length && !q && <Text style={s.count}>{list.length}</Text>}</H2>
+      <H2>{chips.length || q ? tn(list.length, '{n} recipe', '{n} recipes') : t(prepOnly ? 'Meal prep dinners' : 'All recipes')} {!chips.length && !q && <Text style={s.count}>{list.length}</Text>}</H2>
     </View>
   );
 

@@ -64,6 +64,17 @@ export type PastSet = { at: number; meals: PlanEntry[] };
 /** One finished cooking: recipe, and when (ms). */
 export type Cooked = { r: string; at: number };
 
+export type PrepRun = {
+  meals: { r: string; s: number }[];
+  /** the screen they are on */
+  i: number;
+  at: number;
+  /** running timers: when each ends (ms). key = recipe id, or 'rice' */
+  timers: Record<string, number>;
+  /** chopping and setting out, ticked */
+  done: Record<string, boolean>;
+};
+
 export type AppState = {
   v: 1;
   /** people in the household, the default number of servings */
@@ -98,6 +109,15 @@ export type AppState = {
   cooks?: number;
   /** answer to the "which extra would you use?" card: an idea key, or 'no' */
   premiumAsk?: string;
+  /**
+   * Meal prep: the switch on My meals. `days` = days of food wanted. `before` = servings from
+   * before it was switched on, put back when it's switched off.
+   */
+  prep?: { on: boolean; days: number; before?: Record<string, number> };
+  /** A combined cooking session that was started, so leaving the app doesn't lose the place. */
+  prepRun?: PrepRun;
+  /** Boxes made in the last session, for the reminder on My meals. */
+  boxes?: { at: number; meals: { r: string; fridge: number; freezer: number }[] };
   /** App language picked in Settings; not set = the phone's language. */
   lang?: import('../i18n').Lang;
   prefs: Prefs;

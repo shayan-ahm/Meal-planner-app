@@ -38,7 +38,7 @@ const RAW: Record<string, string> = {
   palak_paneer: '2 3 2 micro - -', beef_keema: '2 3 3 micro cilantro -', misir_wot: '2 3 3 micro - -',
   chickpea_sweet_potato_stew: '2 4 3 micro - -', eggplant_chickpea_stew: '2 4 3 micro - -', beef_goulash: '2 4 0 micro greek_yogurt -',
   khoresh_bademjan: '2 3 3 micro - -', ghormeh_sabzi: '2 3 3 micro - -', lamb_tagine: '2 4 3 micro cilantro -',
-  adasi: '2 4 3 micro pita -', minestrone: '2 4 2 micro - -', sausage_bean_kale_soup: '2 4 3 micro parmesan -',
+  adasi: '2 4 3 micro pita,lemon -', minestrone: '2 4 2 micro - -', sausage_bean_kale_soup: '2 4 3 micro parmesan -',
   chicken_soup: '1 4 2 micro - -', broccoli_cheddar_soup: '1 4 0 pan - -', tomato_soup_grilled_cheese: '1 4 3 pan bread,cheese_slices -',
   coconut_soup: '1 4 0 pan cilantro -', pork_noodle_soup: '1 3 0 pan rice_noodles,eggs -',
   tofu_coconut_curry_keto: '1 4 0 pan - -', green_curry: '1 3 0 pan basil -', green_curry_cauli_rice: '1 3 0 pan basil -',
@@ -47,8 +47,8 @@ const RAW: Record<string, string> = {
   // Rice, grain and bean dishes
   jollof_rice: '2 3 3 micro - -', spanish_chicken_rice: '2 3 2 micro lemon -', chicken_biryani: '2 3 3 micro - -',
   mujadara: '2 3 2 micro cucumber,tomato,parsley -', beef_burrito_skillet: '2 3 3 micro green_onion -', quinoa_skillet: '2 4 2 micro avocado,cilantro -',
-  stuffed_peppers: '2 3 2 oven avocado -', burrito_bowl: '2 3 2 micro avocado -', mushroom_rice: '1 3 0 pan - -',
-  fried_rice: '1 3 2 pan - -', teriyaki_chicken: '2 3 2 micro green_onion -', beef_bulgogi: '2 3 3 micro cucumber,carrot -',
+  stuffed_peppers: '2 3 2 oven avocado -', burrito_bowl: '2 3 2 micro avocado,lime,cilantro -', mushroom_rice: '1 3 0 pan - -',
+  fried_rice: '1 3 2 pan - -', teriyaki_chicken: '2 3 2 micro green_onion -', beef_bulgogi: '2 3 3 micro cucumber,carrot,green_onion -',
   beef_broccoli: '2 3 2 micro green_onion -', cashew_chicken: '1 3 0 micro cashews -', peanut_chicken: '1 3 0 micro - -',
   orange_chicken: '1 3 0 oven green_onion -', sweet_sour_pork: '1 3 2 micro - -', tofu_stirfry: '1 3 0 pan green_onion -',
   tempeh_broccoli: '1 3 0 pan green_onion -', gochujang_tofu: '1 3 0 oven cucumber,green_onion -', pad_kra_pao: '1 3 2 pan eggs,basil -',
@@ -70,7 +70,7 @@ const RAW: Record<string, string> = {
   cottage_pie: '2 4 3 oven - -', lentil_shepherds_pie: '2 4 3 oven - -', chicken_enchiladas: '2 4 3 oven sour_cream,cilantro -', eggplant_parm: '2 4 2 oven romaine -',
   chicken_parm: '1 4 2 oven - -', turkey_zucchini_boats: '1 4 0 oven - -', veggie_frittata: '2 4 0 cold - -', cauli_mac: '1 4 0 oven - -',
   sheet_chicken: '2 4 0 oven lemon -', fajitas: '2 4 0 micro tortillas,lime,salsa -', harissa_chicken_veg: '2 4 0 oven parsley,lemon -',
-  sheet_shawarma_chicken: '2 4 0 micro cucumber,tomato,parsley,tahini -', lemon_chicken_cauli: '1 4 0 oven feta,lemon -', caprese_chicken: '1 4 0 oven - -',
+  sheet_shawarma_chicken: '2 4 0 micro cucumber,tomato,parsley,tahini,lemon -', lemon_chicken_cauli: '1 4 0 oven feta,lemon -', caprese_chicken: '1 4 0 oven - -',
   maple_mustard_pork: '1 4 0 oven - -', cauli_chickpea_traybake: '1 4 0 oven tahini -', halloumi_traybake: '1 3 0 oven lemon -', dumpling_bake: '1 3 0 oven green_onion -',
   swedish_meatballs: '1 4 2 pan - -', margherita_pizza: '0 3 0 oven - sauce',
   // Air fryer
@@ -86,7 +86,7 @@ const RAW: Record<string, string> = {
   zoodle_alfredo: '0 3 0 pan - chop', steak_bites: '0 3 0 pan - chop', steak_mushrooms_spinach: '0 3 0 pan - chop', steak_chimichurri: '0 3 0 pan - sauce',
   honey_garlic_pork_chops: '1 4 0 pan - -', pork_schnitzel: '0 3 0 oven - coat',
   // Tacos, wraps and burgers
-  chicken_tinga: '2 4 3 micro avocado,cabbage,corn_tortillas,sour_cream -', beef_tacos: '2 4 3 micro tortillas,cabbage,cheddar -', pork_tacos: '1 4 2 pan tortillas,cilantro -',
+  chicken_tinga: '2 4 3 micro avocado,cabbage,corn_tortillas,sour_cream,lime,cilantro -', beef_tacos: '2 4 3 micro tortillas,cabbage,cheddar -', pork_tacos: '1 4 2 pan tortillas,cilantro -',
   tempeh_tacos: '1 4 0 pan tortillas,cabbage,avocado -', sweet_tacos: '1 4 0 oven tortillas,avocado,feta -', quesadilla: '1 3 2 oven - -',
   lentil_sloppy_joes: '2 4 3 micro burger_buns,cabbage -', beef_kofta: '1 4 3 pan pita,cucumber,tomato -', greek_pitas: '1 4 0 pan pita,cucumber,tomato -',
   chickpea_pitas: '1 4 2 oven pita,cucumber,tomato -', beef_larb: '1 4 0 pan romaine,cucumber,cilantro -', tofu_lettuce_wraps: '1 4 0 pan romaine,cucumber -',
