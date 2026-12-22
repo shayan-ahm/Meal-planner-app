@@ -3,7 +3,8 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { fits, info, listModel, pickForMe, recipe, rName, shoppingCount, swapMeal, timeText } from '../../lib/logic';
+import { fits, info, listModel, recipe, rName, shoppingCount, timeText } from '../../lib/logic';
+import { pickForMe, swapMeal } from '../../lib/pick';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
@@ -263,7 +264,7 @@ export default function MyMeals() {
           {state.favs.length > 0 && <Button title={'♥ ' + t('My favourites ({n})', { n: state.favs.length })} kind="link" onPress={() => router.push('/favourites')} />}
           {plan.length > 0 && <Button title={t('Save this plan')} kind="link" onPress={savePlan} />}
           {state.saved.length > 0 && <Button title={t('Saved plans ({n})', { n: state.saved.length })} kind="link" onPress={() => router.push('/saved')} />}
-          {(state.past?.length || 0) > 0 && <Button title={t('Past meals')} kind="link" onPress={() => router.push('/past')} />}
+          {((state.past?.length || 0) > 0 || (state.log?.length || 0) > 0) && <Button title={t('Past meals')} kind="link" onPress={() => router.push('/past')} />}
         </View>
       </ScrollView>
     </View>

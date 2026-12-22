@@ -53,6 +53,8 @@ for (const n of ['PRO_BENEFITS', 'PREMIUM_IDEAS']) add(...block('src/lib/premium
 add('Vegan', 'Vegetarian', 'Pescatarian', 'Gluten-free', 'Dairy-free', 'High protein', 'Low carb', 'Low fat', 'Keto', 'Paleo', 'Under 500 kcal');
 add('Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert', 'Meal', 'No cooking');
 add('kcal', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'g', ', ', 'to', 'done', 'next step');
+// Names of the parts of a meal in stats.tsx.
+add('Protein', 'Veg and fruit', 'Grains and carbs', 'Cuisine', 'Kind of dish');
 // Built from pieces in pro.tsx.
 for (const u of ['day', 'week', 'month', 'year']) add(`{n} ${u}`, `{n} ${u}s`);
 for (const p of ['year', 'month']) add(`{price} a ${p}`, `{price} a ${p}.`, `Free for {time}, then {price} a ${p}.`);

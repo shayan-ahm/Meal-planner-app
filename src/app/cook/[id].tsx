@@ -57,7 +57,7 @@ export default function Cook() {
   const startTimer = (mins: number) => { tap(); track('timer_started', { recipe: r.id, minutes: mins }); rang.current = false; const t = clock(); setNow(t); setTimerEnd(t + mins * 60000); };
   const finish = () => {
     if (entry) update(actions.markCooked(r.id));
-    update(actions.countCook());
+    update(actions.countCook(r.id));
     track('cook_finished', { recipe: r.id, in_plan: !!entry, servings: serv, steps: r.s.length, meals_cooked_total: (state.cooks || 0) + 1 });
     setI(total);
   };

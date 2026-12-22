@@ -33,6 +33,7 @@ Every event carries: a random id made by the app on first open (not tied to the 
 | `plan_saved`, `saved_plan_used`, `plan_cleared` | | number of meals |
 | `preferences_saved` | | diet, units, people, *counts* of allergies/goals (not which ones) |
 | `premium_question_shown`, `premium_interest` | "Help shape Mealset" card | which extra was picked |
+| `stats_viewed` | "Your cooking" opened from Past meals | how many cooked meals are saved |
 | `analytics_turned_off` | the Privacy switch turned off | (last event from that phone) |
 
 ## The "Help shape Mealset" card

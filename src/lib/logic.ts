@@ -207,7 +207,7 @@ export const toggleKeto = (P: Prefs): Prefs => ({ ...P, maxCarb: ketoOn(P) ? 0 :
 export const lowCarbOn = (P: Prefs) => P.maxCarb > 20 && P.maxCarb <= 35;
 export const toggleLowCarb = (P: Prefs): Prefs => ({ ...P, maxCarb: lowCarbOn(P) ? 0 : 35 });
 /** Flexitarian: every meal is allowed, but meat meals come up less (mostly plants, fish, eggs). */
-const isMeat = (r: Recipe) => { const f = info(r); return !f.veg && !f.pesc; };
+export const isMeat = (r: Recipe) => { const f = info(r); return !f.veg && !f.pesc; };
 /** Leave-out items that the chosen diet already rules out, so they aren't offered twice. */
 export const COVERED_BY_DIET: Record<string, string[]> = {
   pescatarian: ['beef', 'pork'],
@@ -269,7 +269,7 @@ export function prefRank(r: Recipe, P: Prefs): number {
   return s;
 }
 
-function dishTypes(r: Recipe) {
+export function dishTypes(r: Recipe) {
   // Bowls, pasta, soups and so on are kinds of main meal: breakfasts, snacks and desserts have their own chips.
   if (r.m === 'B' || r.m === 'S' || r.m === 'T') return new Set<string>();
   if (DISH_FIX[r.id]) return new Set(DISH_FIX[r.id]);
@@ -548,70 +548,6 @@ export function listAsText(S: AppState): string {
   return lines.join('\n');
 }
 
-/* ---------- Picking meals ---------- */
-
-/**
- * Picks meals for the person. Variety comes first: a protein, cuisine or dish type already
- * in the plan counts against a recipe, so you don't get three chicken dinners. Sharing
- * ingredients with the plan is a smaller bonus that keeps the grocery list short.
- */
-export function pickForMe(S: AppState, count: number, rand: () => number = Math.random, avoid: string[] = []): PlanEntry[] {
-  const plan = S.plan.slice();
-  for (let k = 0; k < count; k++) {
-    const id = pickOne(S, plan, new Set(avoid), rand);
-    if (!id) break;
-    plan.push({ r: id, s: S.hh });
-  }
-  return plan;
-}
-
-/**
- * Swaps one meal in the plan for another that fits, using the same variety rules as
- * "Pick for me". `skip` holds meals already swapped away, so repeated taps keep giving
- * new ideas. Returns null when nothing else fits.
- */
-export function swapMeal(S: AppState, id: string, skip: string[] = [], rand: () => number = Math.random): PlanEntry[] | null {
-  const at = S.plan.findIndex((e) => e.r === id);
-  if (at < 0) return null;
-  const rest = S.plan.filter((e) => e.r !== id);
-  const next = pickOne(S, rest, new Set([id, ...skip]), rand);
-  if (!next) return null;
-  const plan = S.plan.slice();
-  plan[at] = { r: next, s: S.plan[at].s };
-  return plan;
-}
-
-function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () => number): string | null {
-  const tally = (key: (r: Recipe) => string[]) => {
-    const t: Record<string, number> = {};
-    for (const e of plan) { const r = recipe(e.r); if (r) for (const k of key(r)) t[k] = (t[k] || 0) + 1; }
-    return t;
-  };
-  const dishes = (r: Recipe) => [...dishTypes(r)];
-  const n = needs(plan);
-  const taken = new Set(plan.map((e) => e.r));
-  const prot = tally((r) => [info(r).protein]);
-  const cui = tally((r) => [info(r).cui]);
-  const dish = tally(dishes);
-  // Flexitarian: at most about one meat meal in three.
-  const flexi = S.prefs.diet === 'flexitarian';
-  const meatFull = flexi && plan.filter((e) => { const r = recipe(e.r); return r && isMeat(r); }).length >= Math.floor(plan.length / 3) + 1;
-  const cands = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal')
-    .map((r) => {
-      const f = info(r);
-      const repeat = (prot[f.protein] || 0) * 40 + (cui[f.cui] || 0) * 10 + dishes(r).reduce((a, d) => a + (dish[d] || 0) * 12, 0);
-      const shared = sharedFor(r, n) * 4 - newItemsFor(r, n) * 2;
-      const liked = S.favs.includes(r.id) || (S.reviews[r.id]?.stars || 0) >= 4 ? 8 : 0;
-      const pref = prefRank(r, S.prefs) / 100;
-      const meat = meatFull && isMeat(r) ? 1000 : 0;
-      return { r, score: repeat - shared - liked + pref + meat + rand() * 15 };
-    })
-    .sort((a, b) => a.score - b.score);
-  if (!cands.length) return null;
-  const top = cands.slice(0, 4);
-  return top[Math.floor(rand() * top.length)].r.id;
-}
-
 /* ---------- Cook mode ---------- */
 
 const ADJ = new Set('yellow fresh baby firm ground long grain all purpose dry shredded grated crumbled frozen rolled red sandwich boneless peeled smoked sirloin basil crushed extra fillets chunks green'.split(' '));
@@ -776,6 +712,7 @@ export const HAVE_GROUPS: [string, string[]][] = [
 const HAVE_NAME: Record<string, string> = {
   steak: 'Steak', salmon: 'Salmon', cod: 'Cod', tofu: 'Tofu', lentils: 'Lentils', spinach: 'Spinach', potato: 'Potatoes',
   cabbage: 'Cabbage', rice: 'Rice', tortillas: 'Tortillas', bread: 'Bread', rice_noodles: 'Rice noodles', greek_yogurt: 'Greek yogurt',
+  edamame: 'Edamame', celery: 'Celery', corn: 'Corn', frozen_peas: 'Peas',
 };
 /** Short chip name: "Chicken thighs, boneless" -> "Chicken thighs", "Quinoa (dry)" -> "Quinoa". */
 export const shortName = (id: string) => (lang() === 'en' ? HAVE_NAME[id] || ing(id)?.name || id : ingName(id)).split(',')[0].replace(/\s*\(.*\)$/, '');
