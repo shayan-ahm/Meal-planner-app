@@ -224,7 +224,8 @@ export function shareServings(ids: string[], people: number, days: number): numb
 export function balance(plan: PlanEntry[], people: number, days: number): PlanEntry[] {
   const mine = together(plan);
   const n = shareServings(mine.map((e) => e.r), people, days);
-  return plan.map((e) => { const i = mine.indexOf(e); return i < 0 || e.s === n[i] ? e : { ...e, s: n[i] }; });
+  if (mine.every((e, i) => e.s === n[i])) return plan;
+  return plan.map((e) => { const i = mine.indexOf(e); return i < 0 ? e : { ...e, s: n[i] }; });
 }
 
 /**

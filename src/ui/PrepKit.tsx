@@ -4,12 +4,13 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { prepFact } from '../data/prep';
 import { router } from 'expo-router';
 import { recipe, rName } from '../lib/logic';
-import { together } from '../lib/prepPlan';
+import { PREP_DAYS, together } from '../lib/prepPlan';
 import type { AppState } from '../lib/types';
 import { actions, useStore } from '../lib/store';
 import { track } from '../lib/analytics';
 import { lang, locale, t, tn } from '../i18n';
 import { Button, Photo, tap } from './kit';
+import { Segments } from './SettingsKit';
 import { C, F, shadow } from './theme';
 
 /** "Keeps 4 days · freezes well" */
@@ -34,14 +35,18 @@ export function PrepNote({ id }: { id: string }) {
   );
 }
 
-/** The Meal prep switch beside the My meals title. English only for now: the plan's texts aren't translated yet. */
-export function PrepSwitch() {
+/** Everything about Meal prep in one card on My meals. English only for now: the plan's texts aren't translated yet. */
+export function PrepCard({ boxes }: { boxes: number }) {
   const { state, update } = useStore();
   if (lang() !== 'en') return null;
-  const on = !!state.prep?.on;
+  const on = !!state.prep?.on, days = state.prep?.days || 4;
   return (
-    <View style={s.switch}>
-      <Text style={s.switchText}>{t('Meal prep')}</Text>
+    <View style={s.prep}>
+      <View style={s.switch}>
+      <View style={{ flex: 1 }}>
+        <Text style={s.switchText}>{t('Meal prep')}</Text>
+        <Text style={s.sub}>{t('Cook it all together, store it for later')}</Text>
+      </View>
       <Switch
         value={on}
         onValueChange={(v) => { tap(); track('prep_switched', { on: v }); update(actions.setPrep(v)); }}
@@ -49,7 +54,15 @@ export function PrepSwitch() {
         thumbColor="#fff"
         ios_backgroundColor={C.line}
         accessibilityLabel={t('Meal prep')}
+        accessibilityHint={t('Cook it all together, store it for later')}
       />
+      </View>
+      {on && (
+        <>
+          <Segments<number> value={days} options={PREP_DAYS.map((d): [number, string] => [d, tn(d, '{n} day', '{n} days')])} onChange={(d) => { track('prep_days_set', { days: d }); update(actions.setPrepDays(d)); }} />
+          <Text style={s.sub}>{tn(state.hh, 'Dinner for {n} person, {days} days = {boxes} boxes', 'Dinner for {n} people, {days} days = {boxes} boxes', { days, boxes })}</Text>
+        </>
+      )}
     </View>
   );
 }
@@ -100,8 +113,9 @@ export function BoxesCard() {
 }
 
 const s = StyleSheet.create({
-  switch: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: -6 },
-  switchText: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
+  prep: { backgroundColor: C.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, gap: 10, ...shadow },
+  switch: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  switchText: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
   note: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.leafSoft, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
   noteText: { flex: 1, fontFamily: F.body, fontSize: 14, color: C.ink },
   bold: { fontFamily: F.semibold },

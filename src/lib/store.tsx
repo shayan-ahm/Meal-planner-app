@@ -167,13 +167,24 @@ export const actions = {
   /** Starts a fresh set of meals: the old set goes into Past meals, and the list starts over. */
   newSet: (plan: PlanEntry[]) => (s: AppState): AppState => fit({
     ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
+    ...(s.prep ? { prep: { on: s.prep.on, days: s.prep.days } } : {}),
   }),
   /** The Meal prep switch. On: servings follow the days. Off: servings go back to what they were. */
   setPrep: (on: boolean) => (s: AppState): AppState => {
     const days = s.prep?.days || 4;
     if (on) return fit({ ...s, prep: { on, days, before: Object.fromEntries(s.plan.map((e) => [e.r, e.s])) } });
+    const { had, got } = s.prep || {};
+    // Meals were swapped in for meal prep and none of it was cooked: the old ones come back.
+    if (had && got && got.every((id) => s.plan.some((e) => e.r === id && !e.cooked))) {
+      s = { ...s, plan: [...s.plan.filter((e) => !got.includes(e.r)), ...had.filter((h) => !s.plan.some((e) => e.r === h.r))] };
+    }
     const mine = new Set(together(s.plan).map((e) => e.r));
     return { ...s, prep: { on, days }, plan: s.plan.map((e) => (mine.has(e.r) ? { ...e, s: s.prep?.before?.[e.r] || s.hh } : e)) };
+  },
+  /** Meals that can't be cooked together make room for ones that can (`plan` = the cooked meals plus the new ones). */
+  swapToPrep: (plan: PlanEntry[]) => (s: AppState): AppState => {
+    const ids = new Set(plan.map((e) => e.r)), old = new Set(s.plan.map((e) => e.r));
+    return fit({ ...s, plan, prep: { days: 4, ...s.prep, on: true, had: s.plan.filter((e) => !ids.has(e.r)), got: plan.filter((e) => !old.has(e.r)).map((e) => e.r) } });
   },
   setPrepDays: (days: number) => (s: AppState): AppState => fit({ ...s, prep: { ...s.prep, on: true, days } }),
   setRun: (run: PrepRun | undefined) => (s: AppState): AppState => ({ ...s, prepRun: run }),

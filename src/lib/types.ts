@@ -113,7 +113,11 @@ export type AppState = {
    * Meal prep: the switch on My meals. `days` = days of food wanted. `before` = servings from
    * before it was switched on, put back when it's switched off.
    */
-  prep?: { on: boolean; days: number; before?: Record<string, number> };
+  prep?: {
+    on: boolean; days: number; before?: Record<string, number>;
+    /** "Swap in meal prep dinners": the meals taken out, and the ids put in. Undone when it's switched off before cooking. */
+    had?: PlanEntry[]; got?: string[];
+  };
   /** A combined cooking session that was started, so leaving the app doesn't lose the place. */
   prepRun?: PrepRun;
   /** Boxes made in the last session, for the reminder on My meals. */
