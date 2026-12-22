@@ -155,6 +155,12 @@ export default function MyMeals() {
             <H2>{plan.length ? t('My meals ({n})', { n: plan.length }) : t('My meals')}</H2>
             {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>}
           </View>
+          {(plan.length > 0 || (state.past?.length || 0) > 0) && (
+            <Pressable hitSlop={6} accessibilityRole="button" onPress={() => { tap(); track('stats_opened', { meals: plan.length }); router.push('/stats'); }} style={({ pressed }) => [s.stats, pressed && { opacity: 0.7 }]}>
+              <Ionicons name="stats-chart" size={15} color={C.leaf} />
+              <Text style={s.swapText}>{t('Stats')}</Text>
+            </Pressable>
+          )}
         </View>
 
         <Steps />
@@ -366,6 +372,7 @@ const s = StyleSheet.create({
   emptyTitle: { fontFamily: F.display, fontSize: 17, color: C.ink },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  stats: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: 13, borderRadius: 99, backgroundColor: C.leafSoft },
   tools: { flexDirection: 'row', gap: 8 },
   tool: { flex: 1, alignItems: 'center', gap: 3, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, ...shadow },
   toolText: { fontFamily: F.semibold, fontSize: 12, color: C.ink },
