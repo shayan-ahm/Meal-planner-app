@@ -11,7 +11,7 @@ import { reshuffleRecipes } from '../../lib/shuffle';
 import { weekDue } from '../../lib/weekly';
 import { Button, H2, Heart, Muted, Photo, Stepper, tap } from '../../ui/kit';
 import { TopBar } from '../../ui/Screen';
-import { C, F, shadow } from '../../ui/theme';
+import { C, F, RTL, shadow } from '../../ui/theme';
 import { locale, t, tn } from '../../i18n';
 
 export default function MyMeals() {
@@ -154,7 +154,13 @@ export default function MyMeals() {
         <View style={s.head}>
           <View style={{ flex: 1, gap: 2 }}>
             <H2>{plan.length ? t('My meals ({n})', { n: plan.length }) : t('My meals')}</H2>
-            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>}
+            {plan.length > 0 && (
+              // Tap for what the meals add up to. Looks like plain text on purpose: no score, no nudge to change anything.
+              <Pressable hitSlop={8} accessibilityRole="button" accessibilityHint={t('At a glance')} onPress={() => { tap(); router.push('/glance'); }} style={({ pressed }) => [s.glance, pressed && { opacity: 0.6 }]}>
+                <Text style={[s.forPeople, { flexShrink: 1 }]}>{forPeople}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>
+                <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={14} color={C.leaf} />
+              </Pressable>
+            )}
           </View>
         </View>
 
@@ -260,11 +266,21 @@ export default function MyMeals() {
 
         <ShapeMealset />
 
+        {((state.past?.length || 0) > 0 || (state.log?.length || 0) > 0) && (
+          <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/past'); }} style={({ pressed }) => [s.past, pressed && { opacity: 0.7 }]}>
+            <Ionicons name="stats-chart" size={18} color={C.leaf} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.pastTitle}>{t('Past meals')}</Text>
+              <Muted>{t('What you cooked, and how varied it was')}</Muted>
+            </View>
+            <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={18} color={C.leaf} />
+          </Pressable>
+        )}
+
         <View style={s.links}>
           {state.favs.length > 0 && <Button title={'♥ ' + t('My favourites ({n})', { n: state.favs.length })} kind="link" onPress={() => router.push('/favourites')} />}
           {plan.length > 0 && <Button title={t('Save this plan')} kind="link" onPress={savePlan} />}
           {state.saved.length > 0 && <Button title={t('Saved plans ({n})', { n: state.saved.length })} kind="link" onPress={() => router.push('/saved')} />}
-          {((state.past?.length || 0) > 0 || (state.log?.length || 0) > 0) && <Button title={t('Past meals')} kind="link" onPress={() => router.push('/past')} />}
         </View>
       </ScrollView>
     </View>
@@ -397,6 +413,9 @@ const s = StyleSheet.create({
   cookText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
+  glance: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
+  past: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.leafSoft, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 },
+  pastTitle: { fontFamily: F.display, fontSize: 16, color: C.ink },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
 });

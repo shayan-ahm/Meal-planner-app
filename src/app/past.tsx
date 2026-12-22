@@ -8,6 +8,7 @@ import { FREE_PAST, mealRoom, usePro } from '../lib/premium';
 import { actions, inPlan, useStore } from '../lib/store';
 import { periods } from '../lib/variety';
 import { Button, Heart, Muted, Photo, tap } from '../ui/kit';
+import { Facts, periodFacts } from '../ui/StatsKit';
 import { C, F, RTL, shadow } from '../ui/theme';
 import { locale, t, tn } from '../i18n';
 
@@ -73,24 +74,29 @@ export default function PastMeals() {
   );
 }
 
-/** One quiet line about this month's cooking; tap it for weeks, months and variety. */
+/** This month's cooking at the top; tap it for weeks, months and more. */
 function Summary() {
   const { state } = useStore();
   const [now] = useState(() => Date.now());
   if (!state.log?.length) return null;
   const [m] = periods(state.log, state.prefs, 'month', 1, now);
-  const parts = [tn(m.meals.length, '{n} meal cooked', '{n} meals cooked'), ...(m.variety ? [t('variety {n}/10', { n: m.variety.score })] : [])];
   return (
-    <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/stats'); }} style={({ pressed }) => [s.summary, pressed && { opacity: 0.7 }]}>
-      <Text style={s.summaryText}><Text style={{ fontFamily: F.semibold }}>{t('This month')}</Text>{'  ·  ' + parts.join('  ·  ')}</Text>
-      <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={16} color={C.muted} />
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Your cooking')} onPress={() => { tap(); router.push('/stats'); }} style={({ pressed }) => [s.summary, pressed && { opacity: 0.7 }]}>
+      <View style={s.summaryHead}>
+        <Ionicons name="stats-chart" size={16} color={C.leaf} />
+        <Text style={s.summaryTitle}>{t('Your cooking')}</Text>
+        <Muted>{t('This month')}</Muted>
+        <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={18} color={C.leaf} />
+      </View>
+      <Facts items={periodFacts(m)} />
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
-  summaryText: { flex: 1, fontFamily: F.body, fontSize: 14, color: C.ink },
+  summary: { gap: 12, backgroundColor: C.leafSoft, borderRadius: 14, padding: 14 },
+  summaryHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  summaryTitle: { flex: 1, fontFamily: F.display, fontSize: 17, color: C.ink },
   date: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
   count: { fontFamily: F.body, fontSize: 13, color: C.muted },
   card: { backgroundColor: C.surface, borderRadius: 14, paddingHorizontal: 12, ...shadow },

@@ -9,9 +9,10 @@ import { track } from '../lib/analytics';
 import { rName } from '../lib/logic';
 import { mealRoom, usePro } from '../lib/premium';
 import { actions, inPlan, useStore } from '../lib/store';
-import { MIN_MEALS, partWord, periods, somethingDifferent, type Part, type PartScore, type Period, type Span } from '../lib/variety';
+import { MIN_MEALS, periods, somethingDifferent, type Period, type Span } from '../lib/variety';
 import { Muted, Photo, tap } from '../ui/kit';
 import { Segments } from '../ui/SettingsKit';
+import { Facts, Mix, periodFacts } from '../ui/StatsKit';
 import { C, F, shadow } from '../ui/theme';
 
 const SHOWN: Record<Span, number> = { week: 8, month: 6 };
@@ -38,12 +39,7 @@ export default function Stats() {
 
       <View style={s.card}>
         <Text style={s.title} accessibilityRole="header">{periodName(cur, span, back)}</Text>
-        <View style={s.facts}>
-          <Fact value={cur.variety ? `${cur.variety.score}/10` : '–'} label={t('Variety')} />
-          <Fact value={String(n)} label={t('Meals cooked')} />
-          <Fact value={cur.kcal === null ? '–' : String(cur.kcal)} label={t('kcal per serving')} />
-          <Fact value={cur.prot === null ? '–' : `${cur.prot}${t('g')}`} label={t('protein per serving')} />
-        </View>
+        <Facts items={periodFacts(cur)} />
         {list.some((p) => p.variety) && (
           <View style={{ gap: 2 }}>
             <Muted>{t('Variety')}</Muted>
@@ -77,12 +73,7 @@ export default function Stats() {
       {!!cur.variety && (
         <View style={s.card}>
           <Text style={s.title} accessibilityRole="header">{t('What you cooked')}</Text>
-          {cur.variety.parts.filter((x) => x.kinds.length).map((x) => (
-            <View key={x.part} style={s.mix}>
-              <Text style={s.mixName}>{t(PART_NAME[x.part])}</Text>
-              <Text style={s.mixText}>{summary(x)}</Text>
-            </View>
-          ))}
+          <Mix parts={cur.variety.parts} />
         </View>
       )}
 
@@ -120,27 +111,6 @@ export default function Stats() {
   );
 }
 
-function Fact({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={s.fact} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text style={s.factValue}>{value}</Text>
-      <Text style={s.factLabel}>{label}</Text>
-    </View>
-  );
-}
-
-const PART_NAME: Record<Part, string> = { protein: 'Protein', veg: 'Veg and fruit', carb: 'Grains and carbs', cuisine: 'Cuisine', dish: 'Kind of dish' };
-
-/** "Mostly chicken", or the few that came up most. */
-function summary({ part, kinds }: PartScore): string {
-  if (part === 'veg') return tn(kinds.length, '{n} kind', '{n} kinds');
-  const total = kinds.reduce((a, [, n]) => a + n, 0);
-  const s = kinds.length > 1 && kinds[0][1] / total >= 0.45
-    ? t('Mostly {name}', { name: partWord(part, kinds[0][0]) })
-    : kinds.slice(0, 3).map(([k]) => partWord(part, k)).join(t(', '));
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
 /** Months here are January to December, also in Farsi, where dates otherwise use the Persian calendar. */
 const monthLocale = () => (lang() === 'fa' ? 'fa-u-ca-gregory' : locale());
 
@@ -157,10 +127,6 @@ const s = StyleSheet.create({
   wrap: { padding: 16, gap: 14, paddingBottom: 40 },
   card: { backgroundColor: C.bg, borderRadius: 14, padding: 16, gap: 12, ...shadow },
   title: { fontFamily: F.display, fontSize: 17, color: C.ink },
-  facts: { flexDirection: 'row', gap: 6 },
-  fact: { flex: 1, alignItems: 'center', gap: 2 },
-  factValue: { fontFamily: F.display, fontSize: 20, color: C.ink },
-  factLabel: { fontFamily: F.body, fontSize: 12, lineHeight: 15, color: C.muted, textAlign: 'center' },
   chart: { flexDirection: 'row' },
   col: { flex: 1, alignItems: 'center', gap: 6 },
   plot: { height: 82, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end', borderBottomWidth: 1, borderBottomColor: C.line },
@@ -171,9 +137,6 @@ const s = StyleSheet.create({
   tick: { fontFamily: F.body, fontSize: 11, color: C.muted, marginHorizontal: -12 },
   tickOn: { fontFamily: F.semibold, color: C.ink },
   center: { textAlign: 'center' },
-  mix: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
-  mixName: { fontFamily: F.body, fontSize: 14, color: C.muted, width: 124 },
-  mixText: { flex: 1, fontFamily: F.medium, fontSize: 14, lineHeight: 19, color: C.ink },
   idea: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   thumb: { width: 52, height: 52, borderRadius: 10 },

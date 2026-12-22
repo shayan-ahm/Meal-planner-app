@@ -100,6 +100,7 @@ function Root() {
         <Stack.Screen name="saved" options={{ presentation: 'modal', title: t('Saved plans') }} />
         <Stack.Screen name="past" options={{ presentation: 'modal', title: t('Past meals') }} />
         <Stack.Screen name="stats" options={{ presentation: 'modal', title: t('Your cooking') }} />
+        <Stack.Screen name="glance" options={{ presentation: 'modal', title: t('At a glance') }} />
         <Stack.Screen name="pro" options={{ presentation: 'modal', headerShown: false }} />
       </Stack>
     </>

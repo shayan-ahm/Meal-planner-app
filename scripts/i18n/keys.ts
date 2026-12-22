@@ -53,7 +53,7 @@ for (const n of ['PRO_BENEFITS', 'PREMIUM_IDEAS']) add(...block('src/lib/premium
 add('Vegan', 'Vegetarian', 'Pescatarian', 'Gluten-free', 'Dairy-free', 'High protein', 'Low carb', 'Low fat', 'Keto', 'Paleo', 'Under 500 kcal');
 add('Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert', 'Meal', 'No cooking');
 add('kcal', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'g', ', ', 'to', 'done', 'next step');
-// Names of the parts of a meal in stats.tsx.
+// Names of the parts of a meal in StatsKit.tsx.
 add('Protein', 'Veg and fruit', 'Grains and carbs', 'Cuisine', 'Kind of dish');
 // Built from pieces in pro.tsx.
 for (const u of ['day', 'week', 'month', 'year']) add(`{n} ${u}`, `{n} ${u}s`);
