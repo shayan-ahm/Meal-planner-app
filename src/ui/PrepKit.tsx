@@ -1,12 +1,14 @@
 // Meal prep pieces used on more than one screen.
-import { StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { prepFact } from '../data/prep';
 import { router } from 'expo-router';
 import { recipe, rName } from '../lib/logic';
-import { actions, useStore } from '../lib/store';
+import type { AppState, PrepRun } from '../lib/types';
+import { actions, RUN_HOURS, useStore } from '../lib/store';
 import { track } from '../lib/analytics';
 import { lang, locale, t, tn } from '../i18n';
-import { Button, Photo } from './kit';
+import { Button, Photo, tap } from './kit';
 import { C, F, shadow } from './theme';
 
 /** "Keeps 4 days · freezes well" */
@@ -16,18 +18,39 @@ export const keepsText = (id: string) => {
   return tn(f.days, 'Keeps {n} day', 'Keeps {n} days') + (f.freeze ? ' · ' + t('freezes well') : '');
 };
 
+/** A cooking session that was started and left, for exactly the meals and servings that are on My meals now. */
+export const openRun = (S: AppState): PrepRun | undefined => {
+  const run = S.prepRun;
+  return run && Date.now() - run.at < RUN_HOURS * 36e5 && run.meals.every((m) => S.plan.some((e) => e.r === m.r && e.s === m.s && !e.cooked)) ? run : undefined;
+};
+
 /**
- * The only thing Meal prep adds to My meals: a quiet link to its own screen, once there are 2 meals to cook.
- * English only for now: the plan's texts aren't translated yet.
+ * The only thing Meal prep adds to My meals: one soft button to its own screen, once there are 2 meals to cook.
+ * Quieter than Cook and the grocery list on purpose. English only for now: the plan's texts aren't translated yet.
  */
 export function PrepLink() {
   const { state } = useStore();
   const left = state.plan.filter((e) => recipe(e.r) && !e.cooked).length;
-  if (lang() !== 'en' || (left < 2 && !state.prepRun && !state.boxes)) return null;
-  const [title, to] = state.prepRun ? [t('Meal prep: carry on cooking'), '/prep'] as const
-    : left < 2 ? [t('Meal prep: your boxes'), '/meal-prep'] as const
-    : [t('Meal prep: cook these in one go, for later'), '/meal-prep'] as const;
-  return <Button title={title} kind="link" onPress={() => { track('prep_opened', { meals: left }); router.push(to); }} />;
+  const run = openRun(state);
+  if (lang() !== 'en' || (left < 2 && !run && !state.boxes)) return null;
+  const sub = run ? t('You stopped at step {n}. Tap to continue.', { n: run.i + 1 })
+    : left < 2 ? t('See the boxes you made')
+    : t('Cook these in one go, store for later');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t('Meal prep')}. ${sub}`}
+      onPress={() => { tap(); track('prep_opened', { meals: left }); router.push('/meal-prep'); }}
+      style={({ pressed }) => [s.link, pressed && { opacity: 0.7 }]}
+    >
+      <Ionicons name="layers-outline" size={22} color={C.leaf} />
+      <View style={{ flex: 1 }}>
+        <Text style={s.linkTitle}>{t('Meal prep')}</Text>
+        <Text style={s.sub}>{sub}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={C.leaf} />
+    </Pressable>
+  );
 }
 
 const DAY = 864e5;
@@ -65,6 +88,8 @@ export function BoxesCard() {
 }
 
 const s = StyleSheet.create({
+  link: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.leafSoft, borderWidth: 1.5, borderColor: C.leaf, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14 },
+  linkTitle: { fontFamily: F.semibold, fontSize: 16, color: C.leaf },
   card: { backgroundColor: C.surface, borderRadius: 14, padding: 14, paddingBottom: 4, gap: 10, ...shadow },
   title: { fontFamily: F.display, fontSize: 17, color: C.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },

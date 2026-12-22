@@ -75,7 +75,12 @@ export default function Prep() {
   const startTimer = (k: string, mins: number): Record<string, number> => { const at = clock(); setNow(at); return { ...(timers || {}), [k]: at + mins * 60000 }; };
   const without = (k: string) => { const x = { ...(timers || {}) }; delete x[k]; return x; };
 
-  const exit = () => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); };
+  const exit = () => {
+    tap();
+    // Only had a look at the first step: nothing to come back to.
+    if (run && run.i === 0 && !Object.values(run.done).some(Boolean)) update(actions.setRun(undefined));
+    if (router.canGoBack()) router.back(); else router.replace('/');
+  };
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const i = run?.i ?? -1; // -1 = the overview
   useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [i]);

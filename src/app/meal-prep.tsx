@@ -14,7 +14,7 @@ import { boxPlan, canPrep, MAX_PREP_MEALS, planMinutes, prepPlan, type PrepMeal 
 import { mealRoom, usePro } from '../lib/premium';
 import { actions, useStore } from '../lib/store';
 import { Button, H3, Muted, Photo, Stepper, tap } from '../ui/kit';
-import { BoxesCard, keepsText } from '../ui/PrepKit';
+import { BoxesCard, keepsText, openRun } from '../ui/PrepKit';
 import { C, F, shadow } from '../ui/theme';
 
 const IDEAS = 3;
@@ -27,8 +27,10 @@ export default function MealPrep() {
   const insets = useSafeAreaInsets();
   const plan = state.plan.filter((e) => recipe(e.r));
   // Starts with the meals from My meals that can be cooked together; no more servings than fit in one pot.
+  // Left a session half way? Then its meals are the ones ticked.
+  const run = openRun(state);
   const [draft, setDraft] = useState<Row[]>(() => plan.filter((e) => !e.cooked && canPrep(e.r))
-    .map((e, i) => ({ r: e.r, s: Math.min(e.s, PREP_TRACKS[e.r].max), on: i < MAX_PREP_MEALS })));
+    .map((e, i) => ({ r: e.r, s: Math.min(e.s, PREP_TRACKS[e.r].max), on: run ? run.meals.some((m) => m.r === e.r) : i < MAX_PREP_MEALS })));
   const rows = draft.filter((d) => !plan.some((e) => e.r === d.r && e.cooked));
   const on: PrepMeal[] = rows.filter((d) => d.on).map(({ r, s }) => ({ r, s }));
   const full = on.length >= MAX_PREP_MEALS;
@@ -65,19 +67,18 @@ export default function MealPrep() {
   };
 
   const cooking = on.length ? prepPlan(on) : null;
-  const run = state.prepRun;
   const resumes = !!run && run.meals.length === on.length && on.every((m) => run.meals.some((x) => x.r === m.r && x.s === m.s));
   const apply = () => { tap(); track('prep_applied', { added: added.length, changed: changed.length }); update(actions.applyPrep(on)); };
   const cook = () => {
     tap();
-    if (run && !resumes) update(actions.setRun(undefined));
+    if (state.prepRun && !resumes) update(actions.setRun(undefined));
     router.push(`/prep?m=${on.map((m) => `${m.r}.${m.s}`).join(',')}`);
   };
 
   const boxes = on.reduce((a, m) => a + m.s, 0);
   const spare = boxPlan(on, state.hh).filter((b) => b.spare);
   const short = (m: { r: string }) => t(PREP_TRACKS[m.r].short);
-  const note = dirty ? [
+  const note = resumes ? t('You started cooking these and stopped at step {n}.', { n: run!.i + 1 }) : dirty ? [
     added.length ? t('Adds {meals} to My meals.', { meals: list(added.map(short)) }) : '',
     changed.length ? t('Changes {meals}.', { meals: list(changed.map((m) => t('{meal} to {n} servings', { meal: short(m), n: m.s }))) }) : '',
     t('Your grocery list updates too.'),
@@ -141,8 +142,8 @@ export default function MealPrep() {
           <Muted style={[s.small, { textAlign: 'center' }]}>{note}</Muted>
           {dirty ? <Button title={t('Update My meals')} big onPress={apply} /> : (
             <>
-              <Button title={resumes ? t('Carry on cooking') : t(on.length > 1 ? 'Cook them together · {time}' : 'Cook it · {time}', { time: timeText(planMinutes(cooking)) })} big onPress={cook} />
-              {items > 0 && <Button title={tn(items, 'See grocery list ({n} item)', 'See grocery list ({n} items)')} kind="link" onPress={() => router.dismissTo('/list')} />}
+              <Button title={resumes ? t('Continue from step {n}', { n: run!.i + 1 }) : t(on.length > 1 ? 'Cook them together · {time}' : 'Cook it · {time}', { time: timeText(planMinutes(cooking)) })} big onPress={cook} />
+              {resumes ? <Button title={t('Stop this session')} kind="link" onPress={() => { track('prep_stopped', { step: run!.i + 1 }); update(actions.setRun(undefined)); }} /> : items > 0 && <Button title={tn(items, 'See grocery list ({n} item)', 'See grocery list ({n} items)')} kind="link" onPress={() => router.dismissTo('/list')} />}
             </>
           )}
         </View>

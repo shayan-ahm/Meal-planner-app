@@ -21,6 +21,9 @@ function dropPrepSwitch(s: Partial<AppState>): Partial<AppState> {
   return { ...rest, plan: rest.plan.map((e) => (e.cooked || !before[e.r] ? e : { ...e, s: before[e.r] })) };
 }
 
+/** A meal prep session left half way can be picked up again for this long. */
+export const RUN_HOURS = 6;
+
 function normalize(raw: unknown): AppState {
   const d = defaults();
   if (!raw || typeof raw !== 'object') return d;
@@ -44,7 +47,7 @@ function normalize(raw: unknown): AppState {
     favs: Array.isArray(s.favs) ? s.favs : Object.entries(s.reviews || {}).filter(([, v]) => v.stars >= 4).map(([k]) => k),
     filter: undefined,
     // A session left half way can be picked up again for a few hours.
-    prepRun: s.prepRun && Date.now() - s.prepRun.at < 6 * 36e5 ? s.prepRun : undefined,
+    prepRun: s.prepRun && Date.now() - s.prepRun.at < RUN_HOURS * 36e5 ? s.prepRun : undefined,
     lang: isLang(s.lang) ? s.lang : undefined,
     prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
