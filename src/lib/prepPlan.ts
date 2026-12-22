@@ -5,12 +5,29 @@
 import { prepFact } from '../data/prep';
 import { PREP_TRACKS, type Cut, type PrepText } from '../data/prepTracks';
 import { countName, fmt, ing, qtyText, recipe } from './logic';
-import type { Prefs } from './types';
+import type { PlanEntry, Prefs } from './types';
 import { t as tr, unit } from '../i18n';
 
 export type PrepMeal = { r: string; s: number };
 export const MAX_PREP_MEALS = 3;
 export const canPrep = (id: string) => !!PREP_TRACKS[id];
+
+/**
+ * Meal prep cooks what's on My meals. `cook` = the first 3 that work in one session, with their servings.
+ * The others are left for their own Cook button, each with the reason.
+ */
+export function sortMeals(plan: PlanEntry[]) {
+  const cook: PrepMeal[] = [], fresh: string[] = [], big: string[] = [], extra: string[] = [];
+  for (const e of plan) {
+    if (e.cooked || !recipe(e.r)) continue;
+    if (!canPrep(e.r)) fresh.push(e.r);
+    else if (e.s > PREP_TRACKS[e.r].max) big.push(e.r);
+    else if (cook.length === MAX_PREP_MEALS) extra.push(e.r);
+    else cook.push({ r: e.r, s: e.s });
+  }
+  // Fewer servings wouldn't get it in when the session is full already.
+  return cook.length === MAX_PREP_MEALS ? { cook, fresh, big: [], extra: [...big, ...extra] } : { cook, fresh, big, extra };
+}
 
 export type ChopLine = { ing: string; q: number; uses: { r: string; cut: Cut; q: number }[] };
 export type SetOut = { r: string; items: { ing: string; q: number; rinse: boolean }[] };

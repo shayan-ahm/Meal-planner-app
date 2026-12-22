@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,11 +13,11 @@ import { CUT_SIZE, PREP_TRACKS, type PrepText } from '../data/prepTracks';
 import { track } from '../lib/analytics';
 import { fmt, recipe, rName, stepMinutes, timeText } from '../lib/logic';
 import {
-  amountText, blockSteps, boxPlan, fillText, planMinutes, prepPlan, RICE_LOW, type PlanStep, type PrepMeal, type PrepPlan,
+  amountText, blockSteps, boxPlan, fillText, planMinutes, prepPlan, RICE_LOW, sortMeals, type PlanStep, type PrepMeal, type PrepPlan,
 } from '../lib/prepPlan';
 import { actions, useStore } from '../lib/store';
 import type { PrepRun } from '../lib/types';
-import { eatBy } from '../ui/PrepKit';
+import { eatBy, openRun } from '../ui/PrepKit';
 import { Button, Muted, Photo, T, tap } from '../ui/kit';
 import { C, F, ls, shadow } from '../ui/theme';
 import { t, tn } from '../i18n';
@@ -25,6 +25,7 @@ import { t, tn } from '../i18n';
 const beep = require('../../assets/sounds/timer.wav');
 const clock = () => Date.now();
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const list = (x: string[]) => (x.length > 1 ? x.slice(0, -1).join(', ') + t(' and ') + x[x.length - 1] : x[0] || '');
 const short = (id: string) => t(PREP_TRACKS[id].short);
 
 /** One screen: a plan step, and for cooking which of its small steps. */
@@ -37,11 +38,12 @@ export default function Prep() {
   useKeepAwake();
   const { state, update } = useStore();
   const insets = useSafeAreaInsets();
-  const run = state.prepRun;
-  // Before starting: the meals ticked on the Meal prep screen ("turkey_chili.4,curry.2"). After: the ones the session was started with.
-  const { m: param } = useLocalSearchParams<{ m?: string }>();
-  const [picked] = useState<PrepMeal[]>(() => (param || '').split(',').filter(Boolean).map((x) => { const [r, n] = x.split('.'); return { r, s: Math.max(1, Number(n) || 2) }; }));
-  const meals = run?.meals || picked;
+  // A session left half way opens on the overview, to continue or start over.
+  const [left] = useState(() => openRun(state));
+  const [going, setGoing] = useState(false);
+  const run = going ? state.prepRun : undefined;
+  const [sorted] = useState(() => sortMeals(state.plan));
+  const meals = run?.meals || left?.meals || sorted.cook;
   const key = JSON.stringify(meals);
   const plan = useMemo(() => prepPlan(JSON.parse(key)), [key]);
   const pages = useMemo(() => (plan ? pagesOf(plan) : []), [plan]);
@@ -88,7 +90,8 @@ export default function Prep() {
   if (!plan) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg, padding: 24, paddingTop: insets.top + 24, gap: 16 }}>
-        <T>{t('Choose a meal prep dinner first.')}</T>
+        <Text style={s.title}>{t('These are best cooked one at a time')}</Text>
+        <LeftOut sorted={sorted} />
         <Button title={t('Close')} onPress={exit} />
       </View>
     );
@@ -97,6 +100,7 @@ export default function Prep() {
   const start = () => {
     track('prep_started', { meals: meals.length, servings: meals.reduce((a, m) => a + m.s, 0), minutes: planMinutes(plan) });
     update(actions.setRun({ meals, i: 0, at: clock(), timers: {}, done: {} }));
+    setGoing(true);
   };
   const done = run?.done || {};
   const tick = (k: string) => { tap(); set({ done: { ...done, [k]: !done[k] } }); };
@@ -114,7 +118,7 @@ export default function Prep() {
     if (packing) {
       track('prep_finished', { meals: meals.length, minutes: Math.round((clock() - run.at) / 60000), planned: planMinutes(plan) });
       update(actions.finishPrep(meals));
-      router.dismissTo('/meal-prep'); // where the boxes are listed
+      if (router.canGoBack()) router.back(); else router.replace('/');
       return;
     }
     const st = page.st;
@@ -166,7 +170,7 @@ export default function Prep() {
 
   let body: ReactNode, label = t('Next');
   if (!run) {
-    body = <Overview plan={plan} meals={meals} />;
+    body = <Overview plan={plan} meals={meals} sorted={sorted} />;
   } else if (waitFor) {
     const left = Math.max(0, Math.ceil(((timers?.[waitFor] || 0) - now) / 1000));
     label = t('It’s ready, go on');
@@ -281,7 +285,12 @@ export default function Prep() {
       {lines.length > 0 && <View style={s.timers}>{lines}</View>}
       <ScrollView ref={scroll} contentContainerStyle={s.body}>{body}</ScrollView>
       <View style={[s.nav, { paddingBottom: 12 + insets.bottom }]}>
-        {!run ? <Button title={t('Start')} big style={{ flex: 1 }} onPress={start} /> : (
+        {!run ? (
+          <>
+            {!!left && <Button title={t('Start over')} kind="ghost" big onPress={start} />}
+            <Button title={left ? t('Continue from step {n}', { n: left.i + 1 }) : t('Start')} big style={{ flex: 1 }} onPress={left ? () => setGoing(true) : start} />
+          </>
+        ) : (
           <>
             {i > 0 && <Button title={t('Back')} kind="ghost" big onPress={back} style={{ paddingHorizontal: 22 }} />}
             <Button title={label} big kind={waitFor ? 'ghost' : 'primary'} style={{ flex: 1 }} onPress={next} />
@@ -335,7 +344,7 @@ function Check({ on, onPress, title, small, children }: { on: boolean; onPress: 
 }
 
 /** The whole session on one screen, before starting. */
-function Overview({ plan, meals }: { plan: PrepPlan; meals: PrepMeal[] }) {
+function Overview({ plan, meals, sorted }: { plan: PrepPlan; meals: PrepMeal[]; sorted: ReturnType<typeof sortMeals> }) {
   const rows: { title: string; sub: string; mins: number }[] = [];
   const cook = plan.steps.filter((x) => x.k === 'cook');
   const chop = plan.steps[0];
@@ -386,7 +395,7 @@ function Overview({ plan, meals }: { plan: PrepPlan; meals: PrepMeal[] }) {
     <>
       <View style={{ gap: 2 }}>
         <Text style={s.title}>{t('About {time}', { time: timeText(planMinutes(plan)) })}</Text>
-        <Muted>{t('Go at your own pace, the timers keep up.')}</Muted>
+        <Muted>{t('One recipe for the {meals}. Go at your own pace, the timers keep up.', { meals: list(meals.map((m) => short(m.r))) })}</Muted>
       </View>
       <View style={s.card}>
         {rows.map((x, k) => (
@@ -401,8 +410,20 @@ function Overview({ plan, meals }: { plan: PrepPlan; meals: PrepMeal[] }) {
         ))}
       </View>
       <Muted style={{ fontSize: 14, lineHeight: 20 }}><Text style={{ fontFamily: F.semibold, color: C.ink }}>{t('You’ll need:')} </Text>{need}</Muted>
+      <LeftOut sorted={sorted} />
     </>
   );
+}
+
+/** Meals from My meals that aren't part of this, and why. They keep their own Cook button. */
+function LeftOut({ sorted: { fresh, big, extra } }: { sorted: ReturnType<typeof sortMeals> }) {
+  const names = (x: string[]) => list(x.map((id) => rName(recipe(id)!)));
+  const lines = [
+    fresh.length ? t('Best cooked fresh, from My meals: {meals}.', { meals: names(fresh) }) : '',
+    ...big.map((id) => t('{meal}: up to {n} servings fit in one go. Lower it on My meals to include it.', { meal: rName(recipe(id)!), n: PREP_TRACKS[id].max })),
+    extra.length ? t('3 dinners is the most for one go. Cook these another time: {meals}.', { meals: names(extra) }) : '',
+  ].filter(Boolean);
+  return <>{lines.map((x) => <Muted key={x} style={{ fontSize: 14, lineHeight: 20 }}>{x}</Muted>)}</>;
 }
 
 function Pack({ meals, people, at }: { meals: PrepMeal[]; people: number; at: number }) {

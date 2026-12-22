@@ -4,7 +4,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { deviceLang, isLang, setLang } from '../i18n';
 import { defaultPrefs, liveId, NUTRITION_SLIDERS, snapTo } from './logic';
-import { boxPlan } from './prepPlan';
 import type { AppState, Cooked, PastSet, PlanEntry, PrepRun, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
@@ -176,21 +175,10 @@ export const actions = {
   newSet: (plan: PlanEntry[]) => (s: AppState): AppState => ({
     ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
   }),
-  /** From the Meal prep screen, when they say so: new dinners are added and servings set. Nothing is taken out. */
-  applyPrep: (meals: PrepRun['meals']) => (s: AppState): AppState => ({
-    ...s, plan: [
-      ...s.plan.map((e) => { const m = meals.find((x) => x.r === e.r); return m && !e.cooked ? { ...e, s: m.s } : e; }),
-      ...meals.filter((m) => !s.plan.some((e) => e.r === m.r)).map(({ r, s: n }) => ({ r, s: n })),
-    ],
-  }),
   setRun: (run: PrepRun | undefined) => (s: AppState): AppState => ({ ...s, prepRun: run }),
-  /** The session is done: its meals count as cooked, and the boxes are remembered. */
-  finishPrep: (meals: PrepRun['meals']) => (s: AppState): AppState => {
-    let n: AppState = { ...s, prepRun: undefined, boxes: { at: Date.now(), meals: boxPlan(meals, s.hh).map(({ r, fridge, freezer, spare }) => ({ r, fridge: fridge + spare, freezer })) } };
-    for (const m of meals) n = actions.countCook(m.r)(actions.markCooked(m.r)(n));
-    return n;
-  },
-  clearBoxes: () => (s: AppState): AppState => ({ ...s, boxes: undefined }),
+  /** The session is done: its meals count as cooked. */
+  finishPrep: (meals: PrepRun['meals']) => (s: AppState): AppState =>
+    meals.reduce<AppState>((n, m) => actions.countCook(m.r)(actions.markCooked(m.r)(n)), { ...s, prepRun: undefined }),
   /**
    * "Plan my week": cooked meals go to Past meals, meals not cooked yet stay, and `plan`
    * (the kept meals plus new picks) becomes the list. The grocery ticks start over.

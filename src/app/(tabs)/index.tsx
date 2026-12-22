@@ -261,7 +261,7 @@ export default function MyMeals() {
           );
         })}
 
-        {plan.length > 0 && <Button title={tn(items, 'See grocery list ({n} item)', 'See grocery list ({n} items)')} big onPress={() => router.navigate('/list')} />}
+        {plan.length > 0 && <Button title={tn(items, 'See grocery list ({n} item)', 'See grocery list ({n} items)')} kind="ghost" big onPress={() => router.navigate('/list')} />}
 
         <PrepLink />
 

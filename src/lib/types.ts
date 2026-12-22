@@ -111,8 +111,6 @@ export type AppState = {
   premiumAsk?: string;
   /** A combined cooking session that was started, so leaving the app doesn't lose the place. */
   prepRun?: PrepRun;
-  /** Boxes made in the last session: shown on the Meal prep screen. */
-  boxes?: { at: number; meals: { r: string; fridge: number; freezer: number }[] };
   /** App language picked in Settings; not set = the phone's language. */
   lang?: import('../i18n').Lang;
   prefs: Prefs;
