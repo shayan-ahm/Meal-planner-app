@@ -3,14 +3,15 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { fits, info, listModel, pickForMe, recipe, rName, shoppingCount, swapMeal, timeText } from '../../lib/logic';
+import { fits, info, listModel, recipe, rName, shoppingCount, timeText } from '../../lib/logic';
+import { pickForMe, swapMeal } from '../../lib/pick';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import { weekDue } from '../../lib/weekly';
 import { Button, H2, Heart, Muted, Photo, Stepper, tap } from '../../ui/kit';
 import { TopBar } from '../../ui/Screen';
-import { C, F, shadow } from '../../ui/theme';
+import { C, F, RTL, shadow } from '../../ui/theme';
 import { locale, t, tn } from '../../i18n';
 
 export default function MyMeals() {
@@ -153,7 +154,13 @@ export default function MyMeals() {
         <View style={s.head}>
           <View style={{ flex: 1, gap: 2 }}>
             <H2>{plan.length ? t('My meals ({n})', { n: plan.length }) : t('My meals')}</H2>
-            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>}
+            {plan.length > 0 && (
+              // Tap for what the meals add up to. Looks like plain text on purpose: no score, no nudge to change anything.
+              <Pressable hitSlop={8} accessibilityRole="button" accessibilityHint={t('At a glance')} onPress={() => { tap(); router.push('/glance'); }} style={({ pressed }) => [s.glance, pressed && { opacity: 0.6 }]}>
+                <Text style={[s.forPeople, { flexShrink: 1 }]}>{forPeople}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>
+                <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={14} color={C.leaf} />
+              </Pressable>
+            )}
           </View>
         </View>
 
@@ -263,7 +270,7 @@ export default function MyMeals() {
           {state.favs.length > 0 && <Button title={'♥ ' + t('My favourites ({n})', { n: state.favs.length })} kind="link" onPress={() => router.push('/favourites')} />}
           {plan.length > 0 && <Button title={t('Save this plan')} kind="link" onPress={savePlan} />}
           {state.saved.length > 0 && <Button title={t('Saved plans ({n})', { n: state.saved.length })} kind="link" onPress={() => router.push('/saved')} />}
-          {(state.past?.length || 0) > 0 && <Button title={t('Past meals')} kind="link" onPress={() => router.push('/past')} />}
+          {((state.past?.length || 0) > 0 || (state.log?.length || 0) > 0) && <Button title={t('Past meals')} kind="link" onPress={() => router.push('/past')} />}
         </View>
       </ScrollView>
     </View>
@@ -396,6 +403,7 @@ const s = StyleSheet.create({
   cookText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
+  glance: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
 });

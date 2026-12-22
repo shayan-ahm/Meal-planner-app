@@ -4,12 +4,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { deviceLang, isLang, setLang } from '../i18n';
 import { defaultPrefs, liveId, NUTRITION_SLIDERS, snapTo } from './logic';
-import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
+import type { AppState, Cooked, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
 
 export const defaults = (): AppState => ({
-  v: 1, hh: 2, plan: [], checks: {}, have: {}, extras: [], reviews: {}, saved: [], pickN: 2, favs: [], intro: false, analytics: true, cooks: 0, prefs: defaultPrefs(),
+  v: 1, hh: 2, plan: [], checks: {}, have: {}, extras: [], reviews: {}, saved: [], log: [], pickN: 2, favs: [], intro: false, analytics: true, cooks: 0, prefs: defaultPrefs(),
 });
 
 function normalize(raw: unknown): AppState {
@@ -24,6 +24,7 @@ function normalize(raw: unknown): AppState {
     extras: Array.isArray(s.extras) ? s.extras : [],
     saved: Array.isArray(s.saved) ? s.saved : [],
     past: Array.isArray(s.past) ? s.past : [],
+    log: Array.isArray(s.log) ? s.log : logFromPast(s),
     fridge: Array.isArray(s.fridge) ? s.fridge : [],
     week: s.week && typeof s.week.on === 'boolean' ? s.week : { on: false, n: 4, last: 0 },
     checks: s.checks || {},
@@ -36,6 +37,24 @@ function normalize(raw: unknown): AppState {
     lang: isLang(s.lang) ? s.lang : undefined,
     prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
+}
+
+/** Newest cookings kept: years of cooking, still small enough to save quickly. */
+const MAX_LOG = 1500;
+/** Finishing the same meal again within a few hours is the same cooking (Finish tapped twice). */
+const SAME_COOK = 6 * 36e5;
+
+/**
+ * Saves from before the log existed only know when a set of meals was put away, not when each
+ * meal was cooked. That day is the closest we have, so older weeks are approximate.
+ */
+function logFromPast(s: Partial<AppState>): Cooked[] {
+  const now = Date.now();
+  const cooked = (meals: PlanEntry[], at: number) => meals.filter((e) => e.cooked).map((e) => ({ r: e.r, at }));
+  return [
+    ...cooked(Array.isArray(s.plan) ? s.plan : [], now),
+    ...(Array.isArray(s.past) ? s.past : []).flatMap((x) => cooked(x.meals || [], x.at)),
+  ].sort((a, b) => b.at - a.at);
 }
 
 /** Recipes that were taken out are swapped for their twin in plans, favourites, history and reviews. */
@@ -54,6 +73,7 @@ function migrateIds(s: Partial<AppState>): Partial<AppState> {
     ...s,
     plan: plan(s.plan),
     past: Array.isArray(s.past) ? s.past.map((x: PastSet) => ({ ...x, meals: plan(x.meals) || [] })) : s.past,
+    log: Array.isArray(s.log) ? s.log.map((x) => ({ ...x, r: liveId(x.r) })) : s.log,
     saved: Array.isArray(s.saved) ? s.saved.map((x) => ({ ...x, plan: plan(x.plan) || [] })) : s.saved,
     favs: Array.isArray(s.favs) ? [...new Set(s.favs.map(liveId))] : s.favs,
     reviews,
@@ -129,8 +149,12 @@ export const actions = {
   markCooked: (id: string) => (s: AppState): AppState => ({
     ...s, plan: s.plan.map((p) => (p.r === id ? { ...p, cooked: true } : p)),
   }),
-  /** Counts every meal finished in cook mode, planned or not. */
-  countCook: () => (s: AppState): AppState => ({ ...s, cooks: (s.cooks || 0) + 1 }),
+  /** Counts every meal finished in cook mode, planned or not, and remembers when. */
+  countCook: (id: string) => (s: AppState): AppState => {
+    const now = Date.now(), log = s.log || [];
+    const again = log.some((x) => x.r === id && now - x.at < SAME_COOK);
+    return { ...s, cooks: (s.cooks || 0) + 1, log: again ? log : [{ r: id, at: now }, ...log].slice(0, MAX_LOG) };
+  },
   setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan }),
   /** Empties the plan and the ticks on the list, ready for next week. */
   clearPlan: () => (s: AppState): AppState => actions.newSet([])(s),

@@ -1,12 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
 import { recipe, rName } from '../lib/logic';
 import { FREE_PAST, mealRoom, usePro } from '../lib/premium';
 import { actions, inPlan, useStore } from '../lib/store';
+import { periods } from '../lib/variety';
 import { Button, Heart, Muted, Photo, tap } from '../ui/kit';
-import { C, F, shadow } from '../ui/theme';
+import { Facts, periodFacts } from '../ui/StatsKit';
+import { C, F, RTL, shadow } from '../ui/theme';
 import { locale, t, tn } from '../i18n';
 
 /** Earlier sets of meals, newest first. Tap a meal to open it, or + to add it to My meals. */
@@ -19,6 +22,7 @@ export default function PastMeals() {
 
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, gap: 16 }}>
+      <Summary />
       {!past.length && <Muted>{t('Nothing here yet. When you start a new set on My meals, your old meals show up here.')}</Muted>}
       {past.map((set) => {
         const meals = set.meals.filter((e) => recipe(e.r));
@@ -70,7 +74,29 @@ export default function PastMeals() {
   );
 }
 
+/** This month's cooking at the top; tap it for weeks, months and more. */
+function Summary() {
+  const { state } = useStore();
+  const [now] = useState(() => Date.now());
+  if (!state.log?.length) return null;
+  const [m] = periods(state.log, state.prefs, 'month', 1, now);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Your cooking')} onPress={() => { tap(); router.push('/stats'); }} style={({ pressed }) => [s.summary, pressed && { opacity: 0.7 }]}>
+      <View style={s.summaryHead}>
+        <Ionicons name="stats-chart" size={16} color={C.leaf} />
+        <Text style={s.summaryTitle}>{t('Your cooking')}</Text>
+        <Muted>{t('This month')}</Muted>
+        <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={18} color={C.leaf} />
+      </View>
+      <Facts items={periodFacts(m)} />
+    </Pressable>
+  );
+}
+
 const s = StyleSheet.create({
+  summary: { gap: 12, backgroundColor: C.leafSoft, borderRadius: 14, padding: 14 },
+  summaryHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  summaryTitle: { flex: 1, fontFamily: F.display, fontSize: 17, color: C.ink },
   date: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
   count: { fontFamily: F.body, fontSize: 13, color: C.muted },
   card: { backgroundColor: C.surface, borderRadius: 14, paddingHorizontal: 12, ...shadow },

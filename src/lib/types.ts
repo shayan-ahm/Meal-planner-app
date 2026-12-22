@@ -61,6 +61,9 @@ export type SavedPlan = { id: string; name: string; at: number; plan: PlanEntry[
 /** A finished set of meals, kept so people can look back and cook favourites again. */
 export type PastSet = { at: number; meals: PlanEntry[] };
 
+/** One finished cooking: recipe, and when (ms). */
+export type Cooked = { r: string; at: number };
+
 export type AppState = {
   v: 1;
   /** people in the household, the default number of servings */
@@ -75,6 +78,8 @@ export type AppState = {
   saved: SavedPlan[];
   /** earlier sets of meals, newest first */
   past?: PastSet[];
+  /** every meal finished in cook mode, newest first; feeds the stats and Pick for me */
+  log?: Cooked[];
   /** "Use what I have": ingredient ids the person has at home. */
   fridge?: string[];
   /** "Plan my week": on, how many meals to have, and when it last ran (ms). */
