@@ -31,32 +31,34 @@ export function sortMeals(plan: PlanEntry[]) {
 
 export type ChopLine = { ing: string; q: number; uses: { r: string; cut: Cut; q: number }[] };
 export type SetOut = { r: string; items: { ing: string; q: number; rinse: boolean }[] };
-/** oven (outside cook) = time to switch the oven on, to that temperature. */
-export type PlanStep =
-  | { k: 'chop'; at: number; mins: number; lines: ChopLine[]; oven?: number }
-  | { k: 'mix' | 'meat'; at: number; mins: number; r: string; oven?: number }
-  | { k: 'rice'; at: number; mins: number; cups: number; oven?: number }
+/** heat = time to switch the oven on, to that temperature, on that screen of the step. */
+export type PlanStep = { heat?: number; heatPage?: number } & (
+  | { k: 'chop'; at: number; mins: number; lines: ChopLine[] }
+  | { k: 'mix' | 'meat'; at: number; mins: number; r: string }
+  | { k: 'rice'; at: number; mins: number; cups: number }
   /** rice = the pot is coming to a boil meanwhile; lid on and heat down at the end */
-  | { k: 'setout'; at: number; mins: number; list: SetOut[]; rice: boolean; oven?: number }
+  | { k: 'setout'; at: number; mins: number; list: SetOut[]; rice: boolean }
   | { k: 'tidy'; at: number; mins: number; rice: true }
   /** only in long plans: the cooked rice goes in its boxes now, so it can cool */
   | { k: 'boxrice'; at: number; mins: number }
   /**
    * back = this meal was already started; ends = when its wait is over;
-   * pack = it's finished long before the others, so box it up right away
+   * pack = it's finished long before the others, so box it up right away;
+   * next = its dish has just left the oven: 0 = turn the oven off, else the temperature the next meal needs
    */
-  | { k: 'cook'; at: number; mins: number; r: string; block: number; back: boolean; ends: number; oven: number; pack?: boolean };
+  | { k: 'cook'; at: number; mins: number; r: string; block: number; back: boolean; ends: number; oven: number; pack?: boolean; next?: number });
 export type PrepPlan = { steps: PlanStep[]; total: number; riceReady: number };
 
 /** Minutes to cut one unit (one onion, one clove, one cup, one pound), for a home cook. */
 const CHOP_MIN: Record<string, number> = {
   onion: 2, red_onion: 1, bell_pepper: 1.5, garlic: 0.5, ginger: 1, sweet_potato: 2.5, potato: 3, broccoli: 0.75, cauliflower: 0.75,
-  carrot: 1.25, cabbage: 0.5, celery: 0.75, zucchini: 1.5, tomato: 1, eggplant: 2.5,
+  carrot: 1.25, cabbage: 0.5, celery: 0.75, zucchini: 1.5, tomato: 1, eggplant: 2.5, cucumber: 1.5, mushrooms: 0.4, green_onion: 2,
+  parsley: 3, cilantro: 3, dill: 3, mint: 3, kale: 1, green_beans: 1, sun_dried_tomatoes: 4, olives: 4, pistachios: 0.5, lemongrass: 1.5,
 };
 /** Browning a bigger batch takes longer; simmering doesn't. Tracks are written for 4 servings. */
 const grow = (s: number) => (s <= 2 ? 0.8 : s <= 4 ? 1 : s <= 6 ? 1.25 : 1.45);
-/** How late you may come back: a pot on low forgives, a tray in the oven doesn't. */
-const SLACK_STOVE = 10, SLACK_OVEN = 0;
+/** How late you may come back: a pot on low forgives. A tray in the oven and boiling pasta don't. */
+const SLACK_STOVE = 10;
 const RICE_ON = 3, BOIL = 5, OVEN_HEAT = 15;
 /** Lid on and low, then resting off the heat. */
 export const RICE_LOW = 15, RICE_REST = 5;
@@ -68,8 +70,9 @@ const PACK_NOW = 30;
 const MAX_PANS = 3;
 
 const amount = (m: PrepMeal, id: string) => ((recipe(m.r)?.i.find(([i]) => i === id)?.[1] || 0) * m.s) / 2;
-const RINSED = new Set(['black_beans', 'kidney_beans', 'cannellini', 'chickpeas', 'lentils']);
-const MEAT = new Set(['ground_turkey', 'ground_beef', 'lean_ground_beef', 'ground_pork', 'chicken_thigh', 'chicken_breast']);
+const RINSED = new Set(['black_beans', 'kidney_beans', 'cannellini', 'chickpeas', 'lentils', 'green_lentils', 'quinoa']);
+const MEAT = new Set(['ground_turkey', 'ground_beef', 'lean_ground_beef', 'ground_pork', 'chicken_thigh', 'chicken_breast',
+  'pork_tenderloin', 'pork_chops', 'stew_beef', 'lamb_shoulder', 'steak', 'chicken_sausage', 'bacon']);
 
 /** What to have ready beside the stove for one meal: cans, spices, liquids. */
 function setOut(m: PrepMeal): SetOut {
@@ -88,16 +91,39 @@ function setOut(m: PrepMeal): SetOut {
 
 export function prepPlan(meals: PrepMeal[]): PrepPlan | null {
   if (!meals.length || meals.length > MAX_PREP_MEALS || meals.some((m) => !canPrep(m.r) || !recipe(m.r))) return null;
-  const plan = build(meals, false);
-  if (!plan || !plan.riceReady || plan.total - plan.riceReady <= RICE_MAX_OUT) return plan;
-  // A long plan: the rice goes on after the first meal is started.
-  const later = build(meals, true);
-  return later && later.total - later.riceReady < plan.total - plan.riceReady ? later : plan;
+  // Rice first is quickest. In a long plan it would stand around too long, or be ready long before the meal
+  // it goes with, so then it goes on after a later step.
+  const off = (p: PrepPlan) => {
+    if (!p.riceReady) return 0;
+    const need = Math.max(...p.steps.map((x) => (x.k === 'cook' && PREP_TRACKS[x.r].rice ? x.at + x.mins : 0)));
+    return p.riceReady > need ? Math.max(0, p.riceReady - need - 20) : Math.max(0, need - p.riceReady - RICE_MAX_OUT);
+  };
+  const blocks = meals.reduce((a, m) => a + PREP_TRACKS[m.r].blocks.length, 0);
+  let best = build(meals, 0);
+  for (let after = 1; after < blocks && best && off(best) > 0; after++) {
+    const p = build(meals, after);
+    if (p && off(p) < off(best) && p.total <= best.total + 10) best = p;
+  }
+  return best;
 }
 
-type Job = { r: string; b: number; hands: number; wait: number; oven: number };
+/** pans = busy on the stove while you work on it; waitPans = while it looks after itself; slack = how late you may come back */
+type Job = { r: string; b: number; hands: number; wait: number; oven: number; pans: number; waitPans: number; slack: number };
 
-function build(meals: PrepMeal[], riceLater: boolean): PrepPlan | null {
+function jobs(m: PrepMeal): Job[] {
+  const tr = PREP_TRACKS[m.r];
+  const usual = tr.pans ?? (tr.in === 'pot' || tr.in === 'pan' ? 1 : 0);
+  return tr.blocks.map((b, i) => {
+    const pans = b.pans ?? usual;
+    return {
+      r: m.r, b: i, hands: Math.max(1, Math.round(b.hands * grow(m.s))), wait: b.wait || 0, oven: b.oven || 0,
+      pans, waitPans: b.waitPans ?? (b.oven ? 0 : pans), slack: b.oven || b.due ? 0 : SLACK_STOVE,
+    };
+  });
+}
+
+/** riceAfter = the cooking step after which the rice goes on; 0 = before all of them. */
+function build(meals: PrepMeal[], riceAfter: number): PrepPlan | null {
   const steps: PlanStep[] = [];
   let t = 0;
   // Everything that gets chopped, one line per ingredient.
@@ -110,25 +136,30 @@ function build(meals: PrepMeal[], riceLater: boolean): PrepPlan | null {
     if (line) { line.uses.push({ r: m.r, cut, q }); line.q += q; }
     else lines.push({ ing: id, q, uses: [{ r: m.r, cut, q }] });
   }
-  steps.push({ k: 'chop', at: 0, mins: Math.round(mins), lines });
-  t = Math.round(mins);
-  for (const m of meals) if (PREP_TRACKS[m.r].mix) { steps.push({ k: 'mix', at: t, mins: 3, r: m.r }); t += 3; }
+  if (lines.length) { steps.push({ k: 'chop', at: 0, mins: Math.round(mins), lines }); t = Math.round(mins); }
+  for (const m of meals) if (PREP_TRACKS[m.r].mix) {
+    const { prep, meat } = PREP_TRACKS[m.r];
+    const d = prep && !meat ? Math.round(prep * grow(m.s)) : 3;
+    steps.push({ k: 'mix', at: t, mins: d, r: m.r });
+    t += d;
+  }
   // Raw meat after all the vegetables, so the board and knife are only dirty once.
   for (const m of meals) if (PREP_TRACKS[m.r].meat) {
-    const d = Math.round(5 * grow(m.s));
+    const d = Math.round((PREP_TRACKS[m.r].prep || 5) * grow(m.s));
     steps.push({ k: 'meat', at: t, mins: d, r: m.r });
     t += d;
   }
   const riceFor = meals.filter((m) => PREP_TRACKS[m.r].rice);
   const cups = riceFor.reduce((a, m) => a + amount(m, 'rice'), 0);
-  const riceNow = riceFor.length > 0 && !riceLater;
+  const riceNow = riceFor.length > 0 && !riceAfter;
   if (riceNow) { steps.push({ k: 'rice', at: t, mins: RICE_ON, cups }); t += RICE_ON; }
   const list = meals.map(setOut).filter((x) => x.items.length);
   if (list.length) steps.push({ k: 'setout', at: t, mins: BOIL, list, rice: riceNow });
   else if (riceNow) steps.push({ k: 'tidy', at: t, mins: BOIL, rice: true });
   if (list.length || riceNow) t += BOIL;
 
-  const all: Job[][] = meals.map((m) => PREP_TRACKS[m.r].blocks.map((b, i) => ({ r: m.r, b: i, hands: Math.max(1, Math.round(b.hands * grow(m.s))), wait: b.wait || 0, oven: b.oven || 0 })));
+  const all = meals.map(jobs);
+  const ovens = all.map((o) => ({ first: o.findIndex((j) => j.oven), last: o.reduce((a, j, i) => (j.oven ? i : a), -1) }));
   // Try every sensible order; keep the quickest one with the least jumping between pans.
   type S = { t: number; pos: number[]; ready: number[]; steps: PlanStep[]; jumps: number; rice: number };
   const cost = (x: S) => Math.max(x.t, x.rice, ...x.ready) + x.jumps * 2;
@@ -140,16 +171,18 @@ function build(meals: PrepMeal[], riceLater: boolean): PrepPlan | null {
       const j = js[s.pos[i]];
       if (!j) return;
       const at = Math.max(s.t, s.ready[i], j.oven ? OVEN_HEAT : 0);
-      const addRice = riceLater && riceFor.length > 0 && s.rice < 0;
+      const addRice = riceFor.length > 0 && s.rice < 0 && s.pos.reduce((a, p) => a + p, 1) === riceAfter;
       const end = at + j.hands;
       const free = addRice ? end + RICE_ON + BOIL : end;
-      // Never leave another meal waiting longer than it can take.
-      if (all.some((o, k) => k !== i && s.pos[k] > 0 && s.pos[k] < o.length && free > s.ready[k] + (o[s.pos[k] - 1].oven ? SLACK_OVEN : SLACK_STOVE))) return;
+      // Never leave a meal waiting longer than it can take.
+      if (free > end + j.wait + j.slack && s.pos[i] + 1 < js.length) return;
+      if (all.some((o, k) => k !== i && s.pos[k] > 0 && s.pos[k] < o.length && free > s.ready[k] + o[s.pos[k] - 1].slack)) return;
       // Big batches fill the whole oven, so one oven meal at a time.
-      const roasting = (k: number) => k !== i && s.pos[k] > 0 && s.pos[k] < all[k].length && !!all[k][0].oven;
+      const roasting = (k: number) => k !== i && ovens[k].first >= 0 && s.pos[k] > ovens[k].first && s.pos[k] <= ovens[k].last + 1 && s.pos[k] < all[k].length;
       if (j.oven && all.some((_, k) => roasting(k))) return;
-      const pans = all.filter((o, k) => k !== i && !o[0].oven && s.pos[k] > 0 && s.pos[k] < o.length).length;
-      if (!js[0].oven && pans + 1 + (s.rice > at || addRice ? 1 : 0) > MAX_PANS) return;
+      const pans = all.reduce((a, o, k) => a + (k !== i && s.pos[k] > 0 && s.pos[k] < o.length ? o[s.pos[k] - 1].waitPans : 0), 0);
+      if (j.pans && pans + j.pans + (s.rice > at || addRice ? 1 : 0) > MAX_PANS) return;
+      if (addRice && pans + (j.b + 1 < js.length ? j.waitPans : 0) + 1 > MAX_PANS) return;
       const back = s.pos[i] > 0;
       const st: PlanStep[] = [...s.steps, { k: 'cook', at, mins: j.hands, r: j.r, block: j.b, back, ends: j.wait ? end + j.wait : 0, oven: j.oven }];
       if (addRice) st.push({ k: 'rice', at: end, mins: RICE_ON, cups }, { k: 'tidy', at: end + RICE_ON, mins: BOIL, rice: true });
@@ -166,13 +199,22 @@ function build(meals: PrepMeal[], riceLater: boolean): PrepPlan | null {
   // Switch the oven on in the last step that still leaves it time to heat.
   const roast = out.find((x) => x.k === 'cook' && x.oven);
   if (roast?.k === 'cook') {
-    const on = [...steps].reverse().find((x) => x.at <= roast.at - OVEN_HEAT + 3) || steps[0];
-    const i = out.indexOf(on);
-    out[i] = { ...on, oven: roast.oven } as PlanStep;
+    const i = Math.max(0, out.findLastIndex((x) => x.at <= roast.at - OVEN_HEAT + 3));
+    // A long step has several screens: say it on the one that is about 15 minutes ahead.
+    const x = out[i], n = x.k === 'cook' ? PREP_TRACKS[x.r].blocks[x.block].steps.length : 1;
+    const page = Math.max(0, Math.min(n - 1, Math.floor(((roast.at - OVEN_HEAT - x.at) / Math.max(1, x.mins)) * n)));
+    out[i] = { ...x, heat: roast.oven, heatPage: page };
   }
+  // When the last dish of a meal leaves the oven: off, or on for the next meal?
+  out.forEach((x, i) => {
+    if (x.k !== 'cook' || x.block === 0 || !PREP_TRACKS[x.r].blocks[x.block - 1].oven || x.oven) return;
+    const n = out.slice(i + 1).find((y) => y.k === 'cook' && y.oven);
+    out[i] = { ...x, next: n?.k === 'cook' ? n.oven : 0 };
+  });
   // Rice that would stand too long goes in its boxes at the first quiet moment (never just before a tray is due).
-  if (riceReady && total - riceReady > RICE_MAX_OUT) {
-    const i = out.findIndex((x, k) => x.at >= riceReady && !(x.k === 'cook' && x.back && all.some((o) => o[0].r === x.r && o[0].oven)) && k > 0);
+  const packed = Math.max(0, ...out.map((x) => (x.k === 'cook' && PREP_TRACKS[x.r].rice && x.block === PREP_TRACKS[x.r].blocks.length - 1 ? (x.pack ? x.at + x.mins : total) : 0)));
+  if (riceReady && packed - riceReady > RICE_MAX_OUT) {
+    const i = out.findIndex((x, k) => x.at >= riceReady && !(x.k === 'cook' && x.back && !all.find((o) => o[0].r === x.r)![x.block - 1].slack) && k > 0);
     if (i > 0) out.splice(i, 0, { k: 'boxrice', at: out[i].at, mins: 0 });
   }
   return { steps: out, total, riceReady };

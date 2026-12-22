@@ -10,11 +10,15 @@
 //   {=0.5 cup}     an amount written for 2 servings, scaled
 //   {fridge}       the raw meat waits in the fridge; wash up
 
-export type Cut = 'small pieces' | 'finely chopped' | 'grated' | 'chopped' | 'thin strips' | 'small cubes' | 'cubes' | 'chunks' | 'small florets' | 'thin rounds' | 'thick sticks' | 'wedges' | 'thinly sliced' | 'smashed';
+import { MORE_TRACKS } from './prepTracksMore';
+
+export type Cut = 'small pieces' | 'finely chopped' | 'grated' | 'chopped' | 'thin strips' | 'small cubes' | 'cubes' | 'chunks' | 'small florets' | 'thin rounds' | 'thick sticks' | 'wedges' | 'thinly sliced' | 'smashed'
+  | 'sliced' | 'thick slices' | 'strips' | 'halved' | 'trimmed' | 'torn' | 'like rice';
 /** The size of each cut, said the same way everywhere. */
 export const CUT_SIZE: Record<Cut, string> = {
   'small pieces': '1 cm (½ in)', 'finely chopped': '', grated: '', chopped: '', 'thin strips': '½ cm (¼ in)', 'small cubes': '1 cm (½ in)',
   cubes: '2 cm (¾ in)', chunks: '3 cm (1 in)', 'small florets': '3 cm (1 in)', 'thin rounds': '½ cm (¼ in)', 'thick sticks': '1.5 cm (½ in)', wedges: '2 cm (¾ in)', 'thinly sliced': 'if it isn’t already shredded', smashed: 'with the flat of a knife',
+  sliced: '½ cm (¼ in)', 'thick slices': '1 cm (½ in)', strips: '1 cm (½ in)', halved: 'lengthwise', trimmed: 'cut off the ends', torn: 'without the thick stems', 'like rice': 'grated, or pulsed in a food processor',
 };
 
 /** [title, what to do, extra line for a big batch] */
@@ -29,12 +33,25 @@ export type PrepBlock = {
   mind?: string;
   /** oven temperature in °C while it waits; no oven = on the stove */
   oven?: number;
+  /** come back exactly when the wait is over, and what to do then ("Drain the pasta now") */
+  due?: string;
+  /** pans on the stove, if different from the track: while you're busy, and while something is in the oven (then 0) */
+  pans?: number;
+  waitPans?: number;
 };
 export type PrepTrack = {
   /** what we call it in the plan: "the chili" */
   short: string;
-  /** cooked in: a big pot, a big frying pan, or oven trays */
-  in: 'pot' | 'pan' | 'tray';
+  /** cooked in: a big pot, a big frying pan, oven trays, a baking dish, or only a bowl */
+  in: 'pot' | 'pan' | 'tray' | 'dish' | 'bowl';
+  /** how many pans it keeps busy on the stove (1, or 0 for the oven and bowls) */
+  pans?: number;
+  /** the other things it needs, for the "You'll need" line */
+  also?: string[];
+  panNote?: 'oven-safe';
+  trays?: number;
+  /** minutes for `mix` or `meat` at 4 servings, when it's more than a quick job */
+  prep?: number;
   /** most servings that still cook well in one go */
   max: number;
   chop: [string, Cut][];
@@ -44,6 +61,8 @@ export type PrepTrack = {
   /** plain rice comes from the one shared pot */
   rice?: boolean;
   blocks: PrepBlock[];
+  /** something to add while packing the boxes */
+  pack?: string;
   /** the day you eat it, after reheating */
   serve: string;
 };
@@ -266,7 +285,7 @@ export const PREP_TRACKS: Record<string, PrepTrack> = {
     blocks: [{ hands: 6, wait: 20, oven: 220, steps: [
       ['Fill the trays', 'Put {chicken_thigh} and the potatoes on oven trays. Add {olive_oil}, the garlic, {=1 tsp} salt and a pinch of pepper. Toss with your hands, spread out in one layer and wash your hands. Put the trays in the oven.', TRAYS],
     ] }, { hands: 3, wait: 15, oven: 220, steps: [['Add the broccoli', 'Take the lemon chicken out. Add the broccoli, toss it in the oil on the trays and put them back in the oven.']] },
-    { hands: 2, steps: [['Check the lemon chicken', 'Take the trays out and turn off the oven. Cut the thickest piece of chicken: no pink inside, or 74°C (165°F).']] }],
+    { hands: 2, steps: [['Check the lemon chicken', 'Take the trays out. Cut the thickest piece of chicken: no pink inside, or 74°C (165°F).']] }],
     serve: 'Squeeze over some lemon.',
   },
   fajitas: {
@@ -275,7 +294,7 @@ export const PREP_TRACKS: Record<string, PrepTrack> = {
     meat: ['Cut the chicken', 'Cut {chicken_breast} into thin strips, about 1 cm (½ in) wide. {fridge}'],
     blocks: [{ hands: 6, wait: 20, oven: 220, mind: 'Stir the trays once, halfway', steps: [
       ['Fill the trays', 'Put the chicken strips, peppers and onion on oven trays. Add {olive_oil}, {chili_powder}, {cumin} and {=1 tsp} salt. Toss with your hands, spread out in one layer and wash your hands. Put the trays in the oven.', TRAYS],
-    ] }, { hands: 2, steps: [['Check the fajitas', 'Take the trays out and turn off the oven. Cut a thick piece of chicken: no pink inside, or 74°C (165°F).']] }],
+    ] }, { hands: 2, steps: [['Check the fajitas', 'Take the trays out. Cut a thick piece of chicken: no pink inside, or 74°C (165°F).']] }],
     serve: 'Fill warm tortillas and add salsa and a squeeze of lime.',
   },
   harissa_chicken_veg: {
@@ -285,7 +304,7 @@ export const PREP_TRACKS: Record<string, PrepTrack> = {
     blocks: [{ hands: 5, wait: 10, oven: 220, steps: [
       ['Start the vegetables', 'Put the carrots, eggplant and red onion on oven trays. Toss with {olive_oil*0.6667}, {cumin} and {=0.5 tsp} salt. Spread out and put the trays in the oven.', TRAYS],
     ] }, { hands: 3, wait: 25, oven: 220, steps: [['Add the harissa chicken', 'Take the trays out. Push the vegetables to the sides, put the harissa chicken in the middle and put them back in the oven. Wash your hands.']] },
-    { hands: 2, steps: [['Check the harissa chicken', 'Take the trays out and turn off the oven. Cut the thickest piece of chicken: no pink inside, or 74°C (165°F).']] }],
+    { hands: 2, steps: [['Check the harissa chicken', 'Take the trays out. Cut the thickest piece of chicken: no pink inside, or 74°C (165°F).']] }],
     serve: 'Squeeze over some lemon and scatter with chopped parsley.',
   },
   sheet_shawarma_chicken: {
@@ -294,7 +313,7 @@ export const PREP_TRACKS: Record<string, PrepTrack> = {
     meat: ['Spice the chicken', 'In a big bowl, mix {olive_oil*0.6667}, the juice of {lemon*0.6667}, the garlic you chopped for the shawarma, {cumin}, {paprika}, {turmeric} and {=1 tsp} salt. Cut {chicken_thigh} into strips about 3 cm (1 in) wide. Toss the chicken, cauliflower and red onion in the bowl. {fridge}'],
     blocks: [{ hands: 4, wait: 27, oven: 220, mind: 'Turn everything once, halfway', steps: [
       ['Fill the trays', 'Spread the shawarma chicken and vegetables on oven trays in one layer. Put the trays in the oven and wash your hands.', TRAYS],
-    ] }, { hands: 2, steps: [['Check the shawarma', 'Take the trays out and turn off the oven. Cut a thick piece of chicken: no pink inside, or 74°C (165°F).']] }],
+    ] }, { hands: 2, steps: [['Check the shawarma', 'Take the trays out. Cut a thick piece of chicken: no pink inside, or 74°C (165°F).']] }],
     serve: 'Mix the tahini with lemon juice, a pinch of salt and a little cold water until smooth. Add chopped cucumber, tomato and parsley.',
   },
   burrito_bowl: {
@@ -309,4 +328,5 @@ export const PREP_TRACKS: Record<string, PrepTrack> = {
     ] }],
     serve: 'Squeeze over the lime. Add avocado and chopped cilantro.',
   },
+  ...MORE_TRACKS,
 };
