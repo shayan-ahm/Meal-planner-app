@@ -266,21 +266,11 @@ export default function MyMeals() {
 
         <ShapeMealset />
 
-        {((state.past?.length || 0) > 0 || (state.log?.length || 0) > 0) && (
-          <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/past'); }} style={({ pressed }) => [s.past, pressed && { opacity: 0.7 }]}>
-            <Ionicons name="stats-chart" size={18} color={C.leaf} />
-            <View style={{ flex: 1 }}>
-              <Text style={s.pastTitle}>{t('Past meals')}</Text>
-              <Muted>{t('What you cooked, and how varied it was')}</Muted>
-            </View>
-            <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={18} color={C.leaf} />
-          </Pressable>
-        )}
-
         <View style={s.links}>
           {state.favs.length > 0 && <Button title={'♥ ' + t('My favourites ({n})', { n: state.favs.length })} kind="link" onPress={() => router.push('/favourites')} />}
           {plan.length > 0 && <Button title={t('Save this plan')} kind="link" onPress={savePlan} />}
           {state.saved.length > 0 && <Button title={t('Saved plans ({n})', { n: state.saved.length })} kind="link" onPress={() => router.push('/saved')} />}
+          {((state.past?.length || 0) > 0 || (state.log?.length || 0) > 0) && <Button title={t('Past meals')} kind="link" onPress={() => router.push('/past')} />}
         </View>
       </ScrollView>
     </View>
@@ -415,7 +405,5 @@ const s = StyleSheet.create({
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
   glance: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
-  past: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.leafSoft, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 },
-  pastTitle: { fontFamily: F.display, fontSize: 16, color: C.ink },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
 });
