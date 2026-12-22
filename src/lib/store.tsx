@@ -21,7 +21,7 @@ function dropPrepSwitch(s: Partial<AppState>): Partial<AppState> {
 }
 
 /** A meal prep session left half way can be picked up again for this long. */
-export const RUN_HOURS = 6;
+export const RUN_HOURS = 10;
 
 function normalize(raw: unknown): AppState {
   const d = defaults();

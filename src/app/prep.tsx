@@ -1,4 +1,4 @@
-// Meal prep cook mode: one combined plan for up to 3 dinners, one step at a time, with a timer for
+// Meal prep cook mode: one combined plan for up to 4 dinners, one step at a time, with a timer for
 // everything that is cooking by itself. Normal cook mode (cook/[id].tsx) is a separate screen.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
@@ -110,7 +110,7 @@ export default function Prep() {
   /** Remembers that a step's timer was started. */
   const timerKey = (st: PlanStep) => `timer${pages.findIndex((p) => p.st === st)}`;
   /** This step needs something that is still cooking by itself. */
-  const waitFor = page?.st.k === 'cook' && page.st.back && page.k === 0 && !done[timerKey(page.st)] && (timers?.[page.st.r] || 0) > now ? page.st.r : packing && running ? Object.keys(timers!).sort((a, b) => timers![b] - timers![a]).find((k) => k !== 'step' && timers![k] > now) || '' : '';
+  const waitFor = page?.st.k === 'cook' && page.st.back && page.k === 0 && !done[timerKey(page.st)] && (timers?.[page.st.r] || 0) > now ? page.st.r : page?.st.k === 'box' && (timers?.rice || 0) > now ? 'rice' : packing && running ? Object.keys(timers!).sort((a, b) => timers![b] - timers![a]).find((k) => k !== 'step' && timers![k] > now) || '' : '';
 
   const next = () => {
     if (!run) return;
@@ -127,6 +127,8 @@ export default function Prep() {
     if ('step' in tm && tm.step <= clock()) tm = without('step');
     // We've come back to this meal, so its last timer has done its job.
     if (st.k === 'cook' && st.back && tm[st.r] <= clock()) { tm = { ...tm }; delete tm[st.r]; }
+    // The first round's rice is in its boxes now.
+    if (st.k === 'box' && tm.rice <= clock()) { tm = { ...tm }; delete tm.rice; }
     // Going back and forth must not restart a timer.
     const once = timerKey(st);
     if (page.last && !d[once]) {
@@ -171,7 +173,7 @@ export default function Prep() {
 
   let body: ReactNode, label = t('Next');
   if (!run) {
-    body = <Overview plan={plan} meals={meals} sorted={sorted} />;
+    body = <Overview plan={plan} meals={meals} sorted={sorted} people={state.hh} />;
   } else if (waitFor) {
     const left = Math.max(0, Math.ceil(((timers?.[waitFor] || 0) - now) / 1000));
     label = t('It’s ready, go on');
@@ -185,16 +187,18 @@ export default function Prep() {
     );
   } else if (packing) {
     label = t('All packed');
-    body = <Pack meals={meals} people={state.hh} at={run.at} units={units} />;
+    body = <Pack meals={meals} boxed={plan.rounds.length > 1 ? plan.rounds[0].of : []} people={state.hh} at={run.at} units={units} />;
   } else {
     const st = page.st;
     const oven = st.heat && page.k === (st.heatPage || 0) ? <OvenNote deg={st.heat} /> : null;
     if (st.k === 'chop') {
+      const potato = plan.rounds[1]?.of.some((r) => PREP_TRACKS[r].chop.some(([id]) => id === 'potato'));
       body = (
         <>
           <Text style={s.title}>{t('Chop everything')}</Text>
           <Muted>{t(meals.length > 1 ? 'Keep each meal’s pieces in their own bowls.' : 'Put them in bowls, ready to cook.')}</Muted>
           {oven}
+          {plan.rounds.length > 1 && <Muted>{t(potato ? 'The {meals} cook in the second round. Keep those bowls in the fridge, the potatoes covered with cold water. Dry them well before cooking.' : 'The {meals} cook in the second round. Keep those bowls in the fridge.', { meals: list(plan.rounds[1].of.map(short)) })}</Muted>}
           <View>
             {st.lines.map((l) => (
               <Check key={l.ing} on={!!done['c' + l.ing]} onPress={() => tick('c' + l.ing)} title={cap(amountText(l.ing, l.q, units))}>
@@ -214,13 +218,13 @@ export default function Prep() {
       );
     } else if (st.k === 'rice') {
       const water = st.cups * 2;
-      const names = meals.filter((m) => PREP_TRACKS[m.r].rice).map((m) => short(m.r));
+      const names = st.of.map(short);
       body = (
         <>
           <Text style={s.title}>{t('Start the rice')}</Text>
           {oven}
           <T style={s.text}>{t('Rinse {rice} in a sieve. Put it in a pot with {water} cups water and a pinch of salt. Turn the heat to high.', { rice: amountText('rice', st.cups, units), water: fmt(water) })}</T>
-          {meals.length > 1 && <Muted>{names.length > 1 ? t('One pot for the {meals}.', { meals: names.join(t(' and ')) }) : t('This is for the {meals}.', { meals: names[0] })}</Muted>}
+          {meals.length > 1 && <Muted>{names.length > 1 ? t('One pot for the {meals}.', { meals: list(names) }) : t('This is for the {meals}.', { meals: names[0] })}</Muted>}
         </>
       );
     } else if (st.k === 'setout' || st.k === 'tidy') {
@@ -247,7 +251,18 @@ export default function Prep() {
       body = (
         <>
           <Text style={s.title}>{t('Box up the rice')}</Text>
-          <T style={s.text}>{t('Spoon the cooked rice into the boxes for the {meals}, so it can cool. The rest goes on top later.', { meals: meals.filter((m) => PREP_TRACKS[m.r].rice).map((m) => short(m.r)).join(t(' and ')) })}</T>
+          <T style={s.text}>{t('Spoon the cooked rice into the boxes for the {meals}, so it can cool. The rest goes on top later.', { meals: list(st.of.map(short)) })}</T>
+        </>
+      );
+    } else if (st.k === 'box') {
+      body = (
+        <>
+          <Text style={s.title}>{t('Box up the first round')}</Text>
+          {oven}
+          <T style={s.text}>{t('Fill the boxes for the {meals}, no deeper than 5 cm (2 in). Lids on once they stop steaming, then into the fridge.', { meals: list(st.of.map(short)) })}</T>
+          {st.of.filter((r) => PREP_TRACKS[r].pack).map((r) => <T key={r} style={s.text}><Text style={{ fontFamily: F.semibold }}>{cap(short(r))}: </Text>{fillText(t(PREP_TRACKS[r].pack!), by(r), units)}</T>)}
+          {st.of.some((r) => PREP_TRACKS[r].rice) && !plan.steps.some((x) => x.k === 'boxrice' && x.at < st.at) && <T style={s.text}>{t('The rice goes in the same box as its meal.')}</T>}
+          <T style={s.text}>{t('Then wash the pots and pans. You need them again for the {meals}.', { meals: list(plan.rounds[1].of.map(short)) })}</T>
         </>
       );
     } else if (st.k === 'cook') {
@@ -272,7 +287,13 @@ export default function Prep() {
         </>
       );
     } else {
-      body = <>{oven}<StepBody m={by(st.r)} x={PREP_TRACKS[st.r][st.k]!} units={units} many={meals.length > 1} /></>;
+      body = (
+        <>
+          {oven}
+          <StepBody m={by(st.r)} x={PREP_TRACKS[st.r][st.k]!} units={units} many={meals.length > 1} />
+          {!!plan.rounds[1]?.of.includes(st.r) && <Note icon="snow-outline">{t('This one cooks in the second round. Keep it in the fridge until then.')}</Note>}
+        </>
+      );
     }
   }
 
@@ -350,7 +371,7 @@ function Check({ on, onPress, title, small, children }: { on: boolean; onPress: 
 }
 
 /** The whole session on one screen, before starting. */
-function Overview({ plan, meals, sorted }: { plan: PrepPlan; meals: PrepMeal[]; sorted: ReturnType<typeof sortMeals> }) {
+function Overview({ plan, meals, sorted, people }: { plan: PrepPlan; meals: PrepMeal[]; sorted: ReturnType<typeof sortMeals>; people: number }) {
   const rows: { title: string; sub: string; mins: number }[] = [];
   const cook = plan.steps.filter((x) => x.k === 'cook');
   const chop = plan.steps.find((x) => x.k === 'chop');
@@ -365,11 +386,18 @@ function Overview({ plan, meals, sorted }: { plan: PrepPlan; meals: PrepMeal[]; 
     });
   } else if (before.length) rows.push({ title: meat ? t('Get {meat} ready', { meat }) : t('Mix the sauce'), sub: '', mins: before.reduce((a, x) => a + x.mins, 0) });
   const rice = plan.steps.some((x) => x.k === 'rice'), early = plan.steps.some((x) => x.k === 'setout' && x.rice) || (rice && plan.steps.findIndex((x) => x.k === 'rice') < plan.steps.findIndex((x) => x.k === 'cook'));
-  if (early) rows.push({ title: t('Start the rice'), sub: t('And set out cans and spices'), mins: 8 });
+  const rounds = plan.rounds.length > 1;
+  if (rounds) {
+    // Two rounds: just the big picture, or this list would get endless.
+    const [a, b] = plan.rounds;
+    rows.push({ title: t('Cook the first round'), sub: cap(list(a.of.map(short))), mins: a.to - a.from });
+    rows.push({ title: t('Box up the first round'), sub: t('And wash the pans'), mins: b.from - a.to });
+    rows.push({ title: t('Cook the second round'), sub: cap(list(b.of.map(short))), mins: b.to - b.from });
+  } else if (early) rows.push({ title: t('Start the rice'), sub: t('And set out cans and spices'), mins: 8 });
   else rows.push({ title: t('Set out cans and spices'), sub: rice ? t('The rice goes on a bit later') : '', mins: 5 });
   // Coming back to several meals in a row is one line: "Finish the chili and butter chicken".
   let prevBack: { ids: string[]; row: { title: string; sub: string; mins: number } } | null = null;
-  cook.forEach((x) => {
+  if (!rounds) cook.forEach((x) => {
     const b = PREP_TRACKS[x.r].blocks[x.block];
     const busy = meals.filter((m) => m.r !== x.r && cook.some((y) => y.r === m.r && y.at < x.at) && cook.some((y) => y.r === m.r && y.at > x.at)).map((m) => short(m.r));
     // Half way: something goes in, and then it cooks on.
@@ -393,11 +421,19 @@ function Overview({ plan, meals, sorted }: { plan: PrepPlan; meals: PrepMeal[]; 
     });
   });
   const boxes = meals.reduce((a, m) => a + m.s, 0);
-  rows.push({ title: t('Pack your boxes'), sub: tn(boxes, '{n} box for the days ahead', '{n} boxes for the days ahead'), mins: 10 });
-  const count = (k: 'pot' | 'pan' | 'tray') => meals.filter((m) => PREP_TRACKS[m.r].in === k && !PREP_TRACKS[m.r].panNote);
-  const pots = count('pot').length, pans = count('pan').length, trays = Math.max(0, ...count('tray').map((m) => PREP_TRACKS[m.r].trays || (m.s >= 4 ? 2 : 1)));
-  const others = meals.flatMap((m) => { const tr = PREP_TRACKS[m.r]; return [...(tr.in === 'dish' ? ['a baking dish'] : []), ...(tr.panNote ? ['an oven-safe pan'] : []), ...(tr.also || [])]; });
-  const also = [...new Set(others)].map((x) => { const n = others.filter((y) => y === x).length; return n > 1 ? t('{thing} ({n} of them)', { thing: t(x), n }) : t(x); });
+  const store = boxPlan(meals, people);
+  const freezer = store.reduce((a, b) => a + b.freezer, 0);
+  rows.push({
+    title: t('Pack your boxes'),
+    sub: freezer ? t('{n} boxes, {f} of them for the freezer', { n: boxes, f: freezer }) : tn(boxes, '{n} box for the days ahead', '{n} boxes for the days ahead'),
+    mins: 10,
+  });
+  // Two rounds use the same pots and pans, so count the round that needs the most.
+  const most = (n: (m: PrepMeal) => number) => Math.max(...plan.rounds.map((x) => meals.filter((m) => x.of.includes(m.r)).reduce((a, m) => a + n(m), 0)));
+  const has = (k: 'pot' | 'pan') => most((m) => Number(PREP_TRACKS[m.r].in === k && !PREP_TRACKS[m.r].panNote));
+  const pots = has('pot'), pans = has('pan'), trays = Math.max(...meals.map((m) => (PREP_TRACKS[m.r].in === 'tray' ? PREP_TRACKS[m.r].trays || (m.s >= 4 ? 2 : 1) : 0)));
+  const things = (m: PrepMeal) => { const tr = PREP_TRACKS[m.r]; return [...(tr.in === 'dish' ? ['a baking dish'] : []), ...(tr.panNote ? ['an oven-safe pan'] : []), ...(tr.also || [])]; };
+  const also = [...new Set(meals.flatMap(things))].map((x) => { const n = most((m) => Number(things(m).includes(x))); return n > 1 ? t('{thing} ({n} of them)', { thing: t(x), n }) : t(x); });
   const need = [
     pots && tn(pots, '{n} large pot', '{n} large pots'), pans && tn(pans, '{n} large frying pan with a lid', '{n} large frying pans with lids'),
     rice && t('a pot for the rice'), trays && tn(trays, '{n} oven tray', '{n} oven trays'), ...also, tn(boxes, '{n} box', '{n} boxes'),
@@ -421,6 +457,9 @@ function Overview({ plan, meals, sorted }: { plan: PrepPlan; meals: PrepMeal[]; 
         ))}
       </View>
       <Muted style={{ fontSize: 14, lineHeight: 20 }}><Text style={{ fontFamily: F.semibold, color: C.ink }}>{t('You’ll need:')} </Text>{need}</Muted>
+      {store.filter((b) => b.spare > 0).map((b) => (
+        <Muted key={b.r} style={{ fontSize: 14, lineHeight: 20 }}>{tn(b.spare, '{meal}: {n} box won’t keep long enough. Eat it the same day, or lower the servings on My meals.', '{meal}: {n} boxes won’t keep long enough. Eat them the same day, or lower the servings on My meals.', { meal: cap(short(b.r)) })}</Muted>
+      ))}
       <LeftOut sorted={sorted} />
     </>
   );
@@ -432,12 +471,12 @@ function LeftOut({ sorted: { fresh, big, extra } }: { sorted: ReturnType<typeof 
   const lines = [
     fresh.length ? t('Best cooked fresh, from My meals: {meals}.', { meals: names(fresh) }) : '',
     ...big.map((id) => t('{meal}: up to {n} servings fit in one go. Lower it on My meals to include it.', { meal: rName(recipe(id)!), n: PREP_TRACKS[id].max })),
-    extra.length ? t('3 dinners is the most for one go. Cook these another time: {meals}.', { meals: names(extra) }) : '',
+    extra.length ? t('4 dinners is the most for one go. Cook these another time: {meals}.', { meals: names(extra) }) : '',
   ].filter(Boolean);
   return <>{lines.map((x) => <Muted key={x} style={{ fontSize: 14, lineHeight: 20 }}>{x}</Muted>)}</>;
 }
 
-function Pack({ meals, people, at, units }: { meals: PrepMeal[]; people: number; at: number; units: 'metric' | 'imperial' }) {
+function Pack({ meals, boxed, people, at, units }: { meals: PrepMeal[]; /** already in their boxes */ boxed: string[]; people: number; at: number; units: 'metric' | 'imperial' }) {
   const total = meals.reduce((a, m) => a + m.s, 0);
   const rows = boxPlan(meals, people).map((b) => ({ ...b, f: prepFact(b.r)! })).sort((a, b) => a.f.days - b.f.days);
   const first = rows.length > 1 && rows[0].f.days < rows[rows.length - 1].f.days && rows[0].fridge > 0;
@@ -455,12 +494,12 @@ function Pack({ meals, people, at, units }: { meals: PrepMeal[]; people: number;
               {b.spare > 0 && <T style={{ color: C.warn }}>{tn(b.spare, '{n} more: share it or eat it today, it won’t keep long enough', '{n} more: share them or eat them today, they won’t keep long enough')}</T>}
             </View>
           </View>
-          {!!PREP_TRACKS[b.r].pack && <T>{fillText(t(PREP_TRACKS[b.r].pack!), meals.find((m) => m.r === b.r)!, units)}</T>}
+          {!!PREP_TRACKS[b.r].pack && !boxed.includes(b.r) && <T>{fillText(t(PREP_TRACKS[b.r].pack!), meals.find((m) => m.r === b.r)!, units)}</T>}
           <Muted style={{ fontSize: 14, lineHeight: 20 }}><Text style={{ fontFamily: F.semibold, color: C.ink }}>{t('When you eat it:')} </Text>{t(PREP_TRACKS[b.r].serve)}</Muted>
         </View>
       ))}
       <View style={{ gap: 10 }}>
-        {meals.some((m) => PREP_TRACKS[m.r].rice) && <Tip icon="restaurant-outline">{t('The rice goes in the same box as its meal.')}</Tip>}
+        {meals.some((m) => PREP_TRACKS[m.r].rice && !boxed.includes(m.r)) && <Tip icon="restaurant-outline">{t('The rice goes in the same box as its meal.')}</Tip>}
         <Tip icon="time-outline">{t('Fill the boxes no deeper than 5 cm (2 in). Lids on once they stop steaming, then into the fridge within 1 hour.')}</Tip>
         {rows.some((b) => b.f.heat !== 'cold') && <Tip icon="flame-outline">{t('Reheat only what you’ll eat, until steaming hot all the way through.')}</Tip>}
         {rows.some((b) => b.freezer > 0) && <Tip icon="snow-outline">{t('Freeze them once they’re cold. Move a box to the fridge the night before you want it.')}</Tip>}
