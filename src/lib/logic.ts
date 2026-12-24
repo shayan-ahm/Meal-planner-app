@@ -2,7 +2,7 @@
 // Ported from the Forkcast prototype. Pure functions: no React, no storage.
 import { ADDED_SUGAR, FIBER_SUGAR } from '../data/fiber';
 import {
-  ABOUT, AISLES, AVOID_KEYWORDS, AVOID_TAGS, DIET_TAGS, INGREDIENTS, META,
+  ABOUT, AISLES, AROMATICS, AVOID_KEYWORDS, AVOID_TAGS, DIET_TAGS, INGREDIENTS, META,
   NUTRITION, PROTEINS, RECIPES, SUBS,
 } from '../data/recipes';
 import type { AppState, Ingredient, PlanEntry, Prefs, Recipe } from './types';
@@ -436,9 +436,10 @@ export function listAsText(S: AppState): string {
 /* ---------- Picking meals ---------- */
 
 /**
- * Picks meals for the person. Variety comes first: a protein, cuisine or dish type already
- * in the plan counts against a recipe, so you don't get three chicken dinners. Sharing
- * ingredients with the plan is a smaller bonus that keeps the grocery list short.
+ * Picks meals for the person. Variety comes first: every pick is drawn from all the meals
+ * that fit, and anything it has in common with the meals already in the plan (protein,
+ * cuisine, kind of dish, carbs, vegetables) makes it less likely. Meals from the last few
+ * sets rest for a while. `avoid` holds meals not to use, like the set being replaced.
  */
 export function pickForMe(S: AppState, count: number, rand: () => number = Math.random, avoid: string[] = []): PlanEntry[] {
   const plan = S.plan.slice();
@@ -466,31 +467,43 @@ export function swapMeal(S: AppState, id: string, skip: string[] = [], rand: () 
   return plan;
 }
 
+const CARBS = new Set(['rice', 'pasta', 'oats', 'quinoa', 'egg_noodles', 'rice_noodles', 'couscous', 'bread', 'burger_buns', 'pita', 'naan', 'tortillas', 'corn_tortillas', 'rice_paper', 'potato', 'sweet_potato', 'corn', 'dumplings']);
+
+/** What makes two meals feel alike, and how much less likely one shared thing makes a pick (0 to 1). */
+const ALIKE: [number, (r: Recipe) => string[]][] = [
+  [0.06, (r) => [info(r).protein]],
+  [0.25, (r) => (info(r).cui ? [info(r).cui] : [])],
+  [0.35, (r) => { const d = [...dishTypes(r)]; return d.length ? d : ['plate']; }],
+  [0.5, (r) => r.i.map(([id]) => id).filter((id) => CARBS.has(id))],
+  [0.7, (r) => r.i.map(([id]) => id).filter((id) => { const g = ing(id); return g?.aisle === 'Produce' && !g.staple && !AROMATICS.has(id) && !CARBS.has(id); })],
+];
+
+/** Meals picked or added lately, newest first: the ones on screen, then those shown before, then Past meals. */
+const lately = (S: AppState) => [...new Set([...(S.recent || []), ...(S.past || []).flatMap((p) => p.meals.map((m) => m.r))])];
+
 function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () => number): string | null {
-  const tally = (key: (r: Recipe) => string[]) => {
-    const t: Record<string, number> = {};
-    for (const e of plan) { const r = recipe(e.r); if (r) for (const k of key(r)) t[k] = (t[k] || 0) + 1; }
-    return t;
-  };
-  const dishes = (r: Recipe) => [...dishTypes(r)];
-  const n = needs(plan);
+  const planned = plan.map((e) => recipe(e.r)).filter(Boolean) as Recipe[];
   const taken = new Set(plan.map((e) => e.r));
-  const prot = tally((r) => [info(r).protein]);
-  const cui = tally((r) => [info(r).cui]);
-  const dish = tally(dishes);
-  const cands = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal')
-    .map((r) => {
-      const f = info(r);
-      const repeat = (prot[f.protein] || 0) * 40 + (cui[f.cui] || 0) * 10 + dishes(r).reduce((a, d) => a + (dish[d] || 0) * 12, 0);
-      const shared = sharedFor(r, n) * 4 - newItemsFor(r, n) * 2;
-      const liked = S.favs.includes(r.id) || (S.reviews[r.id]?.stars || 0) >= 4 ? 8 : 0;
-      const pref = prefRank(r, S.prefs) / 100;
-      return { r, score: repeat - shared - liked + pref + rand() * 15 };
-    })
-    .sort((a, b) => a.score - b.score);
-  if (!cands.length) return null;
-  const top = cands.slice(0, 4);
-  return top[Math.floor(rand() * top.length)].r.id;
+  const all = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal');
+  if (!all.length) return null;
+  // Rest what was suggested lately, but never more than half of what fits (strict diets have few meals).
+  const fitting = new Set(all.map((r) => r.id));
+  const rest = new Set(lately(S).filter((id) => fitting.has(id)).slice(0, Math.floor(all.length / 2)));
+  const pool = all.filter((r) => !rest.has(r.id));
+
+  const weights = pool.map((r) => {
+    let w = 1;
+    for (const [less, parts] of ALIKE) {
+      const mine = parts(r);
+      for (const o of planned) for (const k of parts(o)) if (mine.includes(k)) w *= less;
+    }
+    if (S.prefs.cui.includes(info(r).cui)) w *= 5;
+    if (S.favs.includes(r.id) || (S.reviews[r.id]?.stars || 0) >= 4) w *= 1.5;
+    return w;
+  });
+  let x = rand() * weights.reduce((a, w) => a + w, 0);
+  for (let k = 0; k < pool.length; k++) { x -= weights[k]; if (x < 0) return pool[k].id; }
+  return pool[pool.length - 1].id;
 }
 
 /* ---------- Cook mode ---------- */
