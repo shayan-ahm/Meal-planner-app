@@ -471,8 +471,7 @@ const CARBS = new Set(['rice', 'pasta', 'oats', 'quinoa', 'egg_noodles', 'rice_n
 
 /** What makes two meals feel alike, and how much less likely one shared thing makes a pick (0 to 1). */
 const ALIKE: [number, (r: Recipe) => string[]][] = [
-  [0.06, (r) => [info(r).protein]],
-  [0.25, (r) => (info(r).cui ? [info(r).cui] : [])],
+  [0.1, (r) => [info(r).protein]],
   [0.35, (r) => { const d = [...dishTypes(r)]; return d.length ? d : ['plate']; }],
   [0.5, (r) => r.i.map(([id]) => id).filter((id) => CARBS.has(id))],
   [0.7, (r) => r.i.map(([id]) => id).filter((id) => { const g = ing(id); return g?.aisle === 'Produce' && !g.staple && !AROMATICS.has(id) && !CARBS.has(id); })],
@@ -484,12 +483,17 @@ const lately = (S: AppState) => [...new Set([...(S.recent || []), ...(S.past || 
 function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () => number): string | null {
   const planned = plan.map((e) => recipe(e.r)).filter(Boolean) as Recipe[];
   const taken = new Set(plan.map((e) => e.r));
+  const n = needs(plan);
   const all = RECIPES.filter((r) => !taken.has(r.id) && !exclude.has(r.id) && fits(r, S.prefs) && info(r).type === 'Meal');
   if (!all.length) return null;
   // Rest what was suggested lately, but never more than half of what fits (strict diets have few meals).
   const fitting = new Set(all.map((r) => r.id));
   const rest = new Set(lately(S).filter((id) => fitting.has(id)).slice(0, Math.floor(all.length / 2)));
-  const pool = all.filter((r) => !rest.has(r.id));
+  let pool = all.filter((r) => !rest.has(r.id));
+  // Never the same protein twice while there's another one to offer.
+  const used = new Set(planned.map((r) => info(r).protein));
+  const other = pool.filter((r) => !used.has(info(r).protein));
+  if (other.length) pool = other;
 
   const weights = pool.map((r) => {
     let w = 1;
@@ -497,7 +501,12 @@ function pickOne(S: AppState, plan: PlanEntry[], exclude: Set<string>, rand: () 
       const mine = parts(r);
       for (const o of planned) for (const k of parts(o)) if (mine.includes(k)) w *= less;
     }
-    if (S.prefs.cui.includes(info(r).cui)) w *= 5;
+    // Cuisines chosen in Settings may repeat; others shouldn't.
+    const { cui } = info(r);
+    if (S.prefs.cui.includes(cui)) w *= 10;
+    else for (const o of planned) if (cui && info(o).cui === cui) w *= 0.2;
+    // A light nudge towards a shorter grocery list, never enough to bring the same few meals back.
+    w *= 0.82 ** newItemsFor(r, n);
     if (S.favs.includes(r.id) || (S.reviews[r.id]?.stars || 0) >= 4) w *= 1.5;
     return w;
   });
