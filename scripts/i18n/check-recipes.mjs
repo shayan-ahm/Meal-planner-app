@@ -10,6 +10,8 @@ for (const f of fs.readdirSync(srcDir).filter((f) => /^recipes-\d+\.json$/.test(
   Object.assign(src, JSON.parse(fs.readFileSync(path.join(srcDir, f), 'utf8')));
 }
 const ph = (s) => (s.match(/\{\d+\}/g) || []).sort().join(',');
+// Pieces that grow with the servings, "[4]" or "[1 lime|limes]": the same numbers in every language.
+const pc = (s) => (s.match(/\[[\d.]+(?=[\] ])/g) || []).sort().join(',');
 let bad = 0;
 for (const lang of ['fr', 'es', 'pt', 'de', 'fa', 'ar']) {
   const dir = path.join(root, 'src/i18n/recipes', lang);
@@ -23,7 +25,7 @@ for (const lang of ['fr', 'es', 'pt', 'de', 'fa', 'ar']) {
     if (!r) { issues.push(`${id}: missing`); continue; }
     for (const k of ['n', 'a', 'p']) if (e[k] && !r[k]) issues.push(`${id}: no ${k}`);
     if (r.s?.length !== e.s.length) issues.push(`${id}: ${r.s?.length} steps, want ${e.s.length}`);
-    else e.s.forEach((s, i) => { if (ph(s) !== ph(r.s[i])) issues.push(`${id} step ${i + 1}: placeholders ${ph(r.s[i])} want ${ph(s)}`); });
+    else e.s.forEach((s, i) => { if (ph(s) !== ph(r.s[i])) issues.push(`${id} step ${i + 1}: placeholders ${ph(r.s[i])} want ${ph(s)}`); if (pc(s) !== pc(r.s[i])) issues.push(`${id} step ${i + 1}: pieces ${pc(r.s[i])} want ${pc(s)}`); });
     if (e.t && r.t?.length !== e.t.length) issues.push(`${id}: ${r.t?.length} titles, want ${e.t.length}`);
   }
   for (const id of Object.keys(got)) if (!src[id]) issues.push(`${id}: not a recipe`);

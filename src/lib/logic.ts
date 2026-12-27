@@ -8,7 +8,7 @@ import {
 import { ingCountName, ingName, recipeText, subParts } from '../i18n/content';
 import { lang, lower, t, t as tx, unit } from '../i18n';
 import { STEP_TITLES } from '../data/steps';
-import { AMOUNT, NUM, UNIT } from './amounts';
+import { AMOUNT, NUM, UNIT, pieces } from './amounts';
 import type { AppState, Ingredient, PlanEntry, Prefs, Recipe } from './types';
 
 export const ing = (id: string): Ingredient | null => {
@@ -31,13 +31,20 @@ export const aboutOf = (r: Recipe) => recipeText(r.id)?.a || ABOUT[r.id]?.[0] ||
 export const tipOf = (r: Recipe) => recipeText(r.id)?.p || ABOUT[r.id]?.[1] || '';
 /** The short title over step k (from 0). */
 export const stepTitle = (r: Recipe, k: number) => recipeText(r.id)?.t?.[k] || STEP_TITLES[r.id]?.[k] || '';
+/** "[4]" patties and "[1 lime|limes]" in a step, for the servings being cooked. */
+const countPieces = (step: string, servings: number) => pieces(step, servings, (n, one, many) => {
+  if (one === undefined) return fmt(n);
+  // French and Portuguese say "1½ egg", the others "1½ eggs".
+  const single = ['fr', 'pt'].includes(lang()) ? n < 2 : n <= 1;
+  return `${fmt(n)} ${single ? one : many}`;
+});
 /** Step k (from 0), with its amounts scaled to the servings. */
 export function stepText(r: Recipe, k: number, servings: number): string {
   const en = r.s[k];
   const tr = recipeText(r.id)?.s?.[k];
   if (!tr) return scaleStep(en, servings);
   const am = stepAmounts(en, servings);
-  return tr.replace(/\{(\d+)\}/g, (m, i) => (am[+i] ? `${am[+i][0].replace(' to ', ` ${t('to')} `)} ${unit(am[+i][1])}` : m));
+  return countPieces(tr, servings).replace(/\{(\d+)\}/g, (m, i) => (am[+i] ? `${am[+i][0].replace(' to ', ` ${t('to')} `)} ${unit(am[+i][1])}` : m));
 }
 
 export type Macro = { kcal: number; prot: number; carb: number; fat: number; fib: number; sug: number; added: number };
@@ -228,14 +235,21 @@ export function prefSummary(P: Prefs, avoidNames: Record<string, string>): strin
   return out;
 }
 
-/** Does this recipe suit the person's preferences? */
-export function fits(r: Recipe, P: Prefs): boolean {
+/** Does this recipe suit what the person eats: the diet, the foods they leave out, and keto or low carb? */
+export function suitsDiet(r: Recipe, P: Prefs): boolean {
   const f = info(r);
   if (P.diet === 'vegetarian' && !f.veg) return false;
   if (P.diet === 'vegan' && !f.vegan) return false;
   if (P.diet === 'pescatarian' && !(f.veg || f.pesc)) return false;
   if (P.diet === 'paleo' && !f.paleo) return false;
   for (const a of P.avoid) if (f.avoids.has(a)) return false;
+  return !((ketoOn(P) || lowCarbOn(P)) && (!f.macro || f.macro.carb > P.maxCarb));
+}
+
+/** Does this recipe suit all of the person's preferences? */
+export function fits(r: Recipe, P: Prefs): boolean {
+  if (!suitsDiet(r, P)) return false;
+  const f = info(r);
   if (P.maxIng && r.i.filter(([id]) => !ing(id)?.staple).length > P.maxIng) return false;
   if (!f.eq.every((e) => e === 'No cooking' || P.eq.includes(e))) return false;
   if (P.maxT && r.t > P.maxT) return false;
@@ -364,6 +378,27 @@ export function needs(plan: PlanEntry[]): Record<string, number> {
   return n;
 }
 
+/**
+ * The ticks on the grocery list after the meals change. A tick goes when no meal needs the ingredient
+ * any more, or when more has to be bought than before; the rest stays ticked.
+ */
+export function keepTicks(before: AppState, S: AppState): AppState {
+  if (before.plan === S.plan) return S;
+  const old = needs(before.plan), now = needs(S.plan);
+  const packs = (id: string, q: number) => Math.ceil(q / ing(id)!.pack - 1e-9);
+  // Weighed and measured things are bought by the amount; the rest by the piece, bunch, can or jar.
+  const more = (id: string) => (/^(g|ml|cup|lb|oz)$/.test(ing(id)!.unit) ? now[id] > (old[id] || 0) + 1e-9 : packs(id, now[id]) > packs(id, old[id] || 0));
+  const checks = { ...S.checks }, have = { ...S.have };
+  for (const id of Object.keys(checks)) {
+    const g = ing(id);
+    if (!checks[id] || !g) continue;
+    // A pantry staple that ran out was bought: it's at home again.
+    if (!now[id]) { delete checks[id]; if (g.staple && have[id] === false) delete have[id]; }
+    else if (!g.staple && more(id)) delete checks[id];
+  }
+  return { ...S, checks, have };
+}
+
 export const shoppingCount = (plan: PlanEntry[]) =>
   Object.keys(needs(plan)).filter((id) => ing(id) && !ing(id)!.staple).length;
 
@@ -473,16 +508,34 @@ export const ingredientLine = (id: string, q: number, servings: number, units: P
   return `${qtyText(g, x, units)} ${countName(g, x)}`;
 };
 
-export function subsFor(id: string, avoid: string[]): string {
+// Swaps the leave-out words don't catch, by what the person leaves out and by diet.
+const NOT_IN: Record<string, RegExp> = {
+  dairy: /jack|ricotta|padano|pecorino|provolone|halloumi|paneer|mascarpone|half-and-half|brioche|naan/,
+  gluten: /muffin|\bnaan|pita|cracker|^wraps|buns|gnocchi|fettuccine|cake|crust|dumpling|potsticker/,
+  pescatarian: /chicken|turkey|\bham\b|sausage|lamb|drumstick/,
+  vegetarian: /chicken|turkey|\bham\b|sausage|lamb|drumstick|dumpling|potsticker/,
+  vegan: /chicken|turkey|\bham\b|sausage|lamb|drumstick|dumpling|potsticker|honey/,
+  paleo: /\brice\b|quinoa|oats?\b|\bcorn|beans?\b|lentil|chickpea|\bpeas\b|sugar|margarine/,
+};
+// Not dairy, whatever the name says: "coconut cream", "sunflower butter".
+const PLANT = /\b(?:oat|soy|almond|coconut|peanut|sunflower(?: seed)?) (?:milk|cream|butter)\b|butternut/g;
+
+/** What to buy instead, leaving out anything the person doesn't eat. */
+export function subsFor(id: string, P: Prefs): string {
+  const no = new Set([...P.avoid, ...(COVERED_BY_DIET[P.diet] || []), P.diet]);
+  const bad = (x: string) => AVOID_KEYWORDS.some(([k, rx]) => no.has(k) && rx.test(k === 'dairy' ? x.replace(PLANT, '') : x))
+    || [...no].some((k) => NOT_IN[k]?.test(x));
   const en = SUBS[id] || '';
   if (!en) return '';
   // The English parts decide what's left out; the person's language is shown.
   const tr = subParts(id);
   const all = en.split(/, | or /);
-  const parts = all.map((x, k) => [x, (tr && tr[k]) || x.replace(/^or /, '')]).filter(([x]) => !AVOID_KEYWORDS.some(([k, rx]) => avoid.includes(k) && rx.test(x.toLowerCase()))).map(([, x]) => x)
+  const parts = all.map((x, k) => [x, (tr && tr[k]) || x.replace(/^or /, '')]).filter(([x]) => !bad(x.toLowerCase())).map(([, x]) => x)
     // A translation may join two English parts into one, leaving the other empty.
     .filter(Boolean);
   if (!parts.length) return '';
+  // Nothing left out: the English reads best as it was written.
+  if (!tr && parts.length === all.length) return en;
   return parts.length === 1 ? parts[0] : t('{list} or {last}', { list: parts.slice(0, -1).join(t(', ')), last: parts[parts.length - 1] });
 }
 
@@ -620,16 +673,21 @@ const FRAC: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓':
 const num = (x: string) => { const m = x.replace(' ', '').match(/^(\d+(?:\.\d+)?)?([½¼¾⅓⅔⅛])?$/); return m ? (+(m[1] || 0)) + (m[2] ? FRAC[m[2]] : 0) : 0; };
 const plural = (u: string, q: number) => (/^(cup|can|clove)s?$/.test(u) ? u.replace(/s$/, '') + (q > 1 ? 's' : '') : u);
 
+/** "2 tbsp on each slice" or "¼ cup per pancake": there are more slices, but each one still gets the same. */
+const perPiece = (after: string) => /^[^.,;(]*\b(?:(?:to|on|over) each|per (?!side)|oil each)\b/.test(after);
+
 /**
  * Steps are written for 2 servings. This scales the amounts in a step ("2 tbsp oil", "1¼ cups water")
  * to the servings being cooked. Sizes in brackets that say "each" (a jar, a muffin cup) stay as they are.
  */
-export function scaleStep(step: string, servings: number): string {
+export function scaleStep(text: string, servings: number): string {
+  const step = countPieces(text, servings);
   const f = servings / 2;
   if (f === 1) return step;
   return step.replace(/\([^)]*\)|[^(]+/g, (part) => (part.startsWith('(') && /each|muffin|tin/.test(part) ? part : part.replace(AMOUNT, (m: string, a: string, b: string | undefined, u: string, at: number, all: string) => {
     // Salt for the pasta water stays the same: the pot of water doesn't grow with the servings.
     if (u === 'tbsp' && all.startsWith(' salt', at + m.length)) return m;
+    if (perPiece(all.slice(at + m.length))) return m;
     const x = num(a) * f, y = b ? num(b) * f : 0;
     return `${fmt(x)}${b ? ` to ${fmt(y)}` : ''} ${plural(u, y || x)}`;
   })));
@@ -646,7 +704,7 @@ export function stepAmounts(step: string, servings: number): [string, string][] 
     for (const m of part.matchAll(AMOUNT)) {
       const [all, a, b, u] = m;
       const at = (m.index || 0) + all.length;
-      if (keep || f === 1 || (u === 'tbsp' && part.startsWith(' salt', at))) { out.push([`${a}${b ? ` to ${b}` : ''}`, u]); continue; }
+      if (keep || f === 1 || (u === 'tbsp' && part.startsWith(' salt', at)) || perPiece(part.slice(at))) { out.push([`${a}${b ? ` to ${b}` : ''}`, u]); continue; }
       const x = num(a) * f, y = b ? num(b) * f : 0;
       out.push([`${fmt(x)}${b ? ` to ${fmt(y)}` : ''}`, plural(u, y || x)]);
     }
@@ -660,7 +718,7 @@ export function stepAmounts(step: string, servings: number): [string, string][] 
  * ("2 tbsp oil"), half for "half the", nothing for "the rest of the", otherwise the whole amount.
  */
 export function stepIngredients(r: Recipe, step: string, servings: number, units: Prefs['units']): string[] {
-  const t = step.toLowerCase(), out: string[] = [];
+  const t = countPieces(step, 2).toLowerCase(), out: string[] = [];
   for (const [id, q] of r.i) {
     const g = ing(id);
     if (!g) continue;
@@ -682,7 +740,7 @@ export function stepIngredients(r: Recipe, step: string, servings: number, units
     const name = lang() === 'en' ? g.name.toLowerCase().replace(/,.*$/, '').replace(/ \(dry\)/, '') : lower(ingName(id).replace(/,.*$/, '').replace(/\s*\(.*\)$/, ''));
     const said = tt.match(new RegExp(`(${NUM})(?: ?(?:to|-) ?(${NUM}))? (${UNIT}) (?:of (?:the )?)?(?:[a-z]+ )?(?:${rx})\\b(?! water)`));
     if (said && said[3].startsWith('can')) { out.push(qtyText(g, num(said[1]) * servings / 2, units) + ' ' + name); continue; }
-    if (said) {
+    if (said && !perPiece(tt.slice((said.index || 0) + said[0].length))) {
       const [amt, u] = stepAmounts(`${said[1]}${said[2] ? ` to ${said[2]}` : ''} ${said[3]}`, servings)[0];
       out.push(`${amt.replace(' to ', ` ${tx('to')} `)} ${unit(u)} ${name}`);
       continue;

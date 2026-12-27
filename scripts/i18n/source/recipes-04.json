@@ -50,7 +50,7 @@
    "Chop the onion. Peel and grate the garlic and ginger. Rinse the lentils in a sieve.",
    "Heat the oil in a pot on medium heat until the oil shimmers, about 1 minute. Add the onion and cook 5 minutes until soft.",
    "Add the garlic, ginger, garam masala and cumin. Stir 1 minute until fragrant.",
-   "Add the lentils, half the can of tomatoes, half the can of coconut milk (save the rest in the fridge), {0} water and {1} salt.",
+   "Add the lentils, {0} of tomatoes, {1} of coconut milk (keep any left over in the fridge), {2} water and {3} salt.",
    "Bring to a boil (about 5 minutes), then simmer on low 15 minutes, stirring now and then, until the lentils are soft and creamy.",
    "Stir in the spinach until wilted. Taste and add salt if needed. Serve over rice."
   ],
@@ -163,7 +163,7 @@
    "Peel the sweet potatoes and cut them into chunks (about 3 cm / 1¼ in). Cover with cold salted water, bring to a boil (about 8 minutes), then cook 15 minutes until very soft.",
    "While they boil, chop the onion and carrots small (about ½ cm / ¼ in). Peel and chop the garlic. Rinse the lentils.",
    "Heat {0} oil in an ovenproof pan or pot on medium heat until the oil shimmers, about 1 minute. Cook the onion and carrot 6 minutes until soft. Add the garlic and paprika for 1 minute.",
-   "Add the lentils, half the can of tomatoes and the broth. Simmer 15 minutes, stirring now and then, until thick. Stir in the peas and season with {0} salt and a pinch of pepper.",
+   "Add the lentils, {0} of tomatoes and the broth. Simmer 15 minutes, stirring now and then, until thick. Stir in the peas and season with {1} salt and a pinch of pepper.",
    "While the lentils simmer, drain the sweet potatoes and mash with the rest of the oil and a pinch of salt.",
    "Spread the mash over the lentils (move them to a baking dish first if your pan can't go in the oven).",
    "Bake 15 minutes until the top starts to brown. Rest 5 minutes before serving."
@@ -254,7 +254,7 @@
    "Heat {0} oil in a large pan on medium-high heat until the oil shimmers, about 1 minute. Fry the tofu 8 minutes, turning, until golden. Move to a plate.",
    "While the tofu fries, chop the onion. Peel and grate the garlic and ginger.",
    "Add the rest of the oil and the onion to the pan. Cook 5 minutes on medium heat. Add the garlic, ginger and garam masala for 1 minute.",
-   "Add the tomatoes and half the can of coconut milk (save the rest in the fridge). Simmer 8 minutes until thick. Season with {0} salt.",
+   "Add the tomatoes and {0} of coconut milk (keep any left over in the fridge). Simmer 8 minutes until thick. Season with {1} salt.",
    "Stir in the tofu and spinach until the spinach wilts. Serve over rice."
   ],
   "t": [
@@ -319,7 +319,7 @@
    "Press the tofu between clean towels for 10 minutes. While it presses, peel and grate the garlic and ginger. Then cut the tofu into 2 cm (¾ in) cubes.",
    "Heat the oil in a large pan on medium-high heat until the oil shimmers, about 1 minute. Fry the tofu 8 minutes, turning, until golden.",
    "Add the garlic, ginger and curry paste to the pan and stir 1 minute.",
-   "Add half the can of coconut milk (save the rest in the fridge) and {0} water. Simmer 5 minutes.",
+   "Add {0} of coconut milk (keep any left over in the fridge) and {1} water. Simmer 5 minutes.",
    "Add the spinach a handful at a time and stir until wilted.",
    "Squeeze in the lime juice and season with {0} salt. Serve as it is, or with cauliflower rice."
   ],

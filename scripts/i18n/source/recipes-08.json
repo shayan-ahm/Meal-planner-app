@@ -470,9 +470,9 @@
  "lava_cakes": {
   "n": "Molten chocolate lava cakes for two",
   "s": [
-   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Grease 2 ramekins (about {0} / {1} each) with {2} of the butter and dust them with the cocoa powder, tapping out the extra.",
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Grease [2] ramekins (about {0} / {1} each) with {2} of the butter and dust them with the cocoa powder, tapping out the extra.",
    "Chop the chocolate. Melt it with the rest of the butter in the microwave in 20-second bursts, stirring each time, until smooth (about 1 minute in all).",
-   "Whisk 1 egg plus 1 yolk with the sugar and a pinch of salt 2 minutes until pale and thick. (Keep the spare white for an omelette.)",
+   "Whisk [1 egg|eggs] plus [1 yolk|yolks] with the sugar and a pinch of salt 2 minutes until pale and thick. (Keep the spare white for an omelette.)",
    "Fold the chocolate into the eggs, then fold in the flour until no streaks are left. Divide between the ramekins.",
    "Bake 12 to 13 minutes, until the edges are set but the middle still wobbles.",
    "Rest 1 minute, run a knife around the edge and turn out onto plates. Serve right away with the berries."

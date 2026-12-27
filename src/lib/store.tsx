@@ -3,7 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { deviceLang, isLang, setLang } from '../i18n';
-import { defaultPrefs, liveId, NUTRITION_SLIDERS, snapTo } from './logic';
+import { defaultPrefs, keepTicks, liveId, NUTRITION_SLIDERS, snapTo } from './logic';
 import type { AppState, Cooked, PastSet, PlanEntry, PrepRun, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
@@ -27,7 +27,7 @@ function normalize(raw: unknown): AppState {
   const d = defaults();
   if (!raw || typeof raw !== 'object') return d;
   const s = migrateIds(dropPrepSwitch(raw as Partial<AppState>));
-  return {
+  const state: AppState = {
     ...d,
     ...s,
     v: 1,
@@ -51,6 +51,8 @@ function normalize(raw: unknown): AppState {
     lang: isLang(s.lang) ? s.lang : undefined,
     prefs: migratePrefs({ ...d.prefs, ...(s.prefs || {}) }),
   };
+  // Ticks left behind by meals that are already cooked or gone.
+  return keepTicks({ ...state, plan: state.plan.slice() }, state);
 }
 
 /** Newest cookings kept: years of cooking, still small enough to save quickly. */
@@ -154,13 +156,13 @@ export function useStore() {
 export const actions = {
   addMeal: (id: string, servings: number) => (s: AppState): AppState => {
     const has = s.plan.some((p) => p.r === id);
-    return { ...s, plan: has ? s.plan.map((p) => (p.r === id ? { ...p, s: servings } : p)) : [...s.plan, { r: id, s: servings }] };
+    return keepTicks(s, { ...s, plan: has ? s.plan.map((p) => (p.r === id ? { ...p, s: servings } : p)) : [...s.plan, { r: id, s: servings }] });
   },
-  removeMeal: (id: string) => (s: AppState): AppState => ({ ...s, plan: s.plan.filter((p) => p.r !== id) }),
-  setServings: (id: string, servings: number) => (s: AppState): AppState => ({
+  removeMeal: (id: string) => (s: AppState): AppState => keepTicks(s, { ...s, plan: s.plan.filter((p) => p.r !== id) }),
+  setServings: (id: string, servings: number) => (s: AppState): AppState => keepTicks(s, {
     ...s, plan: s.plan.map((p) => (p.r === id ? { ...p, s: Math.max(1, Math.min(12, servings)) } : p)),
   }),
-  markCooked: (id: string) => (s: AppState): AppState => ({
+  markCooked: (id: string) => (s: AppState): AppState => keepTicks(s, {
     ...s, plan: s.plan.map((p) => (p.r === id ? { ...p, cooked: true } : p)),
   }),
   /** Counts every meal finished in cook mode, planned or not, and remembers when. */
@@ -169,7 +171,7 @@ export const actions = {
     const again = log.some((x) => x.r === id && now - x.at < SAME_COOK);
     return { ...s, cooks: (s.cooks || 0) + 1, log: again ? log : [{ r: id, at: now }, ...log].slice(0, MAX_LOG) };
   },
-  setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan, recent: remember(s, plan) }),
+  setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => keepTicks(s, { ...s, plan, recent: remember(s, plan) }),
   /** Empties the plan and the ticks on the list, ready for next week. */
   clearPlan: () => (s: AppState): AppState => actions.newSet([])(s),
   /** Starts a fresh set of meals: the old set goes into Past meals, and the list starts over. */

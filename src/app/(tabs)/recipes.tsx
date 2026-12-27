@@ -81,11 +81,11 @@ export default function Recipes() {
       <View style={s.tiles}>
         <Pressable accessibilityRole="button" onPress={() => { tap(); track('favourites_opened', { count: state.favs.length }); router.push('/favourites'); }} style={({ pressed }) => [s.tile, s.tileFav, pressed && { opacity: 0.8 }]}>
           <Text style={s.tileTitle}>♥ {t('Favourites')}</Text>
-          <Text style={s.tileSub} numberOfLines={1}>{state.favs.length ? tn(state.favs.length, '{n} meal', '{n} meals') : t('Tap ♡ to save meals')}</Text>
+          <Text style={s.tileSub} numberOfLines={2}>{state.favs.length ? tn(state.favs.length, '{n} meal', '{n} meals') : t('Tap ♡ to save meals')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => { tap(); if (!need('have')) return; track('have_opened', { picked: (state.fridge || []).length }); router.push('/have'); }} style={({ pressed }) => [s.tile, s.tileHave, pressed && { opacity: 0.8 }]}>
           <Text style={s.tileTitle}>🧺 {t('Use what I have')}</Text>
-          <Text style={s.tileSub} numberOfLines={1}>{(state.fridge || []).length ? tn((state.fridge || []).length, '{n} thing at home', '{n} things at home') : t('Tick what’s in your kitchen')}</Text>
+          <Text style={s.tileSub} numberOfLines={2}>{(state.fridge || []).length ? tn((state.fridge || []).length, '{n} thing at home', '{n} things at home') : t('Tick what’s in your kitchen')}</Text>
         </Pressable>
       </View>
       {/* A quiet line that shows the person's settings and opens them (only once they have some). */}
@@ -177,7 +177,7 @@ const s = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   on: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1.5, borderColor: C.leaf, backgroundColor: C.leafSoft },
   onText: { fontFamily: F.semibold, fontSize: 13, color: C.leaf },
-  search: { flex: 1, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 12, fontFamily: F.body, fontSize: 15, color: C.ink },
+  search: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 12, fontFamily: F.body, fontSize: 15, color: C.ink },
   fitbar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   prefLine: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: C.soft },
   prefText: { flex: 1, fontFamily: F.medium, fontSize: 13, color: C.ink },

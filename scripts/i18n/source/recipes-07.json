@@ -185,7 +185,7 @@
   "n": "Sheet-pan chicken shawarma with tahini and herb salad",
   "s": [
    "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Line a large baking tray with parchment.",
-   "Mince the garlic. In a big bowl mix {0} oil, the juice of 1 lemon, the garlic, cumin, paprika, turmeric and {1} salt.",
+   "Mince the garlic. In a big bowl mix {0} oil, the juice of [1 lemon|lemons], the garlic, cumin, paprika, turmeric and {1} salt.",
    "Cut the chicken into strips about 3 cm (1¼ in) wide. Cut the cauliflower into small florets (about 3 cm / 1 in) and the onion into thin wedges (about 1 cm / ½ in thick). Toss everything in the spice mix until well coated.",
    "Spread it all on the tray in one layer with some space between pieces. Roast 25 to 30 minutes, turning once, until the chicken is browned at the edges and cooked through (74°C / 165°F).",
    "Meanwhile, stir the tahini with the juice of the remaining half lemon, a pinch of salt and {0} cold water until smooth and pourable.",
@@ -211,7 +211,7 @@
    "Heat {0} oil in a large frying pan on medium-high heat until it shimmers, about 1 minute. Add the sweet potato, paprika and {1} salt. Cover and cook 8 minutes, stirring every couple of minutes, until almost tender.",
    "Uncover, add the onion, pepper and sausage and cook 6 to 8 minutes more, stirring now and then, until the potatoes are browned and the sausage is golden.",
    "Add the kale and stir 1 to 2 minutes until wilted. Taste and add salt and pepper.",
-   "Make 4 small wells in the hash with a spoon. Divide the last {0} oil between them and crack in an egg. Season the eggs with a pinch of salt and pepper.",
+   "Make [4] small wells in the hash with a spoon. Divide the last {0} oil between them and crack in an egg. Season the eggs with a pinch of salt and pepper.",
    "Turn the heat to low, cover and cook 4 to 6 minutes until the whites are set and the yolks are still soft. Serve straight from the pan."
   ],
   "t": [
@@ -256,7 +256,7 @@
    "Cut the chicken into bite-size pieces (about 2.5 cm / 1 in). Slice the pepper into strips about 1 cm (½ in) wide and trim the green beans and cut them in half.",
    "Pulse the cauliflower in a food processor in short bursts until it looks like rice, or grate it on a box grater.",
    "Heat {0} oil in a deep pan on medium heat until the oil shimmers, about 1 minute. Add the curry paste and stir 1 minute until it smells strong.",
-   "Shake the can and add three-quarters of the coconut milk (keep the rest for another day). Stir until smooth, then add the chicken. Bring to a gentle bubble and simmer 8 minutes.",
+   "Shake the can and add {0} of coconut milk (keep any left over for another day). Stir until smooth, then add the chicken. Bring to a gentle bubble and simmer 8 minutes.",
    "Add the pepper and green beans and simmer 5 minutes more, until the chicken is cooked through and the beans are tender but still bright.",
    "Meanwhile, heat the last {0} oil in a frying pan on medium-high heat for 1 minute. Cook the cauliflower rice with a pinch of salt 4 to 5 minutes, stirring, until tender.",
    "Stir the fish sauce and the juice of half the lime into the curry. Taste: add more fish sauce for salt or lime for sour.",
@@ -301,7 +301,7 @@
  "salmon_pineapple_salsa": {
   "n": "Chili-lime salmon with pineapple salsa and cauliflower rice",
   "s": [
-   "Finely dice the pineapple and red onion (about 1 cm / ½ in and ½ cm / ¼ in) and chop the cilantro. Mix with the juice of 1 lime and a pinch of salt. Set aside.",
+   "Finely dice the pineapple and red onion (about 1 cm / ½ in and ½ cm / ¼ in) and chop the cilantro. Mix with the juice of [1 lime|limes] and a pinch of salt. Set aside.",
    "Pulse the cauliflower in a food processor in short bursts until it looks like rice, or grate it on a box grater.",
    "Pat the salmon dry. Rub it with the chili powder, {0} salt and the zest of the second lime.",
    "Heat {0} oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the salmon skin side down 5 minutes, then flip and cook 2 to 3 minutes more until it flakes easily.",
@@ -323,7 +323,7 @@
   "n": "Burger lettuce wraps with crispy sweet potato wedges",
   "s": [
    "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Cut the sweet potatoes into wedges about 2 cm (¾ in) thick, toss with {0} oil, the paprika and {1} salt and spread on a tray. Roast 25 to 30 minutes, turning once, until crisp at the edges.",
-   "While the wedges roast, mince the garlic and mix it into the beef with {0} salt and a pinch of pepper. Shape into 4 flat patties a little wider than you want, as they shrink.",
+   "While the wedges roast, mince the garlic and mix it into the beef with {0} salt and a pinch of pepper. Shape into [4] flat patties a little wider than you want, as they shrink.",
    "Separate the large lettuce leaves, wash them and pat dry. Thinly slice the tomato, onion, pickles and avocado (about ½ cm / ¼ in).",
    "Heat the last {0} oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the patties 3 to 4 minutes per side without pressing them, until browned and cooked through (71°C / 160°F).",
    "Wrap each patty in 2 or 3 lettuce leaves with mustard, tomato, onion, pickles and avocado. Serve with the sweet potato wedges."
@@ -343,9 +343,9 @@
   "s": [
    "Slice the chicken into thin strips (about ½ cm / ¼ in wide). Toss with the chili powder, cumin, {0} salt and {1} oil.",
    "Slice the peppers and onion into thin strips (about ½ cm / ¼ in wide). Pulse the cauliflower in a food processor until it looks like rice, or grate it. Chop the cilantro.",
-   "Halve the avocado, scoop it into a bowl and mash it with the juice of 1 lime, a pinch of salt and half the cilantro to make the guacamole.",
+   "Halve the avocado, scoop it into a bowl and mash it with the juice of [1 lime|limes], a pinch of salt and half the cilantro to make the guacamole.",
    "Heat a large pan on high heat for 1 to 2 minutes. Cook the chicken 5 to 6 minutes, turning, until browned with no pink inside, or 74°C (165°F). Move to a plate.",
-   "Add {0} oil, then the peppers and onion. Cook 5 to 6 minutes until soft with some charred edges. Add the chicken back and squeeze in half a lime.",
+   "Add {0} oil, then the peppers and onion. Cook 5 to 6 minutes until soft with some charred edges. Add the chicken back and squeeze in [0.5 lime|limes].",
    "In another pan, heat the last {0} oil on medium-high for 1 minute and cook the cauliflower rice 4 to 5 minutes with a pinch of salt. Stir in the rest of the cilantro and lime juice.",
    "Build bowls: cauliflower rice, fajita chicken and veg, guacamole and salsa."
   ],

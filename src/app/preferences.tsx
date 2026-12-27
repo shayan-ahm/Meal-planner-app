@@ -6,7 +6,7 @@ import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AVOID, CUISINES, EQUIPMENT, RECIPES } from '../data/recipes';
 import { analyticsConfigured, track } from '../lib/analytics';
-import { COVERED_BY_DIET, defaultPrefs, fits, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
+import { COVERED_BY_DIET, defaultPrefs, fits, keepTicks, NUTRITION_SLIDERS, nutGet, nutSet, nutText, nutWord } from '../lib/logic';
 import { usePro } from '../lib/premium';
 import { useStore } from '../lib/store';
 import { setWeeklyReminder } from '../lib/weekly';
@@ -78,7 +78,7 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
   const commit = () => {
     const { P: p, hh: n } = latest.current;
     // Meals that were set for the old number of servings follow the new number; ones changed by hand stay.
-    update((st) => ({ ...st, prefs: p, hh: n, plan: n !== st.hh ? st.plan.map((e) => (e.s === st.hh ? { ...e, s: n } : e)) : st.plan }));
+    update((st) => keepTicks(st, { ...st, prefs: p, hh: n, plan: n !== st.hh ? st.plan.map((e) => (e.s === st.hh ? { ...e, s: n } : e)) : st.plan }));
   };
   const first = useRef(true);
   useEffect(() => {

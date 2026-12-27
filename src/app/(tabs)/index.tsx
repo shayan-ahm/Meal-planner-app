@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { fits, info, listModel, recipe, rName, shoppingCount, timeText } from '../../lib/logic';
+import { fits, info, listModel, recipe, rName, shoppingCount, suitsDiet, timeText } from '../../lib/logic';
 import { pickForMe, swapMeal } from '../../lib/pick';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
@@ -190,9 +190,9 @@ export default function MyMeals() {
         {/* Same count and button as when there are no meals yet, so it's clear how many are added. */}
         {plan.length > 0 && !showRenew && pickOpen && (
           <View style={s.renew}>
-            <Text style={s.emptyTitle}>How many more meals?</Text>
+            <Text style={s.emptyTitle}>{t('How many more meals?')}</Text>
             <View style={s.pickRow}>
-              <Button title={`Pick ${pickCount} more for me`} style={{ flex: 1 }} onPress={() => { setPickOpen(false); pick(); }} />
+              <Button title={tn(pickCount, 'Pick {n} more for me', 'Pick {n} more for me')} style={{ flex: 1 }} onPress={() => { setPickOpen(false); pick(); }} />
               <PickCount />
             </View>
           </View>
@@ -246,6 +246,8 @@ export default function MyMeals() {
                 </View>
                 {/* Time and calories, then a clear way straight into cooking. */}
                 <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ ' + t('Cooked') : `${timeText(r.t)}${m ? ` · ${m.kcal} ${t('kcal')}` : ''}`}</Muted>
+                {/* After a change of diet, meals chosen before stay, with a note. */}
+                {!e.cooked && !suitsDiet(r, state.prefs) && <Text style={s.unfit} numberOfLines={2}>{t('Doesn’t fit your diet settings')}</Text>}
                 <View style={s.mid}>
                   <Pressable
                     hitSlop={6}
@@ -262,7 +264,6 @@ export default function MyMeals() {
                 </View>
                 <View style={s.bottom}>
                   <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, v))} />
-                  <View style={{ flex: 1 }} />
                   {!e.cooked && (
                     <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={t('Swap {name} for another meal', { name: rName(r) })} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
                       <Ionicons name="swap-horizontal" size={16} color={C.leaf} />
@@ -320,21 +321,27 @@ function Steps() {
     { key: 'cook', label: t('Cook'), sub: plan.length ? t('{n} of {total} cooked', { n: cooked, total: plan.length }) : t('Step by step'), done: plan.length > 0 && cooked === plan.length, go: () => (next ? router.push(`/cook/${next.r}?s=${next.s}`) : router.navigate('/recipes?cat=all')) },
   ];
   const current = steps.findIndex((x) => !x.done);
+  // The line leading to step k: green once it's reached, none before the first or after the last.
+  const line = (k: number) => ({ backgroundColor: !k || k === steps.length ? 'transparent' : steps[k].done || k === current ? C.leaf : C.line });
   return (
     <View style={s.steps} accessibilityRole="summary">
       {steps.map((x, i) => {
         const now = i === current;
         return (
           <View key={x.key} style={s.stepWrap}>
-            {i > 0 && <View style={[s.stepLine, (x.done || now) && { backgroundColor: C.leaf }]} />}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${x.label}: ${x.sub}${x.done ? ', ' + t('done') : now ? ', ' + t('next step') : ''}`}
               onPress={() => { tap(); track('step_tapped', { step: x.key, done: x.done }); x.go(); }}
               style={({ pressed }) => [s.step, pressed && { opacity: 0.6 }]}
             >
-              <View style={[s.dot, x.done && s.dotDone, now && s.dotNow]}>
-                {x.done ? <Ionicons name="checkmark" size={14} color={C.leafInk} /> : <Text style={[s.dotNum, now && { color: C.leaf }]}>{i + 1}</Text>}
+              {/* The line between two steps is drawn in halves beside each dot, so it also works right to left. */}
+              <View style={s.dotRow}>
+                <View style={[s.stepLine, line(i)]} />
+                <View style={[s.dot, x.done && s.dotDone, now && s.dotNow]}>
+                  {x.done ? <Ionicons name="checkmark" size={14} color={C.leafInk} /> : <Text style={[s.dotNum, now && { color: C.leaf }]}>{i + 1}</Text>}
+                </View>
+                <View style={[s.stepLine, line(i + 1)]} />
               </View>
               <Text style={[s.stepLabel, (x.done || now) && { color: C.ink }]}>{x.label}</Text>
               <Text style={s.stepSub} numberOfLines={1}>{x.sub}</Text>
@@ -392,7 +399,7 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tools: { flexDirection: 'row', gap: 8 },
   tool: { flex: 1, alignItems: 'center', gap: 3, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, ...shadow },
-  toolText: { fontFamily: F.semibold, fontSize: 12, color: C.ink },
+  toolText: { fontFamily: F.semibold, fontSize: 12, textAlign: 'center', color: C.ink },
   undo: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, ...shadow },
   undoText: { flex: 1, fontFamily: F.body, fontSize: 14, color: C.ink },
   undoBtn: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
@@ -400,25 +407,27 @@ const s = StyleSheet.create({
   slot: { flexDirection: 'row', gap: 12, backgroundColor: C.surface, borderRadius: 14, padding: 10, ...shadow },
   body: { flex: 1, gap: 6, justifyContent: 'space-between' },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-  bottom: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
   thumb: { width: 134, height: 134, borderRadius: 11 },
   name: { fontFamily: F.display, fontSize: 16, lineHeight: 20, color: C.ink },
   steps: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 4, ...shadow },
   stepWrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-start' },
-  stepLine: { position: 'absolute', start: '-50%', end: '50%', marginStart: 18, marginEnd: 18, top: 11, height: 2, borderRadius: 1, backgroundColor: C.line },
+  dotRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: 6, marginBottom: 2 },
+  stepLine: { flex: 1, height: 2 },
   step: { flex: 1, alignItems: 'center', gap: 2 },
-  dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
   dotDone: { backgroundColor: C.leaf, borderColor: C.leaf },
   dotNow: { borderColor: C.leaf },
   dotNum: { fontFamily: F.semibold, fontSize: 12, color: C.muted },
   stepLabel: { fontFamily: F.semibold, fontSize: 14, color: C.muted },
   stepSub: { fontFamily: F.body, fontSize: 12, color: C.muted },
+  unfit: { fontFamily: F.medium, fontSize: 13, lineHeight: 17, color: C.warn, marginTop: -4 },
   mid: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   // Solid green and roomy: the main thing to tap on a meal. Soft once it's been cooked.
   cook: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.leaf, borderRadius: 99, paddingVertical: 9, paddingHorizontal: 18, minHeight: 40 },
   cookSoft: { backgroundColor: C.leafSoft },
   cookText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
-  swap: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
+  swap: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6 },
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
   glance: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
