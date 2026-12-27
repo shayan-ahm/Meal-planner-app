@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
-import { info } from '../lib/logic';
+import { info, timeText } from '../lib/logic';
 import { mealRoom, usePro } from '../lib/premium';
 import { actions, inPlan, useStore } from '../lib/store';
 import type { Recipe } from '../lib/types';
@@ -24,7 +24,7 @@ export function RecipeCard({ r, note }: { r: Recipe; note?: ReactNode }) {
         <Photo r={r} style={s.photo} />
         <View style={s.body}>
           <Text style={s.title} numberOfLines={2}>{r.n}</Text>
-          <Text style={s.facts}>{r.t} min{f.macro ? ` · ${f.macro.kcal} kcal` : ''}</Text>
+          <Text style={s.facts}>{timeText(r.t)}{f.macro ? ` · ${f.macro.kcal} kcal` : ''}</Text>
           {stars > 0 && <Text style={s.stars}>{'★'.repeat(stars)}<Text style={{ color: C.line }}>{'★'.repeat(5 - stars)}</Text></Text>}
           {note}
           {!note && tags.length > 0 && <View style={s.tags}>{tags.map((t) => <Tag key={t} label={t} alt={t === 'High protein'} />)}</View>}

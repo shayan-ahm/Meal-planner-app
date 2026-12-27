@@ -2,7 +2,7 @@
 // Later, accounts and sync can be added here without touching the screens.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { defaultPrefs, NUTRITION_SLIDERS, snapTo } from './logic';
+import { defaultPrefs, liveId, NUTRITION_SLIDERS, snapTo } from './logic';
 import type { AppState, PastSet, PlanEntry, Prefs, Recipe } from './types';
 
 const KEY = 'forkcast.state.v1'; // old name kept so saved plans survive the rename
@@ -14,7 +14,7 @@ export const defaults = (): AppState => ({
 function normalize(raw: unknown): AppState {
   const d = defaults();
   if (!raw || typeof raw !== 'object') return d;
-  const s = raw as Partial<AppState>;
+  const s = migrateIds(raw as Partial<AppState>);
   return {
     ...d,
     ...s,
@@ -23,6 +23,7 @@ function normalize(raw: unknown): AppState {
     extras: Array.isArray(s.extras) ? s.extras : [],
     saved: Array.isArray(s.saved) ? s.saved : [],
     past: Array.isArray(s.past) ? s.past : [],
+    recent: Array.isArray(s.recent) ? s.recent : [],
     fridge: Array.isArray(s.fridge) ? s.fridge : [],
     week: s.week && typeof s.week.on === 'boolean' ? s.week : { on: false, n: 4, last: 0 },
     checks: s.checks || {},
@@ -36,7 +37,28 @@ function normalize(raw: unknown): AppState {
   };
 }
 
-/** "No red meat" used to be a diet. It is now just beef and pork in the leave-out list. */
+/** Recipes that were taken out are swapped for their twin in plans, favourites, history and reviews. */
+function migrateIds(s: Partial<AppState>): Partial<AppState> {
+  const plan = (p?: PlanEntry[]) => {
+    if (!Array.isArray(p)) return p;
+    const seen = new Set<string>();
+    return p.map((e) => ({ ...e, r: liveId(e.r) })).filter((e) => !seen.has(e.r) && !!seen.add(e.r));
+  };
+  const reviews = { ...(s.reviews || {}) };
+  for (const k of Object.keys(reviews)) {
+    const n = liveId(k);
+    if (n !== k) { if (!reviews[n]) reviews[n] = reviews[k]; delete reviews[k]; }
+  }
+  return {
+    ...s,
+    plan: plan(s.plan),
+    past: Array.isArray(s.past) ? s.past.map((x: PastSet) => ({ ...x, meals: plan(x.meals) || [] })) : s.past,
+    saved: Array.isArray(s.saved) ? s.saved.map((x) => ({ ...x, plan: plan(x.plan) || [] })) : s.saved,
+    favs: Array.isArray(s.favs) ? [...new Set(s.favs.map(liveId))] : s.favs,
+    reviews,
+  };
+}
+
 /** Old goal chips become the new nutrition limits; keto becomes a diet; Mediterranean is only a cuisine. */
 function migratePrefs(p: Prefs): Prefs {
   // An old daily calorie goal becomes calories per serving; older numbers snap into the slider ranges.
@@ -51,8 +73,7 @@ function migratePrefs(p: Prefs): Prefs {
     if (g.includes('keto')) p.maxCarb = 15;
   }
   if ((p.diet as string) === 'keto') p = { ...p, diet: 'any', maxCarb: 15 };
-  if ((p.diet as string) !== 'flexitarian') return p;
-  return { ...p, diet: 'any', avoid: [...new Set([...p.avoid, 'beef', 'pork'])] };
+  return p;
 }
 
 type Update = (fn: (s: AppState) => AppState) => void;
@@ -104,12 +125,12 @@ export const actions = {
   }),
   /** Counts every meal finished in cook mode, planned or not. */
   countCook: () => (s: AppState): AppState => ({ ...s, cooks: (s.cooks || 0) + 1 }),
-  setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan }),
+  setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan, recent: remember(s, plan) }),
   /** Empties the plan and the ticks on the list, ready for next week. */
   clearPlan: () => (s: AppState): AppState => actions.newSet([])(s),
   /** Starts a fresh set of meals: the old set goes into Past meals, and the list starts over. */
   newSet: (plan: PlanEntry[]) => (s: AppState): AppState => ({
-    ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
+    ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s), recent: remember(s, plan),
   }),
   /**
    * "Plan my week": cooked meals go to Past meals, meals not cooked yet stay, and `plan`
@@ -120,7 +141,7 @@ export const actions = {
     const past = cooked.length ? [{ at: Date.now(), meals: cooked.map((p) => ({ r: p.r, s: p.s, cooked: true })) }, ...(s.past || [])].slice(0, 30) : s.past;
     const changed = plan.length !== s.plan.length || cooked.length > 0;
     return {
-      ...s, plan, past, week: { on: true, n: s.week?.n || 4, last: Date.now() },
+      ...s, plan, past, recent: remember(s, plan), week: { on: true, n: s.week?.n || 4, last: Date.now() },
       ...(changed ? { checks: {}, extras: s.extras.filter((x) => !x.done) } : {}),
     };
   },
@@ -158,6 +179,9 @@ export const actions = {
   },
   deleteSaved: (id: string) => (s: AppState): AppState => ({ ...s, saved: s.saved.filter((x) => x.id !== id) }),
 };
+
+/** Meals seen lately: the new plan, the one it replaces, then earlier ones (40 kept). */
+const remember = (s: AppState, plan: PlanEntry[]) => [...new Set([...plan, ...s.plan].map((e) => e.r).concat(s.recent || []))].slice(0, 40);
 
 /** Past sets, with the current one added on top (most recent 30 kept). */
 function archive(s: AppState): PastSet[] {

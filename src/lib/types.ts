@@ -10,8 +10,8 @@ export type Ingredient = {
   staple: boolean;
 };
 
-/** B = breakfast, L = lunch, D = dinner, S = snack. Used as a tag only. */
-export type MealTag = 'B' | 'L' | 'D' | 'S';
+/** B = breakfast, L = lunch, D = dinner, S = snack, T = dessert (treat). */
+export type MealTag = 'B' | 'L' | 'D' | 'S' | 'T';
 
 export type Recipe = {
   id: string;
@@ -32,7 +32,7 @@ export type PlanEntry = { r: string; s: number; cooked?: boolean };
 
 export type Prefs = {
   units: 'metric' | 'imperial';
-  diet: 'any' | 'pescatarian' | 'vegetarian' | 'vegan';
+  diet: 'any' | 'pescatarian' | 'vegetarian' | 'vegan' | 'flexitarian' | 'paleo';
   avoid: string[];
   eq: string[];
   maxT: number;
@@ -63,7 +63,7 @@ export type PastSet = { at: number; meals: PlanEntry[] };
 
 export type AppState = {
   v: 1;
-  /** people in the household, the default number of servings */
+  /** the default number of servings for each meal */
   hh: number;
   plan: PlanEntry[];
   /** grocery items ticked off */
@@ -75,6 +75,8 @@ export type AppState = {
   saved: SavedPlan[];
   /** earlier sets of meals, newest first */
   past?: PastSet[];
+  /** meals that were on My meals lately, newest first, so "Pick for me" brings something else */
+  recent?: string[];
   /** "Use what I have": ingredient ids the person has at home. */
   fridge?: string[];
   /** "Plan my week": on, how many meals to have, and when it last ran (ms). */

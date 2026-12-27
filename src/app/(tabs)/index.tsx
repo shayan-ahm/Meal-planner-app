@@ -3,12 +3,12 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState as AppLife, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../../lib/analytics';
-import { fits, info, listModel, pickForMe, recipe, shoppingCount, swapMeal } from '../../lib/logic';
+import { fits, info, listModel, pickForMe, recipe, shoppingCount, swapMeal, timeText } from '../../lib/logic';
 import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '../../lib/premium';
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import { weekDue } from '../../lib/weekly';
-import { Button, H2, Heart, Muted, Photo, Stepper, tap } from '../../ui/kit';
+import { Button, H2, Heart, Muted, Photo, Stepper, servingsLabel, tap } from '../../ui/kit';
 import { TopBar } from '../../ui/Screen';
 import { C, F, shadow } from '../../ui/theme';
 
@@ -26,6 +26,9 @@ export default function MyMeals() {
   const [noteFor, setNoteFor] = useState<{ t: string; prefs: typeof state.prefs } | null>(null);
   const note = noteFor && noteFor.prefs === state.prefs ? noteFor.t : '';
   const setNote = (t: string) => setNoteFor(t ? { t, prefs: state.prefs } : null);
+  // "Pick for me" with meals already there: first shows how many it will add.
+  const [pickOpen, setPickOpen] = useState(false);
+  const pickCount = Math.min(state.pickN, mealRoom(state, pro));
   const pick = () => {
     tap();
     // Free plan: only as many as still fit (3 meals at a time). Full? Show what Pro adds.
@@ -58,10 +61,10 @@ export default function MyMeals() {
     setNote('');
     update(actions.setPlan(next));
   };
-  // Small note: how many people the meals are for (servings can differ per meal).
+  // Small note: how many servings each meal makes (can differ per meal).
   const serv = plan.map((e) => e.s);
   const lo = Math.min(...serv), hi = Math.max(...serv);
-  const forPeople = lo === hi ? `For ${lo} ${lo === 1 ? 'person' : 'people'}` : `For ${lo}–${hi} people`;
+  const servings = `${lo === hi ? servingsLabel(lo) : `${lo}–${hi} servings`} per meal`;
   const avg = (k: 'kcal' | 'prot') => Math.round(macros.reduce((a, m) => a + m[k], 0) / Math.max(1, macros.length));
 
   const savePlan = () => {
@@ -152,7 +155,7 @@ export default function MyMeals() {
         <View style={s.head}>
           <View style={{ flex: 1, gap: 2 }}>
             <H2>{plan.length ? `My meals (${plan.length})` : 'My meals'}</H2>
-            {plan.length > 0 && <Text style={s.forPeople}>{forPeople}{macros.length ? ` · about ${avg('kcal')} kcal, ${avg('prot')}g protein each` : ''}</Text>}
+            {plan.length > 0 && <Text style={s.sub}>{servings}{macros.length ? ` · about ${avg('kcal')} kcal, ${avg('prot')}g protein each` : ''}</Text>}
           </View>
         </View>
 
@@ -169,9 +172,20 @@ export default function MyMeals() {
         {plan.length > 0 && !showRenew && (
           <View style={s.tools}>
             <Tool icon="add" label="Add" onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes?cat=all'); }} />
-            <Tool icon="shuffle" label="Pick for me" onPress={pick} />
-            <Tool icon="refresh" label="New set" onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} />
+            <Tool icon="shuffle" label="Pick for me" on={pickOpen} onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) setPickOpen(!pickOpen); }} />
+            <Tool icon="refresh" label="New set" onPress={() => { tap(); setUndo(null); setPickOpen(false); setRenewOpen(true); }} />
             <Tool icon="trash-outline" label="Clear all" onPress={() => renew('clear')} muted />
+          </View>
+        )}
+
+        {/* Same count and button as when there are no meals yet, so it's clear how many are added. */}
+        {plan.length > 0 && !showRenew && pickOpen && (
+          <View style={s.renew}>
+            <Text style={s.emptyTitle}>How many more meals?</Text>
+            <View style={s.pickRow}>
+              <Button title={`Pick ${pickCount} more for me`} style={{ flex: 1 }} onPress={() => { setPickOpen(false); pick(); }} />
+              <PickCount />
+            </View>
           </View>
         )}
 
@@ -197,7 +211,7 @@ export default function MyMeals() {
             <Muted>Add a few meals and we’ll make one grocery list for all of them.</Muted>
             <Button title="Add meals" big onPress={() => router.navigate('/recipes?cat=all')} />
             <View style={s.pickRow}>
-              <Button title={`Pick ${Math.min(state.pickN, mealRoom(state, pro))} for me`} kind="ghost" style={{ flex: 1 }} onPress={pick} />
+              <Button title={`Pick ${pickCount} for me`} kind="ghost" style={{ flex: 1 }} onPress={pick} />
               <PickCount />
             </View>
           </View>
@@ -215,15 +229,15 @@ export default function MyMeals() {
               <View style={s.body}>
                 <View style={s.top}>
                   <Pressable style={{ flex: 1 }} onPress={open}>
-                    <Text style={s.name} numberOfLines={3}>{r.n}</Text>
+                    <Text style={s.name} numberOfLines={2}>{r.n}</Text>
                   </Pressable>
                   <Pressable hitSlop={10} accessibilityLabel={`Remove ${r.n}`} onPress={() => { tap(); track('meal_removed', { recipe: r.id, from: 'my_meals' }); update(actions.removeMeal(r.id)); }}>
                     <Ionicons name="close" size={20} color={C.muted} />
                   </Pressable>
                 </View>
-                {/* Time and calories, with a clear way straight into cooking. */}
+                {/* Time and calories, then a clear way straight into cooking. */}
+                <Muted numberOfLines={1} style={{ marginTop: -4 }}>{e.cooked ? '✓ Cooked' : `${timeText(r.t)}${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                 <View style={s.mid}>
-                  <Muted style={{ flex: 1 }} numberOfLines={1}>{e.cooked ? '✓ Cooked' : `${r.t} min${m ? ` · ${m.kcal} kcal` : ''}`}</Muted>
                   <Pressable
                     hitSlop={6}
                     accessibilityRole="button"
@@ -234,11 +248,12 @@ export default function MyMeals() {
                     <Ionicons name="play" size={16} color={e.cooked ? C.leaf : C.leafInk} />
                     <Text style={[s.cookText, e.cooked && { color: C.leaf }]}>{e.cooked ? 'Cook again' : 'Cook'}</Text>
                   </Pressable>
+                  <View style={{ flex: 1 }} />
+                  <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
                 </View>
                 <View style={s.bottom}>
                   <Stepper value={e.s} label={String(e.s)} compact onChange={(v) => update(actions.setServings(r.id, v))} />
                   <View style={{ flex: 1 }} />
-                  <Heart id={r.id} from="my_meals" size={22} style={{ padding: 4 }} />
                   {!e.cooked && (
                     <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={`Swap ${r.n} for another meal`} onPress={() => swap(r.id)} style={({ pressed }) => [s.swap, pressed && { opacity: 0.6 }]}>
                       <Ionicons name="swap-horizontal" size={16} color={C.leaf} />
@@ -269,9 +284,9 @@ export default function MyMeals() {
 }
 
 /** One of the four equal buttons above the meals. */
-function Tool({ icon, label, onPress, muted }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; muted?: boolean }) {
+function Tool({ icon, label, onPress, muted, on }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; muted?: boolean; on?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [s.tool, pressed && { opacity: 0.7 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [s.tool, on && { backgroundColor: C.leafSoft }, pressed && { opacity: 0.7 }]}>
       <Ionicons name={icon} size={20} color={muted ? C.muted : C.leaf} />
       <Text style={s.toolText}>{label}</Text>
     </Pressable>
@@ -372,10 +387,10 @@ const s = StyleSheet.create({
   undoBtn: { fontFamily: F.semibold, fontSize: 15, color: C.leaf },
   renew: { gap: 10, padding: 14, backgroundColor: C.leafSoft, borderRadius: 14 },
   slot: { flexDirection: 'row', gap: 12, backgroundColor: C.surface, borderRadius: 14, padding: 10, ...shadow },
-  body: { flex: 1, gap: 8, justifyContent: 'space-between' },
+  body: { flex: 1, gap: 6, justifyContent: 'space-between' },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  thumb: { width: 104, height: 104, borderRadius: 10 },
+  thumb: { width: 134, height: 134, borderRadius: 11 },
   name: { fontFamily: F.display, fontSize: 16, lineHeight: 20, color: C.ink },
   steps: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 4, ...shadow },
   stepWrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-start' },
@@ -394,6 +409,6 @@ const s = StyleSheet.create({
   cookText: { fontFamily: F.semibold, fontSize: 16, color: C.leafInk },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
-  forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
+  sub: { fontFamily: F.body, fontSize: 13, color: C.muted },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
 });
