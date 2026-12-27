@@ -16,6 +16,7 @@ import { DietPicker } from '../ui/DietPicker';
 import { Slider } from '../ui/Slider';
 import { C, F, shadow, ls } from '../ui/theme';
 import { LANGS, locale, t, tn, type Lang } from '../i18n';
+import { REVISION } from '../lib/revision';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -239,6 +240,7 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
             </View>
           </Card>
         )}
+        <Text style={s.revision}>{t('Version {n}', { n: REVISION })}</Text>
       </ScrollView>
 
       <View style={[s.bar, { paddingBottom: 12 + insets.bottom }]}>
@@ -316,6 +318,7 @@ const s = StyleSheet.create({
   anyBox: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12 },
   anyText: { fontFamily: F.medium, fontSize: 13, color: C.ink },
   note: { fontFamily: F.body, fontSize: 12, color: C.leaf },
+  revision: { fontFamily: F.body, fontSize: 12, color: C.muted, textAlign: 'center', marginTop: 4 },
   levelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   saved: { fontFamily: F.body, fontSize: 12, color: C.muted, textAlign: 'center', marginTop: -2 },
   count: { fontFamily: F.medium, fontSize: 13, color: C.muted, textAlign: 'center' },
