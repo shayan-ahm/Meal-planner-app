@@ -1,0 +1,645 @@
+{
+ "oats": {
+  "n": "Peanut butter banana overnight oats",
+  "s": [
+   "Get 2 jars or small containers with lids (about {0} / {1} each).",
+   "Add half the oats and half the milk to each jar.",
+   "Add {0} peanut butter to each jar and stir well with a spoon until no dry oats are left.",
+   "Peel the banana and slice it into thin rounds (about ½ cm / ¼ in). Lay the slices on top of the oats.",
+   "Drizzle the honey over the banana.",
+   "Put the lids on and refrigerate overnight, or at least 4 hours, so the oats soften.",
+   "In the morning, stir and eat cold. If it's too thick, stir in a splash of milk."
+  ],
+  "t": [
+   "Get jars ready",
+   "Add oats and milk",
+   "Stir in peanut butter",
+   "Add banana",
+   "Drizzle honey",
+   "Chill overnight",
+   "Stir and enjoy"
+  ],
+  "a": "Creamy oats soaked overnight with peanut butter and banana. Zero morning effort.",
+  "p": "Make 2 or 3 jars at once; they keep 3 days in the fridge."
+ },
+ "scramble": {
+  "n": "Spinach and pepper egg scramble with toast",
+  "s": [
+   "Cut the pepper in half, pull out the seeds and white ribs, then cut it into small cubes (about 1 cm / ½ in).",
+   "Crack the eggs into a bowl, add a pinch of salt and pepper, and beat with a fork until the yellow and white are fully mixed.",
+   "Put a non-stick frying pan on medium heat and add the butter. Wait until it melts and stops foaming.",
+   "Add the pepper and cook for 3 minutes, stirring now and then, until it softens.",
+   "Add the spinach and stir for about 1 minute until it wilts and shrinks.",
+   "Put the bread in the toaster now (2 to 3 minutes). Turn the heat down to low and pour in the eggs.",
+   "Slowly push the eggs around with a spatula. Cook 2 to 3 minutes until soft curds form and they look just a little wet.",
+   "Take the pan off the heat, sprinkle with cheddar, and let it melt for 30 seconds.",
+   "Serve the eggs right away with the toast."
+  ],
+  "t": [
+   "Prep the pepper",
+   "Beat the eggs",
+   "Melt the butter",
+   "Soften the pepper",
+   "Wilt the spinach",
+   "Add the eggs",
+   "Cook soft curds",
+   "Melt the cheese",
+   "Toast and serve"
+  ],
+  "a": "Soft, fluffy eggs with wilted spinach and sweet pepper on crisp toast.",
+  "p": "Take the pan off the heat while the eggs still look a little wet; they finish cooking on their own."
+ },
+ "yogurt": {
+  "n": "Greek yogurt berry crunch bowl",
+  "s": [
+   "Spoon the yogurt into 2 bowls.",
+   "Rinse the berries and pat them dry. Cut any big strawberries in half.",
+   "Scatter the berries over the yogurt.",
+   "Sprinkle the oats on top for crunch.",
+   "Drizzle with honey and eat right away."
+  ],
+  "t": [
+   "Fill the bowls",
+   "Prep the berries",
+   "Add berries",
+   "Add crunch",
+   "Drizzle and serve"
+  ],
+  "a": "Thick Greek yogurt layered with berries and a crunchy topping.",
+  "p": "Add the crunch right before eating so it stays crisp."
+ },
+ "chickpea_salad": {
+  "n": "Chickpea, cucumber and feta salad",
+  "s": [
+   "Open the can of chickpeas, pour them into a sieve, and rinse under cold water. Shake off the water.",
+   "Cut the cucumber into small cubes (about 1 cm / ½ in).",
+   "Cut the tomatoes into small cubes the same size (about 1 cm / ½ in).",
+   "Peel the quarter onion and chop it very finely (about ½ cm / ¼ in).",
+   "Put the chickpeas, cucumber, tomato and onion in a large bowl.",
+   "Cut the lemon in half and squeeze the juice over the salad. Catch any seeds with your hand.",
+   "Add the olive oil, a good pinch of salt and a pinch of pepper. Stir well.",
+   "Crumble the feta over the top and gently stir once more. Taste and add more salt if needed."
+  ],
+  "t": [
+   "Rinse chickpeas",
+   "Dice cucumber",
+   "Dice tomatoes",
+   "Chop the onion",
+   "Combine",
+   "Add lemon",
+   "Dress the salad",
+   "Finish with feta"
+  ],
+  "a": "Crunchy, tangy and fresh. Chickpeas, cucumber and salty feta in a lemony dressing.",
+  "p": "Even better after 20 minutes in the fridge, so it packs well for lunch."
+ },
+ "tuna_wrap": {
+  "n": "Lemony tuna salad wraps",
+  "s": [
+   "Open the tuna cans and press the lid down to squeeze out all the liquid.",
+   "Put the tuna in a bowl. Add the mayo, the lemon juice and a pinch of pepper. Mix with a fork, breaking up big chunks.",
+   "Wash the lettuce leaves and pat them dry with a towel.",
+   "Slice the tomato into thin rounds (about ½ cm / ¼ in).",
+   "Lay a tortilla flat. Put lettuce and tomato in a line down the middle, then add half the tuna.",
+   "Fold the bottom edge up over the filling, fold in both sides, then roll it up tightly. Repeat with the second tortilla.",
+   "Cut each wrap in half at an angle and serve."
+  ],
+  "t": [
+   "Drain the tuna",
+   "Make tuna salad",
+   "Prep the lettuce",
+   "Slice the tomato",
+   "Fill the wraps",
+   "Roll them up",
+   "Cut and serve"
+  ],
+  "a": "A bright, lemony tuna salad rolled up with crisp lettuce.",
+  "p": "Drain the tuna really well so the wraps don't go soggy."
+ },
+ "quesadilla": {
+  "n": "Black bean and pepper quesadillas",
+  "s": [
+   "Drain and rinse the black beans in a sieve.",
+   "Put half the beans in a bowl with the cumin and a pinch of salt. Mash them with a fork into a rough paste. Stir in the rest of the beans whole.",
+   "Cut the pepper into small cubes (about 1 cm / ½ in). Slice the green onion thinly.",
+   "Lay 2 tortillas flat. Spread the bean mix over them, then add pepper, green onion and the cheese.",
+   "Put the other 2 tortillas on top and press down gently.",
+   "Heat half the oil in a large frying pan on medium heat for 1 minute.",
+   "Cook one quesadilla for 2 to 3 minutes until the bottom is golden and crisp.",
+   "Slide a wide spatula under it, put your other hand flat on top, and flip. Cook 2 to 3 minutes more until the cheese has melted.",
+   "Move to a board, wait 1 minute, then cut into 4 wedges. Repeat with the second one, using the rest of the oil."
+  ],
+  "t": [
+   "Rinse the beans",
+   "Mash the beans",
+   "Prep the veggies",
+   "Fill the tortillas",
+   "Close them up",
+   "Heat the pan",
+   "Crisp the first side",
+   "Flip and finish",
+   "Cut and serve"
+  ],
+  "a": "Crispy, cheesy tortillas packed with black beans and peppers.",
+  "p": "Press down with a spatula for an even, golden crust."
+ },
+ "sheet_chicken": {
+  "n": "Sheet-pan lemon chicken, potatoes and broccoli",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Put the rack in the middle.",
+   "Wash the potatoes and cut them into chunks about 3 cm (1 in) big. No need to peel.",
+   "Peel the garlic cloves and chop them finely.",
+   "Put the potatoes and chicken on a large baking tray. Add the oil, garlic, {0} salt and a pinch of pepper. Toss with your hands until everything is coated, then wash your hands.",
+   "Spread everything in a single layer, with space between pieces so they roast and don't steam.",
+   "Roast for 20 minutes.",
+   "Meanwhile, cut the broccoli into small florets (about 3 cm / 1 in).",
+   "Take the tray out (use oven gloves), add the broccoli, toss it in the oil on the tray, and roast 15 minutes more.",
+   "Check the chicken: cut into the thickest piece. It should be white all the way through with clear juices, or 74°C (165°F) on a thermometer.",
+   "Squeeze the lemon over everything and serve."
+  ],
+  "t": [
+   "Heat the oven",
+   "Cut the potatoes",
+   "Chop the garlic",
+   "Season the tray",
+   "Spread it out",
+   "Roast",
+   "Prep the broccoli",
+   "Add the broccoli",
+   "Check the chicken",
+   "Add lemon and serve"
+  ],
+  "a": "Juicy lemon chicken roasted on one pan with crispy potatoes and broccoli.",
+  "p": "Spread everything out in one layer; crowded pans steam instead of roast."
+ },
+ "burrito_bowl": {
+  "n": "Chicken burrito bowls with cilantro-lime rice",
+  "s": [
+   "Rinse the rice in a sieve until the water runs clear. Put it in a pot with {0} water and a pinch of salt.",
+   "Bring to a boil on high heat (about 5 minutes), then turn to low, cover with a lid and cook 15 minutes. Turn off the heat and leave the lid on 5 minutes.",
+   "While the rice cooks, rub the chicken all over with the chili powder and {0} salt.",
+   "Heat half the oil in a frying pan on medium-high heat until it shimmers, about 1 minute.",
+   "Add the chicken and cook 6 minutes without moving it, until the bottom is browned. Flip and cook 5 to 6 minutes more.",
+   "Check it's done: cut the thickest part. No pink inside, or 74°C (165°F). Move to a board and rest 5 minutes, then slice.",
+   "Slice the pepper and onion into thin strips (about ½ cm / ¼ in wide). Add the rest of the oil to the same pan and cook them on medium heat 5 minutes until soft.",
+   "Drain and rinse the beans, then warm them in a small pot or the microwave for 1 to 2 minutes.",
+   "Fluff the rice with a fork. Squeeze in the lime juice, chop the cilantro and stir it in.",
+   "Slice the avocado. Build bowls: rice, beans, chicken, peppers and avocado."
+  ],
+  "t": [
+   "Start the rice",
+   "Cook the rice",
+   "Season the chicken",
+   "Heat the pan",
+   "Sear the chicken",
+   "Check and rest",
+   "Cook peppers and onion",
+   "Warm the beans",
+   "Make cilantro-lime rice",
+   "Build the bowls"
+  ],
+  "a": "Everything you love in a burrito, piled over zesty cilantro-lime rice.",
+  "p": "Warm the beans with a pinch of cumin for extra flavour."
+ },
+ "beef_broccoli": {
+  "n": "Ginger beef and broccoli rice bowls",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Cut the broccoli into small florets (about 3 cm / 1 in). Peel and grate the ginger and garlic.",
+   "Mix the soy sauce and honey in a small cup.",
+   "Heat a large frying pan on medium-high heat for 1 to 2 minutes. Add the beef.",
+   "Break it up with a wooden spoon and cook 5 to 6 minutes until no pink is left and it starts to brown.",
+   "Add the ginger and garlic and stir for 1 minute until it smells fragrant.",
+   "Add the broccoli and {0} water. Cover with a lid and cook 4 minutes until the broccoli is bright green and just tender.",
+   "Pour in the soy-honey sauce and stir for 1 minute until everything is coated.",
+   "Slice the green onion. Serve the beef over rice with green onion on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Prep the veggies",
+   "Mix the sauce",
+   "Heat the pan",
+   "Brown the beef",
+   "Add ginger and garlic",
+   "Steam the broccoli",
+   "Add the sauce",
+   "Serve"
+  ],
+  "a": "Takeout-style beef and broccoli in a glossy ginger sauce. Faster than delivery.",
+  "p": "Slice the beef thin and get the pan very hot so it browns, not boils."
+ },
+ "turkey_chili": {
+  "n": "One-pot turkey chili",
+  "s": [
+   "Chop the onion into small pieces (about 1 cm / ½ in). Cut the pepper into small cubes (about 1 cm / ½ in). Peel and chop the garlic.",
+   "Heat the oil in a large pot on medium-high heat for 1 minute.",
+   "Add the turkey and break it up with a spoon. Cook 6 to 8 minutes until no pink is left.",
+   "Add the onion and pepper and cook 5 minutes, stirring, until soft.",
+   "Add the garlic, chili powder, cumin and {0} salt. Stir for 1 minute.",
+   "Drain and rinse the beans. Add them with the tomatoes and {0} water.",
+   "Bring to a bubble, then turn the heat to low. Simmer 25 minutes with the lid slightly open, stirring every few minutes so it doesn't stick.",
+   "Taste and add more salt if needed. Serve topped with cheddar."
+  ],
+  "t": [
+   "Chop the veggies",
+   "Heat the pot",
+   "Brown the turkey",
+   "Soften the veggies",
+   "Toast the spices",
+   "Add beans and tomatoes",
+   "Simmer",
+   "Season and serve"
+  ],
+  "a": "A hearty, warming chili that tastes like it simmered all day.",
+  "p": "Leftovers are even better the next day and freeze well."
+ },
+ "curry": {
+  "n": "Coconut chickpea curry with spinach",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Chop the onion finely. Peel and grate the garlic and ginger.",
+   "Heat the oil in a large pan on medium heat until the oil shimmers, about 1 minute. Add the onion and cook 5 minutes until soft and see-through.",
+   "Add the garlic, ginger and curry paste. Stir for 1 minute until it smells strong and fragrant.",
+   "Shake the coconut milk can and pour in half of it (save the rest in the fridge) with {0} broth. Drain and rinse the chickpeas and add them with a pinch of salt.",
+   "Bring to a gentle bubble, then lower the heat and simmer 10 minutes, stirring now and then.",
+   "Add the spinach a handful at a time and stir until it wilts.",
+   "Squeeze in the lime juice. Taste and add salt if needed.",
+   "Serve over rice with chopped cilantro on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Prep the aromatics",
+   "Soften the onion",
+   "Fry the curry paste",
+   "Add coconut milk",
+   "Simmer",
+   "Wilt the spinach",
+   "Add lime",
+   "Serve"
+  ],
+  "a": "Rich coconut curry with tender chickpeas and spinach. Cosy and filling.",
+  "p": "Fry the curry paste for a minute before adding liquid to wake up the flavour."
+ },
+ "salmon": {
+  "n": "Garlic butter salmon with peas and rice",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "When the rice has 3 minutes left, scatter the frozen peas on top and put the lid back on. Rest 5 minutes off the heat.",
+   "Pat the salmon dry with paper towel and sprinkle both sides with salt and pepper.",
+   "Peel and finely chop the garlic.",
+   "Heat the oil in a frying pan on medium-high heat until it shimmers, about 1 minute.",
+   "Place the salmon skin side down. Cook 5 minutes without moving it, until the skin is crisp and the fish turns pale most of the way up the side.",
+   "Flip it carefully with a spatula and cook 3 minutes more.",
+   "Turn the heat to low. Add the butter and garlic. When it melts, tilt the pan and spoon the garlic butter over the fish for 1 minute.",
+   "Check it's done: it flakes easily with a fork in the thickest part.",
+   "Serve with the rice and peas, and squeeze lemon over the top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Add the peas",
+   "Season the salmon",
+   "Chop the garlic",
+   "Heat the pan",
+   "Crisp the skin",
+   "Flip",
+   "Baste with garlic butter",
+   "Check the salmon",
+   "Serve"
+  ],
+  "a": "Flaky salmon in garlic butter with sweet peas and fluffy rice.",
+  "p": "Cook skin side down and don't move it until it releases easily."
+ },
+ "tomato_pasta": {
+  "n": "Tomato spinach pasta with parmesan",
+  "s": [
+   "Fill a large pot with water, add {0} salt, and bring to a boil on high heat. It takes about 10 minutes, so start the next steps while it heats.",
+   "While it heats, chop the onion finely and peel and slice the garlic.",
+   "Heat the oil in a large frying pan on medium heat until the oil shimmers, about 1 minute. Add the onion and cook 5 minutes until soft.",
+   "Add the garlic and stir 1 minute.",
+   "Pour in the tomatoes, add {0} salt and simmer 10 minutes, stirring now and then.",
+   "While the sauce simmers, add the pasta to the boiling water and cook for the time on the package (usually 8 to 11 minutes), stirring once or twice so it doesn't stick.",
+   "Before draining, scoop out {0} of the pasta water with a mug. Then drain the pasta.",
+   "Stir the spinach into the sauce until it wilts.",
+   "Add the pasta, half the parmesan and a splash of pasta water. Toss until the sauce coats the pasta.",
+   "Serve with the rest of the parmesan on top."
+  ],
+  "t": [
+   "Boil the water",
+   "Prep onion and garlic",
+   "Soften the onion",
+   "Add the garlic",
+   "Simmer the sauce",
+   "Cook the pasta",
+   "Save pasta water",
+   "Wilt the spinach",
+   "Toss it together",
+   "Serve"
+  ],
+  "a": "A simple weeknight pasta with a silky tomato sauce and plenty of parmesan.",
+  "p": "A splash of pasta water makes the sauce cling to the pasta."
+ },
+ "tofu_stirfry": {
+  "n": "Crispy tofu and pepper stir-fry",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Drain the tofu. Wrap it in a clean towel and put something heavy on top (like a pan) for 10 minutes to press out water. While it presses, slice the peppers into strips about 1 cm (½ in) wide and cut the broccoli into small florets (about 3 cm / 1 in).",
+   "Cut the pressed tofu into 2 cm (¾ in) cubes.",
+   "Peel and grate the garlic and ginger.",
+   "Heat the oil in a large non-stick pan on medium-high heat until it shimmers.",
+   "Add the tofu in one layer. Cook 2 to 3 minutes per side without stirring, until golden on most sides. Move it to a plate.",
+   "Add the peppers and broccoli to the same pan with {0} water. Stir-fry 4 minutes until bright and just tender.",
+   "Add the garlic and ginger and stir 30 seconds.",
+   "Put the tofu back, pour in the soy sauce and toss for 1 minute.",
+   "Serve over rice with sliced green onion."
+  ],
+  "t": [
+   "Cook the rice",
+   "Press the tofu",
+   "Cut tofu and veggies",
+   "Prep ginger and garlic",
+   "Heat the pan",
+   "Crisp the tofu",
+   "Stir-fry the veggies",
+   "Add ginger and garlic",
+   "Toss with soy",
+   "Serve"
+  ],
+  "a": "Golden, crispy tofu tossed with peppers in a savoury glaze.",
+  "p": "Press the tofu between towels for 10 minutes; drier tofu gets crispier."
+ },
+ "sweet_tacos": {
+  "n": "Roasted sweet potato and black bean tacos",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Peel the sweet potato if you like, then cut it into small cubes (about 1.5 cm / ½ in).",
+   "Put the cubes on a baking tray with the oil, cumin, chili powder and {0} salt. Toss and spread out in one layer.",
+   "Roast 25 minutes, turning once halfway, until soft inside and browned at the edges.",
+   "While the sweet potato roasts, drain and rinse the beans. Warm them in a small pot with a squeeze of lime and a pinch of salt for 3 minutes.",
+   "Slice the avocado and chop the cilantro.",
+   "Warm the tortillas in a dry pan for 20 seconds per side, or wrapped in a damp towel in the microwave for 30 seconds.",
+   "Fill each tortilla with sweet potato and beans. Top with avocado, feta, cilantro and a squeeze of lime."
+  ],
+  "t": [
+   "Heat the oven",
+   "Cut the sweet potato",
+   "Season the tray",
+   "Roast",
+   "Warm the beans",
+   "Prep the toppings",
+   "Warm the tortillas",
+   "Fill and serve"
+  ],
+  "a": "Caramelised sweet potato and smoky black beans in warm tortillas.",
+  "p": "Cut the sweet potato small so it roasts quickly and gets crispy edges."
+ },
+ "fried_rice": {
+  "n": "Veggie egg fried rice",
+  "s": [
+   "Best with cold cooked rice. If you only have dry rice, cook it first (about 25 minutes: boil, then cover on low 15 minutes and rest 5), then spread it on a plate to cool for 10 minutes while you do the next steps.",
+   "Peel the carrots and cut them into small cubes (about 1 cm / ½ in). Peel and chop the garlic. Slice the green onion.",
+   "Crack the eggs into a bowl and beat with a fork.",
+   "Heat {0} oil in a large non-stick pan or wok on medium heat until the oil shimmers, about 1 minute. Add the eggs and stir gently until just set, about 1 minute. Move them to a plate.",
+   "Turn the heat to high and add the rest of the oil.",
+   "Add the carrot and garlic and stir-fry 2 minutes.",
+   "Add the rice and peas. Press the rice flat, let it sit 1 minute to crisp, then stir. Repeat for 4 to 5 minutes until hot.",
+   "Add the soy sauce and the eggs, breaking them into pieces. Toss 1 minute.",
+   "Top with green onion and serve."
+  ],
+  "t": [
+   "Get the rice ready",
+   "Prep the veggies",
+   "Beat the eggs",
+   "Scramble the eggs",
+   "Turn up the heat",
+   "Stir-fry veggies",
+   "Crisp the rice",
+   "Add soy and eggs",
+   "Serve"
+  ],
+  "a": "Better-than-takeout fried rice with egg and crunchy veggies.",
+  "p": "Cold, day-old rice fries best. Fresh rice? Spread it on a plate to cool first."
+ },
+ "af_chicken": {
+  "n": "Air fryer paprika chicken thighs and potatoes",
+  "s": [
+   "Wash the potatoes and cut them into 2.5 cm (1 in) chunks.",
+   "Toss the potatoes in a bowl with half the oil and a pinch of salt.",
+   "Air fry the potatoes at 200°C (400°F) for 10 minutes.",
+   "Meanwhile, peel and finely chop the garlic. Rub the chicken with the rest of the oil, the paprika, garlic and {0} salt.",
+   "Shake the basket, push the potatoes to the sides, and lay the chicken in the middle in one layer.",
+   "Air fry 15 to 18 minutes, flipping the chicken and shaking the potatoes halfway.",
+   "Check the chicken: cut into the thickest piece. No pink, clear juices, or 74°C (165°F).",
+   "Squeeze lemon over everything and serve."
+  ],
+  "t": [
+   "Cut the potatoes",
+   "Season the potatoes",
+   "Start the potatoes",
+   "Season the chicken",
+   "Add the chicken",
+   "Air fry",
+   "Check the chicken",
+   "Add lemon and serve"
+  ],
+  "a": "Crispy-skinned paprika chicken and golden potatoes, all in the air fryer.",
+  "p": "Shake the basket halfway so everything browns evenly."
+ },
+ "af_salmon": {
+  "n": "Air fryer honey-soy salmon bites with rice",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Cut the salmon into 2.5 cm (1 in) cubes. Peel off and throw away the skin if it has any.",
+   "In a bowl, mix the soy sauce, honey and garlic (peeled and grated). Add the salmon and stir to coat.",
+   "Cut the broccoli into small florets (about 3 cm / 1 in).",
+   "Put the salmon and broccoli in the air fryer basket in one layer.",
+   "Air fry at 200°C (400°F) for 8 to 10 minutes, shaking halfway, until the salmon is opaque and flakes easily.",
+   "Slice the green onion. Serve the salmon and broccoli over rice with green onion on top."
+  ],
+  "t": [
+   "Cook the rice",
+   "Cube the salmon",
+   "Marinate",
+   "Prep the broccoli",
+   "Fill the basket",
+   "Air fry",
+   "Serve"
+  ],
+  "a": "Sticky honey-soy salmon bites that crisp up in minutes.",
+  "p": "Pat the salmon dry before seasoning for the best glaze."
+ },
+ "shrimp_tacos": {
+  "n": "Garlic-lime shrimp tacos",
+  "s": [
+   "If the shrimp are frozen, thaw them in a bowl of cold water for 10 minutes, then drain and pat dry.",
+   "While they thaw (or straight away if fresh), peel and finely chop the garlic. Cut the lime in half.",
+   "In a bowl, toss the shrimp with garlic, chili powder, {0} salt and the juice of half the lime.",
+   "Thinly slice the lettuce. In another bowl mix it with the mayo and the rest of the lime juice. This is your slaw.",
+   "Heat the oil in a frying pan on medium-high heat until it shimmers, about 1 minute.",
+   "Add the shrimp in one layer. Cook 2 minutes until the bottoms turn pink, flip, and cook 1 to 2 minutes more until pink all over and curled into a C shape.",
+   "Warm the tortillas in a dry pan for 20 seconds per side.",
+   "Slice the avocado. Fill each tortilla with slaw, shrimp and avocado."
+  ],
+  "t": [
+   "Thaw the shrimp",
+   "Prep garlic and lime",
+   "Season the shrimp",
+   "Make the slaw",
+   "Heat the pan",
+   "Cook the shrimp",
+   "Warm the tortillas",
+   "Fill and serve"
+  ],
+  "a": "Juicy garlic-lime shrimp tucked into tortillas. Ready in 20 minutes.",
+  "p": "Shrimp cook fast: pull them off as soon as they turn pink and curl."
+ },
+ "pesto_pasta": {
+  "n": "Pesto chicken pasta with tomatoes",
+  "s": [
+   "Fill a large pot with water, add {0} salt, and bring to a boil. It takes about 10 minutes, so start the next steps while it heats.",
+   "Sprinkle the chicken with salt and pepper on both sides.",
+   "Heat the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chicken 6 minutes without moving it, flip, and cook 5 to 6 minutes more. As soon as the water boils, add the pasta and set a timer for the time on the package (usually 8 to 11 minutes).",
+   "Check it's done: cut the thickest part. No pink, or 74°C (165°F). Rest 5 minutes, then slice.",
+   "When the timer goes off, save {0} pasta water, then drain the pasta.",
+   "While the chicken rests, cut the tomatoes into small pieces (about 1 cm / ½ in).",
+   "Put the hot pasta back in the pot. Add the pesto, spinach, tomatoes and a splash of pasta water. Toss until the spinach wilts.",
+   "Serve topped with the chicken and parmesan."
+  ],
+  "t": [
+   "Boil the water",
+   "Season the chicken",
+   "Sear chicken, start pasta",
+   "Check and slice",
+   "Drain the pasta",
+   "Cut the tomatoes",
+   "Toss with pesto",
+   "Serve"
+  ],
+  "a": "Tender chicken and juicy tomatoes tossed in bright basil pesto.",
+  "p": "Stir the pesto in off the heat to keep it green and fresh."
+ },
+ "steak_bowl": {
+  "n": "Steak and quinoa power bowls",
+  "s": [
+   "Take the steak out of the fridge 20 minutes before cooking so it cooks evenly.",
+   "Rinse the quinoa in a sieve. Put it in a pot with {0} water and a pinch of salt.",
+   "Bring to a boil, then cover and cook on low 15 minutes. Turn off and rest 5 minutes, then fluff with a fork.",
+   "While the quinoa cooks, pat the steak dry with paper towel and season both sides well with salt and pepper.",
+   "Heat {0} oil in a heavy frying pan on high heat until it just starts to smoke, about 2 minutes.",
+   "Lay the steak in and don't move it. Cook 4 minutes until a dark crust forms, flip, and cook 3 to 4 minutes more for medium.",
+   "Move it to a board and rest 5 minutes. Then slice thinly across the lines in the meat.",
+   "Cut the tomato, cucumber and avocado into 2 cm (¾ in) cubes.",
+   "Build bowls with quinoa, veggies and steak. Drizzle with lemon juice and the rest of the oil and add a pinch of salt."
+  ],
+  "t": [
+   "Bring steak to room temp",
+   "Start the quinoa",
+   "Cook the quinoa",
+   "Season the steak",
+   "Heat the pan",
+   "Sear the steak",
+   "Rest and slice",
+   "Prep the veggies",
+   "Build the bowls"
+  ],
+  "a": "Seared steak over quinoa with fresh veggies. Big on protein.",
+  "p": "Rest the steak 5 minutes before slicing so it stays juicy."
+ },
+ "bbq_chicken_af": {
+  "n": "Air fryer BBQ chicken with sweet potato and corn",
+  "s": [
+   "Peel the sweet potato and cut it into 2 cm (¾ in) cubes.",
+   "Toss the cubes with the oil, paprika and a pinch of salt.",
+   "Air fry the sweet potato at 200°C (400°F) for 10 minutes.",
+   "Meanwhile, brush the chicken all over with half the BBQ sauce.",
+   "Shake the basket, push the sweet potato aside, and add the chicken.",
+   "Air fry 15 minutes, flipping the chicken halfway and brushing it with the rest of the sauce.",
+   "Check the chicken: no pink in the thickest part, or 74°C (165°F).",
+   "Warm the corn in the microwave for 2 minutes with a pinch of salt, and serve everything together."
+  ],
+  "t": [
+   "Cut the sweet potato",
+   "Season it",
+   "Start the sweet potato",
+   "Sauce the chicken",
+   "Add the chicken",
+   "Air fry",
+   "Check the chicken",
+   "Warm the corn and serve"
+  ],
+  "a": "Sticky BBQ chicken with sweet potato and corn. Summer cookout vibes, any night.",
+  "p": "Brush on the sauce in the last few minutes so it doesn't burn."
+ },
+ "cod_af": {
+  "n": "Air fryer lemon cod with zucchini and peppers",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Slice the zucchini into half-moons about 1 cm (½ in) thick and the pepper into strips about 1 cm (½ in) wide.",
+   "Toss the veggies with half the oil and a pinch of salt.",
+   "Air fry the veggies at 200°C (400°F) for 6 minutes.",
+   "Pat the cod dry. Peel and finely chop the garlic. Rub the cod with the rest of the oil, the paprika, garlic and a pinch of salt.",
+   "Push the veggies aside and lay the cod in the basket.",
+   "Air fry 8 to 10 minutes until the fish is white all through and flakes easily with a fork.",
+   "Squeeze lemon over everything and serve with the rice."
+  ],
+  "t": [
+   "Cook the rice",
+   "Slice the veggies",
+   "Season the veggies",
+   "Start the veggies",
+   "Season the cod",
+   "Add the cod",
+   "Air fry",
+   "Add lemon and serve"
+  ],
+  "a": "Light, flaky lemon cod with tender zucchini and peppers.",
+  "p": "Cod is done when it flakes easily with a fork."
+ },
+ "caprese_chicken": {
+  "n": "Baked caprese chicken with zucchini",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Slice the zucchini into rounds about 1 cm (½ in) thick. Toss them on a baking tray with the oil and a pinch of salt.",
+   "If the chicken breasts are thick, put them between baking paper and flatten them with a pan to about 2 cm (¾ in) so they cook evenly.",
+   "Season the chicken with salt and pepper and place it on the tray next to the zucchini.",
+   "Spread pesto on top of each piece of chicken.",
+   "Slice the tomatoes and lay them on the chicken, then top with the mozzarella.",
+   "Bake 22 to 25 minutes until the cheese is bubbling.",
+   "Check the chicken: no pink in the middle, or 74°C (165°F). Serve with the zucchini."
+  ],
+  "t": [
+   "Heat the oven",
+   "Prep the zucchini",
+   "Flatten the chicken",
+   "Season the chicken",
+   "Spread the pesto",
+   "Add tomato and mozzarella",
+   "Bake",
+   "Check and serve"
+  ],
+  "a": "Baked chicken topped with melty mozzarella and tomato.",
+  "p": "Pound the chicken to an even thickness so it cooks evenly."
+ },
+ "peanut_noodles": {
+  "n": "Peanut shrimp noodle bowls",
+  "s": [
+   "Put the rice noodles in a bowl of hot water to soak (usually 8 to 10 minutes; check the package). Do the next steps while they soak.",
+   "While they soak, in a bowl, whisk the peanut butter, soy sauce, lime juice and {0} warm water until smooth.",
+   "Peel and grate the carrot. Slice the cucumber into thin sticks (about ½ cm / ¼ in thick). Slice the green onion.",
+   "Pat the shrimp dry and sprinkle with salt.",
+   "Heat the oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the shrimp 2 minutes per side until pink and curled.",
+   "Drain the noodles, rinse them with cold water, then toss with the peanut sauce until coated.",
+   "Divide into bowls and top with shrimp, carrot, cucumber and green onion."
+  ],
+  "t": [
+   "Cook the noodles",
+   "Make peanut sauce",
+   "Prep the veggies",
+   "Season the shrimp",
+   "Cook the shrimp",
+   "Toss the noodles",
+   "Build the bowls"
+  ],
+  "a": "Slurpable noodles in a creamy peanut sauce with juicy shrimp.",
+  "p": "Thin the sauce with a little hot water until it coats a spoon."
+ }
+}

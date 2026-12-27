@@ -10,7 +10,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "app.mealset.mealplanner",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": ["en", "fr", "es", "pt", "de", "fa", "ar"]
       }
     },
     "android": {

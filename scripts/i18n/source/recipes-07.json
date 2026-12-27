@@ -1,0 +1,565 @@
+{
+ "sausage_bean_kale_soup": {
+  "n": "Chicken sausage, white bean and kale soup",
+  "s": [
+   "Chop the onion, carrots and celery (about 1 cm / ½ in) and mince the garlic. Slice the sausages into coins about 1 cm (½ in) thick (if they're raw, squeeze the meat out of the casings in small pieces instead). Strip the kale leaves off the stems and tear them into pieces about 3 cm (1¼ in).",
+   "Heat the oil in a large pot on medium-high for 1 minute. Brown the sausage 4 to 5 minutes, then lift it out onto a plate.",
+   "Add the onion, carrots and celery to the pot with a pinch of salt. Cook 6 minutes until softened.",
+   "Stir in the garlic and Italian seasoning for 1 minute.",
+   "Add the broth and the beans (drained and rinsed). Mash about {0} of the beans against the side of the pot to thicken the soup. Simmer 10 minutes.",
+   "Put the sausage back in with the kale. Simmer 3 to 4 minutes until the kale is tender.",
+   "Squeeze in the lemon, taste and add salt and pepper if needed, and serve topped with parmesan."
+  ],
+  "t": [
+   "Prep everything",
+   "Brown the sausage",
+   "Soften the veg",
+   "Add garlic and herbs",
+   "Add beans and broth",
+   "Add sausage and kale",
+   "Finish and serve"
+  ],
+  "a": "A hearty, high-fibre soup with browned chicken sausage, creamy white beans and kale. Cosy, filling and full of protein.",
+  "p": "Freezes well for up to 3 months. Add the kale fresh when you reheat if you can."
+ },
+ "dense_bean_salad": {
+  "n": "Dense bean salad with feta and sun-dried tomatoes",
+  "s": [
+   "Drain and rinse the chickpeas and beans, then shake them dry.",
+   "Cut the cucumber into small cubes (about 1 cm / ½ in). Thinly slice the red onion. Chop the sun-dried tomatoes, olives and parsley.",
+   "Make the dressing in your biggest bowl: the oil (some of the oil from the sun-dried tomato jar is great here), vinegar, the juice of the lemon, the garlic (peeled and grated), {0} salt and a pinch of pepper.",
+   "Add the red onion to the dressing and let it sit 5 minutes to mellow.",
+   "Add the chickpeas, beans, cucumber, sun-dried tomatoes, olives and parsley and toss well.",
+   "Crumble in the feta, toss gently and let it sit 10 minutes so the beans soak up the dressing."
+  ],
+  "t": [
+   "Rinse the beans",
+   "Chop everything",
+   "Make the dressing",
+   "Mellow the onion",
+   "Toss together",
+   "Add feta and rest"
+  ],
+  "a": "The viral 'dense bean salad': two kinds of beans in a punchy lemon dressing with feta, sun-dried tomatoes and crunchy cucumber. Packed with fibre and plant protein.",
+  "p": "It keeps 3 to 4 days in the fridge and gets better, so make a big batch for lunches."
+ },
+ "chili_crisp_shrimp": {
+  "n": "Chili crisp shrimp with smashed cucumber salad",
+  "s": [
+   "Smash the cucumbers: lay each one on a board and whack it with a rolling pin or the flat of a big knife until it cracks. Tear into bite-size chunks.",
+   "Toss the cucumber with a pinch of salt in a sieve and let it drain 10 minutes while you cook.",
+   "Mince the garlic, slice the green onions and pat the shrimp dry.",
+   "Cook the edamame in boiling water 3 minutes (or microwave), then drain.",
+   "Heat half the sesame oil in a pan on medium-high for 1 minute. Cook the shrimp 1 to 2 minutes a side until pink. Add the garlic and half the soy sauce for the last 30 seconds.",
+   "Shake the cucumber dry and toss it with the rice vinegar, the rest of the soy sauce and sesame oil, and the edamame.",
+   "Pile the cucumber salad on plates, top with the shrimp and spoon over the chili crisp. Finish with green onions."
+  ],
+  "t": [
+   "Smash the cucumbers",
+   "Salt and drain",
+   "Prep the rest",
+   "Cook the edamame",
+   "Cook the shrimp",
+   "Dress the salad",
+   "Top and serve"
+  ],
+  "a": "Juicy garlic shrimp with crunchy, spicy chili crisp over a cool smashed cucumber salad. Light, low carb and loaded with protein.",
+  "p": "Serve with rice or noodles if you want it more filling."
+ },
+ "miso_salmon": {
+  "n": "Miso-glazed salmon with garlic bok choy",
+  "s": [
+   "Heat the oven to 220°C (425°F) and line a tray with baking paper. It takes about 10 to 15 minutes to heat, so do the next steps while it warms up.",
+   "Stir the miso, honey, soy sauce and ginger (peeled and grated) into a smooth glaze.",
+   "Pat the salmon dry, set it skin side down on the tray and spread the glaze over the tops.",
+   "Roast 10 to 12 minutes until it flakes easily. For more colour, switch to the broiler for the last 1 to 2 minutes and watch closely: miso burns fast.",
+   "Meanwhile, halve the bok choy lengthways, rinse out any grit and slice the garlic.",
+   "Heat the sesame oil in a pan on medium-high for 1 minute. Lay the bok choy cut side down for 2 minutes until browned, then add the garlic and {0} water. Cover and steam 2 minutes.",
+   "Serve the salmon on the bok choy, spooning over any pan juices."
+  ],
+  "t": [
+   "Heat the oven",
+   "Make the glaze",
+   "Glaze the salmon",
+   "Roast",
+   "Prep the bok choy",
+   "Cook the bok choy",
+   "Serve"
+  ],
+  "a": "Sweet-savoury miso glaze caramelised on tender salmon, with garlicky bok choy. Rich in omega-3s and naturally low carb.",
+  "p": "Want it heartier? Serve with rice or cauliflower rice."
+ },
+ "gochujang_tofu": {
+  "n": "Crispy gochujang tofu bowls with edamame",
+  "s": [
+   "Start the rice first, since it takes the longest (about 25 minutes): rinse it in a sieve, then put it in a pot with {0} water and a pinch of salt. Bring to a boil on high (about 5 minutes), cover, turn the heat to low and cook 15 minutes. Take it off the heat and leave the lid on 5 minutes. Do the next steps while it cooks.",
+   "Drain the tofu and press it between clean towels for 10 minutes.",
+   "While the tofu presses, peel and mince the garlic and stir it with the gochujang, soy sauce, maple syrup, vinegar and {0} water. Then cut the tofu into 2 cm (¾ in) cubes and toss with the cornstarch and a pinch of salt.",
+   "Heat the oil in a non-stick pan on medium-high until the oil shimmers, about 1 minute. Fry the tofu 8 to 10 minutes, turning, until golden and crunchy on all sides.",
+   "While the tofu fries, cook the edamame in boiling water 3 minutes (or microwave), then drain. Slice the cucumber thinly (about ½ cm / ¼ in) and slice the green onions.",
+   "Turn the heat to low, pour the sauce over the tofu and toss 1 minute until sticky and glossy.",
+   "Serve the tofu over the rice with the edamame and cucumber, topped with green onions."
+  ],
+  "t": [
+   "Cook the rice",
+   "Press the tofu",
+   "Sauce and coat tofu",
+   "Fry the tofu",
+   "Prep the sides",
+   "Glaze the tofu",
+   "Build the bowls"
+  ],
+  "a": "Golden, crunchy tofu in a sticky sweet-spicy Korean gochujang glaze, with edamame and cool cucumber. Fully plant-based and over 30 g of protein.",
+  "p": "The cornstarch coating is what makes the tofu crispy, so don't skip it."
+ },
+ "chicken_salad_wraps": {
+  "n": "Greek yogurt chicken salad lettuce wraps",
+  "s": [
+   "Put the chicken in a small pot, cover with cold water by 2 cm (1 in) and add a big pinch of salt. Bring to a gentle simmer (about 5 minutes) and cook 12 to 15 minutes until cooked through (74°C / 165°F).",
+   "While it cooks, finely chop the celery, green onion and dill.",
+   "Lift the chicken out, let it cool 5 minutes, then shred or chop it.",
+   "In a bowl, stir the yogurt, mustard, the juice of the lemon, {0} salt and a pinch of pepper.",
+   "Add the chicken, celery, green onion and dill and mix well. Cut the avocado into small cubes (about 1 cm / ½ in) and fold it in gently.",
+   "Separate the romaine leaves, rinse and pat dry. Spoon the chicken salad into the leaves and eat them like tacos."
+  ],
+  "t": [
+   "Poach the chicken",
+   "Chop the crunch",
+   "Cool and shred",
+   "Make the dressing",
+   "Mix it all",
+   "Fill the leaves"
+  ],
+  "a": "Creamy, tangy chicken salad made with Greek yogurt instead of mayo, wrapped in crisp lettuce. Over 40 g of protein for a light, fresh lunch.",
+  "p": "Short on time? Use a store-bought rotisserie chicken and it's ready in 10 minutes."
+ },
+ "lentil_sloppy_joes": {
+  "n": "Lentil sloppy joes",
+  "s": [
+   "Finely chop the onion and pepper, mince the garlic and rinse the lentils. Thinly slice the cabbage if it isn't already shredded.",
+   "Heat the oil in a deep pan on medium heat until the oil shimmers, about 1 minute. Cook the onion and pepper 6 minutes until soft.",
+   "Stir in the garlic, tomato paste, paprika and chili powder and cook 1 minute.",
+   "Add the lentils, crushed tomatoes, soy sauce, maple syrup, mustard and {0} ({1}) water. Bring to a bubble (about 3 minutes), then simmer on low 15 to 18 minutes, stirring often, until the lentils are soft and it's thick and saucy. Add a splash of water if it gets too thick.",
+   "Add {0} salt and a pinch of pepper, then taste and add more if needed. It should be tangy and a little sweet.",
+   "Toast the buns cut side down in a dry pan for 1 to 2 minutes until golden.",
+   "Pile the lentil mix onto the buns and top with the cabbage for crunch."
+  ],
+  "t": [
+   "Prep the veg",
+   "Soften onion and pepper",
+   "Add the spices",
+   "Simmer the lentils",
+   "Season",
+   "Toast the buns",
+   "Build and serve"
+  ],
+  "a": "Messy, saucy, tangy sloppy joes made with lentils instead of beef. A plant-based comfort meal that's high in fibre and costs very little.",
+  "p": "Leftover filling is great over rice or baked potatoes, and it freezes well."
+ },
+ "shrimp_cauli_fried_rice": {
+  "n": "Shrimp and cauliflower fried rice",
+  "s": [
+   "Pulse the cauliflower in a food processor in short bursts until it looks like rice, or grate it on the large holes of a box grater. Spread it on a clean towel and pat dry.",
+   "Peel and finely dice the carrots, dice the pepper, mince the garlic, peel and grate the ginger and slice the green onion, keeping the white and green parts apart.",
+   "Pat the shrimp dry and season with a pinch of salt. Heat {0} olive oil in a large pan or wok on high heat for 1 minute and cook the shrimp 1 minute per side until pink. Move to a plate.",
+   "Beat the eggs with a pinch of salt. Add {0} oil to the pan, pour in the eggs and stir gently until just set, about 1 minute. Move them to the plate with the shrimp.",
+   "Add the rest of the olive oil, the carrot, pepper and green onion whites. Stir-fry 3 minutes until just tender. Add the garlic and ginger and stir 30 seconds.",
+   "Add the cauliflower rice, spread it out and let it sit 1 minute to brown, then stir. Repeat for 4 to 5 minutes until hot and tender but not mushy.",
+   "Stir in the fish sauce, sesame oil and the juice of half the lime. Add the shrimp and eggs back, breaking the eggs into pieces, and toss 1 minute.",
+   "Taste and add salt if needed. Serve topped with the green onion greens and lime wedges."
+  ],
+  "t": [
+   "Rice the cauliflower",
+   "Prep the veg",
+   "Sear the shrimp",
+   "Scramble the eggs",
+   "Stir-fry the veg",
+   "Fry the cauliflower rice",
+   "Season and combine",
+   "Serve"
+  ],
+  "a": "All the flavour of takeout shrimp fried rice, made with cauliflower instead of rice. Light, high in protein and grain-free.",
+  "p": "Dry cauliflower rice fries; wet rice steams. Pat it dry and don't crowd the pan."
+ },
+ "sheet_shawarma_chicken": {
+  "n": "Sheet-pan chicken shawarma with tahini and herb salad",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Line a large baking tray with parchment.",
+   "Mince the garlic. In a big bowl mix {0} oil, the juice of 1 lemon, the garlic, cumin, paprika, turmeric and {1} salt.",
+   "Cut the chicken into strips about 3 cm (1¼ in) wide. Cut the cauliflower into small florets (about 3 cm / 1 in) and the onion into thin wedges (about 1 cm / ½ in thick). Toss everything in the spice mix until well coated.",
+   "Spread it all on the tray in one layer with some space between pieces. Roast 25 to 30 minutes, turning once, until the chicken is browned at the edges and cooked through (74°C / 165°F).",
+   "Meanwhile, stir the tahini with the juice of the remaining half lemon, a pinch of salt and {0} cold water until smooth and pourable.",
+   "While it roasts, cut the cucumber and tomatoes into small cubes (about 1 cm / ½ in), chop the parsley and toss with the last tbsp of oil and a pinch of salt.",
+   "Pile the chicken and cauliflower on plates with the salad on the side and drizzle with the tahini sauce."
+  ],
+  "t": [
+   "Heat the oven",
+   "Make the spice mix",
+   "Coat chicken and veg",
+   "Roast",
+   "Make tahini sauce",
+   "Make the herb salad",
+   "Serve"
+  ],
+  "a": "Juicy spiced chicken and caramelised cauliflower roasted on one tray, with a creamy tahini sauce and a fresh herb salad. Street-food flavour, no bread needed.",
+  "p": "Leave space on the tray. Crowded chicken steams instead of getting those crispy, charred edges."
+ },
+ "sweet_potato_hash": {
+  "n": "Sweet potato hash with sausage, kale and eggs",
+  "s": [
+   "Peel the sweet potato and cut it into small cubes (about 1.5 cm / ½ in). Dice the pepper and onion (about 1 cm / ½ in). Slice the sausages into rounds about 1 cm (½ in) thick. Strip the kale from its stems and tear it into bite-size pieces (about 3 cm / 1¼ in).",
+   "Heat {0} oil in a large frying pan on medium-high heat until it shimmers, about 1 minute. Add the sweet potato, paprika and {1} salt. Cover and cook 8 minutes, stirring every couple of minutes, until almost tender.",
+   "Uncover, add the onion, pepper and sausage and cook 6 to 8 minutes more, stirring now and then, until the potatoes are browned and the sausage is golden.",
+   "Add the kale and stir 1 to 2 minutes until wilted. Taste and add salt and pepper.",
+   "Make 4 small wells in the hash with a spoon. Divide the last {0} oil between them and crack in an egg. Season the eggs with a pinch of salt and pepper.",
+   "Turn the heat to low, cover and cook 4 to 6 minutes until the whites are set and the yolks are still soft. Serve straight from the pan."
+  ],
+  "t": [
+   "Prep everything",
+   "Cook the sweet potato",
+   "Brown sausage and veg",
+   "Wilt the kale",
+   "Add the eggs",
+   "Cover and serve"
+  ],
+  "a": "A hearty one-pan breakfast of crispy sweet potatoes, sausage and greens topped with soft eggs. Keeps you full all morning.",
+  "p": "Cover the pan for the first few minutes. The steam softens the sweet potato so it can then crisp up."
+ },
+ "turkey_zoodle_bolognese": {
+  "n": "Turkey bolognese with zucchini noodles",
+  "s": [
+   "Finely chop the onion, carrot and celery (about ½ cm / ¼ in). Mince the garlic.",
+   "Heat {0} oil in a large pot on medium heat until the oil shimmers, about 1 minute. Cook the onion, carrot and celery 8 minutes, stirring now and then, until soft and sweet.",
+   "Turn the heat up to medium-high. Add the turkey and break it up with a spoon. Cook 6 to 8 minutes until no pink is left and it starts to brown.",
+   "Stir in the garlic, tomato paste and Italian seasoning and cook 1 minute. Add the tomatoes, {0} water and {1} salt.",
+   "Simmer on low, partly covered, for 15 to 20 minutes, stirring now and then, until thick and rich.",
+   "Meanwhile, spiralise the zucchini, or cut it into long thin ribbons with a vegetable peeler.",
+   "Heat the last tbsp of oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Toss the zucchini noodles with a pinch of salt for 2 minutes until just warm. Don't overcook or they go soft.",
+   "Tear in most of the basil and taste the sauce for salt. Serve the sauce over the noodles with the rest of the basil."
+  ],
+  "t": [
+   "Chop the veg",
+   "Soften the veg",
+   "Brown the turkey",
+   "Add tomatoes",
+   "Simmer the sauce",
+   "Make zucchini noodles",
+   "Warm the noodles",
+   "Serve"
+  ],
+  "a": "A slow-simmered style meat sauce made with lean turkey and lots of veg, served over zucchini noodles. All the comfort of spaghetti bolognese, much lighter.",
+  "p": "Cook the zucchini noodles for just 2 minutes and serve right away, so they stay crisp and don't water down the sauce."
+ },
+ "green_curry_cauli_rice": {
+  "n": "Thai green curry chicken with cauliflower rice",
+  "s": [
+   "Cut the chicken into bite-size pieces (about 2.5 cm / 1 in). Slice the pepper into strips about 1 cm (½ in) wide and trim the green beans and cut them in half.",
+   "Pulse the cauliflower in a food processor in short bursts until it looks like rice, or grate it on a box grater.",
+   "Heat {0} oil in a deep pan on medium heat until the oil shimmers, about 1 minute. Add the curry paste and stir 1 minute until it smells strong.",
+   "Shake the can and add three-quarters of the coconut milk (keep the rest for another day). Stir until smooth, then add the chicken. Bring to a gentle bubble and simmer 8 minutes.",
+   "Add the pepper and green beans and simmer 5 minutes more, until the chicken is cooked through and the beans are tender but still bright.",
+   "Meanwhile, heat the last {0} oil in a frying pan on medium-high heat for 1 minute. Cook the cauliflower rice with a pinch of salt 4 to 5 minutes, stirring, until tender.",
+   "Stir the fish sauce and the juice of half the lime into the curry. Taste: add more fish sauce for salt or lime for sour.",
+   "Serve the curry over the cauliflower rice with torn basil and lime wedges."
+  ],
+  "t": [
+   "Prep chicken and veg",
+   "Rice the cauliflower",
+   "Fry the curry paste",
+   "Simmer the chicken",
+   "Add the veg",
+   "Cook cauliflower rice",
+   "Balance the flavour",
+   "Serve"
+  ],
+  "a": "Creamy, fragrant green curry with tender chicken and crunchy veg, over cauliflower rice. Restaurant flavour in 30 minutes.",
+  "p": "Fry the curry paste in oil before adding the coconut milk. It wakes up the spices and makes the sauce much richer."
+ },
+ "maple_mustard_pork": {
+  "n": "Maple-mustard pork tenderloin with sweet potatoes and green beans",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Peel the sweet potatoes if you like and cut them into 2.5 cm (1 in) chunks. Toss on a large tray with {0} oil, the paprika and {1} salt. Roast 15 minutes.",
+   "Mince the garlic and mix it with the mustard, maple syrup and a pinch of salt and pepper.",
+   "Pat the pork dry and season with {0} salt. Heat the last tbsp of oil in an oven-safe frying pan on medium-high heat until it shimmers, about 1 minute, and brown the pork on all sides, about 5 minutes in total.",
+   "Brush the pork all over with most of the maple-mustard glaze. Trim the green beans and add them to the sweet potato tray, then put the pork pan in the oven too.",
+   "Roast 12 to 15 minutes, until the pork reaches 63°C (145°F) in the middle and the sweet potatoes are soft and browned.",
+   "Rest the pork 5 minutes, then slice it and brush with the rest of the glaze. Serve with the sweet potatoes and green beans."
+  ],
+  "t": [
+   "Heat the oven",
+   "Roast sweet potatoes",
+   "Make the glaze",
+   "Brown the pork",
+   "Glaze and add beans",
+   "Roast together",
+   "Rest and slice"
+  ],
+  "a": "Tender pork tenderloin with a sticky maple-mustard glaze, roasted with sweet potatoes and green beans. Looks like a Sunday dinner, takes under an hour.",
+  "p": "Pork tenderloin is lean and dries out fast. Take it out at 63°C (145°F); a little pink in the middle is safe and juicy."
+ },
+ "salmon_pineapple_salsa": {
+  "n": "Chili-lime salmon with pineapple salsa and cauliflower rice",
+  "s": [
+   "Finely dice the pineapple and red onion (about 1 cm / ½ in and ½ cm / ¼ in) and chop the cilantro. Mix with the juice of 1 lime and a pinch of salt. Set aside.",
+   "Pulse the cauliflower in a food processor in short bursts until it looks like rice, or grate it on a box grater.",
+   "Pat the salmon dry. Rub it with the chili powder, {0} salt and the zest of the second lime.",
+   "Heat {0} oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the salmon skin side down 5 minutes, then flip and cook 2 to 3 minutes more until it flakes easily.",
+   "At the same time, in another pan, heat the last {0} oil on medium-high for 1 minute and cook the cauliflower rice with a pinch of salt 4 to 5 minutes until tender. Squeeze in the juice of the second lime.",
+   "Cut the avocado into small cubes (about 1 cm / ½ in). Serve the salmon on the cauliflower rice with the pineapple salsa and avocado on top."
+  ],
+  "t": [
+   "Make the salsa",
+   "Rice the cauliflower",
+   "Season the salmon",
+   "Cook the salmon",
+   "Cook cauliflower rice",
+   "Serve"
+  ],
+  "a": "Spicy, smoky salmon with a sweet and tangy pineapple salsa and creamy avocado. Bright, fresh and packed with healthy fats.",
+  "p": "Don't move the salmon for the first 5 minutes. It releases from the pan by itself once the skin is crisp."
+ },
+ "burger_lettuce_wraps": {
+  "n": "Burger lettuce wraps with crispy sweet potato wedges",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Cut the sweet potatoes into wedges about 2 cm (¾ in) thick, toss with {0} oil, the paprika and {1} salt and spread on a tray. Roast 25 to 30 minutes, turning once, until crisp at the edges.",
+   "While the wedges roast, mince the garlic and mix it into the beef with {0} salt and a pinch of pepper. Shape into 4 flat patties a little wider than you want, as they shrink.",
+   "Separate the large lettuce leaves, wash them and pat dry. Thinly slice the tomato, onion, pickles and avocado (about ½ cm / ¼ in).",
+   "Heat the last {0} oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the patties 3 to 4 minutes per side without pressing them, until browned and cooked through (71°C / 160°F).",
+   "Wrap each patty in 2 or 3 lettuce leaves with mustard, tomato, onion, pickles and avocado. Serve with the sweet potato wedges."
+  ],
+  "t": [
+   "Roast the wedges",
+   "Make the patties",
+   "Prep the toppings",
+   "Cook the burgers",
+   "Wrap and serve"
+  ],
+  "a": "Juicy beef burgers wrapped in crisp lettuce with all the toppings, plus crispy sweet potato wedges. Burger night without the bun.",
+  "p": "Press a small dent in the middle of each patty with your thumb. It stops them puffing up into a dome as they cook."
+ },
+ "fajita_cauli_bowl": {
+  "n": "Chicken fajita bowls with cauliflower rice and guacamole",
+  "s": [
+   "Slice the chicken into thin strips (about ½ cm / ¼ in wide). Toss with the chili powder, cumin, {0} salt and {1} oil.",
+   "Slice the peppers and onion into thin strips (about ½ cm / ¼ in wide). Pulse the cauliflower in a food processor until it looks like rice, or grate it. Chop the cilantro.",
+   "Halve the avocado, scoop it into a bowl and mash it with the juice of 1 lime, a pinch of salt and half the cilantro to make the guacamole.",
+   "Heat a large pan on high heat for 1 to 2 minutes. Cook the chicken 5 to 6 minutes, turning, until browned with no pink inside, or 74°C (165°F). Move to a plate.",
+   "Add {0} oil, then the peppers and onion. Cook 5 to 6 minutes until soft with some charred edges. Add the chicken back and squeeze in half a lime.",
+   "In another pan, heat the last {0} oil on medium-high for 1 minute and cook the cauliflower rice 4 to 5 minutes with a pinch of salt. Stir in the rest of the cilantro and lime juice.",
+   "Build bowls: cauliflower rice, fajita chicken and veg, guacamole and salsa."
+  ],
+  "t": [
+   "Season the chicken",
+   "Slice the veg",
+   "Make guacamole",
+   "Cook the chicken",
+   "Char the peppers",
+   "Cook cilantro-lime rice",
+   "Build the bowls"
+  ],
+  "a": "Sizzling fajita chicken and peppers over cilantro-lime cauliflower rice with fresh guacamole and salsa. All the fun of fajitas, no tortillas.",
+  "p": "Get the pan really hot before the peppers go in. Those charred edges are what make fajitas taste like fajitas."
+ },
+ "harissa_chicken_veg": {
+  "n": "Harissa chicken with roasted carrots and eggplant",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Mix the harissa with {0} oil, the juice of half the lemon and {1} salt. Coat the chicken in it and leave it while you prep the veg.",
+   "Peel the carrots and cut them into sticks about 1.5 cm (½ in) thick. Cut the eggplant into 2.5 cm (1 in) cubes and the onion into wedges about 2 cm (¾ in) thick.",
+   "Toss the vegetables on a large tray with {0} oil, the cumin and {1} salt. Spread out and roast 10 minutes.",
+   "Push the veg to the sides, put the chicken in the middle and roast 25 minutes more, until the chicken is cooked through (74°C / 165°F) and the eggplant is soft and golden.",
+   "Squeeze over the rest of the lemon, chop the parsley and scatter it over, and serve."
+  ],
+  "t": [
+   "Heat the oven",
+   "Marinate the chicken",
+   "Prep the veg",
+   "Start the veg",
+   "Roast together",
+   "Finish and serve"
+  ],
+  "a": "Smoky, spicy harissa chicken roasted with sweet carrots and silky eggplant on one tray. Bold North African flavour with almost no washing up.",
+  "p": "Give the eggplant plenty of space and oil. Crowded eggplant turns soggy; spread out it goes golden and creamy."
+ },
+ "bacon_egg_muffins": {
+  "n": "Bacon, spinach and pepper egg muffins",
+  "s": [
+   "Heat the oven to 180°C (350°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Brush 6 cups of a muffin tin with the oil.",
+   "Cook the bacon in a frying pan on medium heat 6 to 8 minutes until crisp. Drain on paper towel and chop it.",
+   "While the bacon cooks, finely chop the spinach, dice the pepper (about 1 cm / ½ in) and slice the green onion. Divide them and the bacon between the muffin cups.",
+   "Beat the eggs with {0} salt and a pinch of pepper. Pour into the cups until each is about three-quarters full.",
+   "Bake 18 to 20 minutes until puffed and just set in the middle.",
+   "Let them cool 5 minutes, then run a knife around the edges to lift them out. Eat warm, or keep in the fridge for up to 4 days."
+  ],
+  "t": [
+   "Heat the oven",
+   "Cook the bacon",
+   "Fill the tin",
+   "Add the eggs",
+   "Bake",
+   "Cool and serve"
+  ],
+  "a": "Grab-and-go egg muffins packed with bacon and veg. Make them once and you have breakfast for days.",
+  "p": "Reheat for 30 seconds in the microwave. They are just as good on day four as on day one."
+ },
+ "med_cod_olives": {
+  "n": "Mediterranean cod with tomatoes, olives and zucchini",
+  "s": [
+   "Slice the red onion and garlic. Chop the tomatoes (about 2 cm / ¾ in), halve the olives and cut the zucchini into half-moons about 1 cm (½ in) thick.",
+   "Heat {0} oil in a large frying pan with a lid on medium heat until it shimmers, about 1 minute. Cook the onion and zucchini 5 minutes until starting to soften.",
+   "Add the garlic and chili flakes and stir 1 minute. Add the tomatoes, olives, {0} salt and {1} water. Simmer 6 to 8 minutes until the tomatoes break down into a chunky sauce.",
+   "Pat the cod dry and season with a pinch of salt and pepper. Nestle it into the sauce and drizzle with the last of the oil.",
+   "Cover and cook on low 6 to 8 minutes, until the fish is white all the way through and flakes easily.",
+   "Squeeze over the lemon, scatter with chopped parsley and serve from the pan."
+  ],
+  "t": [
+   "Prep the veg",
+   "Soften onion and zucchini",
+   "Make the tomato sauce",
+   "Add the cod",
+   "Cover and cook",
+   "Finish and serve"
+  ],
+  "a": "Flaky white fish gently cooked in a garlicky tomato, olive and zucchini sauce. A light, colourful Mediterranean dinner in one pan.",
+  "p": "Keep the heat low once the fish goes in. A gentle simmer keeps cod tender and stops it falling apart."
+ },
+ "ghormeh_sabzi": {
+  "n": "Ghormeh sabzi (Persian herb stew with beef and beans)",
+  "s": [
+   "Chop the onion. Cut the beef into 2.5 cm (1 in) cubes and pat them dry.",
+   "Heat {0} oil in a heavy pot on medium heat until the oil shimmers, about 1 minute. Cook the onion 8 minutes until golden. Add the beef and turmeric and brown 6 minutes, turning.",
+   "Add {0} water and {1} salt. Bring to a boil (about 5 minutes), then cover, turn the heat to low and simmer 60 minutes.",
+   "While the beef simmers, wash and dry the parsley, cilantro and green onions. Chop them very finely, soft stalks included (a food processor does it in 30 seconds with short pulses).",
+   "Heat the rest of the oil in a large frying pan on medium-low heat, about 1 minute. Fry the herbs 12 to 15 minutes, stirring often, until they turn dark green and smell rich. Stir in the fenugreek for the last minute. Don't let them burn.",
+   "Stir the fried herbs into the beef. Pierce each dried lime 2 or 3 times with a knife and add them. Drain and rinse the kidney beans and add them. Cover and simmer 45 minutes more on low heat, stirring now and then. Add {0} water if it gets thick.",
+   "While it simmers, make the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water, {1} butter and {2} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "It's ready when the beef is very tender and the sauce looks rich and glossy. Press the limes against the side of the pot to release their juice (don't eat the limes). Taste and add salt if needed. Serve over the rice."
+  ],
+  "t": [
+   "Prep onion and beef",
+   "Brown the beef",
+   "Simmer the beef",
+   "Chop the herbs",
+   "Fry the herbs",
+   "Add herbs, limes and beans",
+   "Cook the rice",
+   "Finish and serve"
+  ],
+  "a": "Iran's best-loved stew: tender beef and kidney beans in a deep green sauce of slow-fried herbs, with a gentle sourness from dried limes.",
+  "p": "Fry the herbs slowly until dark green; that rich taste is the heart of the stew. It's even better the next day."
+ },
+ "zereshk_polo": {
+  "n": "Zereshk polo ba morgh (barberry rice with saffron chicken)",
+  "s": [
+   "Crush the saffron between your fingers into a cup and add {0} hot water. Let it steep while you cook.",
+   "Slice the onion thinly. Cut each chicken thigh in half.",
+   "Heat the oil in a pot on medium heat until the oil shimmers, about 1 minute. Cook the onion 8 minutes until golden. Add the chicken, turmeric and {0} salt and cook 5 minutes, turning.",
+   "Stir in the tomato paste and cook 1 minute. Add {0} water and {1} of the saffron water. Cover and simmer on low heat 30 minutes, until the chicken is very tender with no pink inside, or 74°C (165°F).",
+   "While the chicken cooks, make the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water, {1} butter and {2} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Soak the barberries in cold water 5 minutes, then drain. Check them for tiny stones. Roughly chop the pistachios.",
+   "Melt the rest of the butter in a small pan on low heat, about 1 minute. Add the barberries and sugar and stir 1 to 2 minutes until they plump up and shine. Take them off the heat before they darken; they burn fast.",
+   "Mix 3 big spoonfuls of the rice with the rest of the saffron water to turn it golden. Serve the white rice topped with the golden rice, barberries and pistachios, with the chicken and its sauce beside it."
+  ],
+  "t": [
+   "Steep the saffron",
+   "Prep onion and chicken",
+   "Brown the chicken",
+   "Simmer the chicken",
+   "Cook the rice",
+   "Soak the barberries",
+   "Glaze the barberries",
+   "Serve"
+  ],
+  "a": "A Persian celebration dish: fluffy saffron rice jewelled with sweet-tart barberries and pistachios, with tender chicken in a golden sauce.",
+  "p": "Barberries burn in seconds: keep the heat low and take them off as soon as they look plump."
+ },
+ "chicken_biryani": {
+  "n": "Chicken biryani",
+  "s": [
+   "Peel and finely grate the garlic and ginger. Cut the chicken into 4 cm (1½ in) pieces. Mix it with the yogurt, garlic, ginger, garam masala, chili powder, turmeric, the juice of the lemon and {0} salt. Marinate at least 15 minutes (or up to a day in the fridge).",
+   "While it marinates, crush the saffron into {0} hot water. Rinse the rice until the water runs clear, then soak it in cold water 20 minutes. Slice the onions thinly. Pick the mint and cilantro leaves and chop them roughly.",
+   "Heat the oil in a heavy pot with a lid on medium heat until the oil shimmers, about 1 minute. Fry the onions 15 minutes, stirring often, until deep golden brown. Lift out half the onions for the top.",
+   "Add the chicken and all its marinade to the pot. Cook 10 minutes on medium heat, stirring, until the sauce thickens and clings. Stir in half the mint and half the cilantro.",
+   "Meanwhile bring a large pot of water to a boil with {0} salt (about 8 minutes). Drain the rice, add it and boil 5 minutes only, until soft outside but still firm in the middle. Drain well.",
+   "Spread the rice over the chicken. Dot with the butter, drizzle the saffron water over and add {0} water. Cover tightly (a sheet of foil under the lid helps) and cook on low heat 20 minutes.",
+   "Turn off the heat and leave it covered 5 minutes. Scatter the rest of the fried onions, the rest of the mint and the rest of the cilantro on top. Check the chicken: no pink inside, or 74°C (165°F). Scoop down to the bottom so everyone gets rice and chicken."
+  ],
+  "t": [
+   "Marinate the chicken",
+   "Soak rice, slice onions",
+   "Fry the onions",
+   "Cook the chicken",
+   "Par-boil the rice",
+   "Layer and steam",
+   "Rest and serve"
+  ],
+  "a": "Fragrant layers of saffron rice and spiced yogurt-marinated chicken, steamed together in one pot and topped with crispy onions and fresh herbs.",
+  "p": "Boil the rice only 5 minutes; it finishes cooking in the steam and stays in separate, fluffy grains."
+ },
+ "jollof_rice": {
+  "n": "Jollof rice with chicken",
+  "s": [
+   "Season the chicken thighs with {0} curry powder, {1} thyme and {2} salt.",
+   "Roughly chop the pepper and half the onion. Peel the garlic and ginger. Blend them with the canned tomatoes and chili flakes until smooth, about 30 seconds.",
+   "Heat {0} oil in a wide pot with a lid on medium-high heat until the oil shimmers, about 1 minute. Brown the chicken 4 minutes per side, then move it to a plate (it finishes cooking later).",
+   "Thinly slice the rest of the onion. Add it to the pot with the rest of the oil and cook 4 minutes on medium heat. Stir in the tomato paste and fry 2 minutes until it darkens.",
+   "Pour in the blended sauce with the rest of the curry powder, the rest of the thyme, the bay leaf and {0} salt. Simmer 10 minutes, stirring often, until thick and glossy and the sauce starts to pull away at the edges.",
+   "Rinse the rice until the water runs clear. Stir it into the sauce with the broth and lay the chicken on top. Bring to a boil (about 3 minutes), then cover tightly, turn the heat to low and cook 25 minutes. Don't stir; a thin crust at the bottom is prized.",
+   "Turn off the heat and leave it covered 5 minutes. Check the chicken: no pink inside, or 74°C (165°F). Remove the bay leaf, fluff the rice and serve."
+  ],
+  "t": [
+   "Season the chicken",
+   "Blend the sauce",
+   "Brown the chicken",
+   "Fry onion and paste",
+   "Cook down the sauce",
+   "Cook rice in the sauce",
+   "Rest and serve"
+  ],
+  "a": "West Africa's famous party rice: smoky, tomato-red and gently spicy, cooked in the sauce with tender chicken on top.",
+  "p": "Cook the sauce down until thick and glossy; that concentrated tomato flavour is what makes great jollof."
+ },
+ "misir_wot": {
+  "n": "Misir wot (Ethiopian spiced red lentils)",
+  "s": [
+   "Start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water and {1} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Finely chop the onions (about 5 mm / ¼ in pieces). Peel and grate the garlic and ginger. Rinse the lentils in a sieve until the water runs clear.",
+   "Cook the onions in a dry pot on medium heat 6 minutes, stirring, until soft and starting to colour. Cooking them without oil first is the Ethiopian way and makes them sweet.",
+   "Add the oil and cook 3 minutes. Stir in the berbere, garlic and ginger and cook 1 minute until fragrant. Add the tomato paste and cook 2 minutes.",
+   "Add the lentils, {0} water and {1} salt. Bring to a boil (about 5 minutes), then simmer on low heat 20 to 25 minutes, stirring now and then, until the lentils are soft and the stew is thick. Add {2} water if it gets too thick.",
+   "Taste and add salt if needed. Serve with the rice (or injera, the Ethiopian flatbread, if you can find it)."
+  ],
+  "t": [
+   "Start the rice",
+   "Prep onions and lentils",
+   "Dry-cook the onions",
+   "Bloom the spices",
+   "Simmer the lentils",
+   "Serve"
+  ],
+  "a": "A rich, warming Ethiopian lentil stew with berbere spice, slow-cooked onions and garlic. Hearty, cheap and fully plant-based.",
+  "p": "Berbere varies in heat. Start with 1 tsp if you're not sure, and add more at the end."
+ },
+ "mujadara": {
+  "n": "Mujadara (lentils and rice with crispy onions)",
+  "s": [
+   "Rinse the lentils, put them in a pot with {0} water and bring to a boil (about 6 minutes). Simmer 15 minutes, until just tender but still holding their shape. Drain.",
+   "While the lentils cook, cut the onions in half and slice them thinly (about 3 mm / ⅛ in). Rinse the rice until the water runs clear.",
+   "Heat {0} oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Add the onions with a pinch of salt and cook 20 to 25 minutes, stirring often, until deep brown and crisp at the edges. Turn the heat down if they darken too fast.",
+   "Meanwhile, in the lentil pot, warm the rest of the oil on medium heat, about 1 minute. Stir in the cumin and rice for 1 minute. Add the lentils, {0} water and {1} salt. Bring to a boil (about 3 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "While it cooks, make the salad: cut the cucumber and tomatoes into 1 cm (½ in) cubes, chop the parsley and toss with the juice of the lemon and a pinch of salt.",
+   "Stir half the onions into the rice and lentils. Serve topped with the rest of the onions, with the salad on the side."
+  ],
+  "t": [
+   "Cook the lentils",
+   "Slice onions, rinse rice",
+   "Crisp the onions",
+   "Cook rice with lentils",
+   "Make the salad",
+   "Serve"
+  ],
+  "a": "A comforting Middle Eastern classic: lentils and cumin rice under a heap of deeply browned, crispy onions, with a fresh lemony salad.",
+  "p": "Be patient with the onions: deep brown is where all the flavour is."
+ }
+}

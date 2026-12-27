@@ -8,7 +8,9 @@ import { PHOTOS } from '../data/photos';
 import { track } from '../lib/analytics';
 import { actions, useStore } from '../lib/store';
 import type { Recipe } from '../lib/types';
-import { C, F } from './theme';
+import { C, F, ls } from './theme';
+import { t, tn } from '../i18n';
+import { rName } from '../lib/logic';
 
 export const tap = () => { Haptics.selectionAsync().catch(() => {}); };
 
@@ -66,11 +68,11 @@ export function Chip({ label, on, onPress, style }: { label: string; on?: boolea
 export function Stepper({ value, label, onChange, min = 1, max = 12, compact }: { value: number; label: string; onChange: (v: number) => void; min?: number; max?: number; compact?: boolean }) {
   return (
     <View style={s.stepper}>
-      <Pressable accessibilityLabel="Fewer" hitSlop={6} style={s.stepBtn} onPress={() => { tap(); onChange(Math.max(min, value - 1)); }}>
+      <Pressable accessibilityLabel={t('Fewer')} hitSlop={6} style={s.stepBtn} onPress={() => { tap(); onChange(Math.max(min, value - 1)); }}>
         <Text style={s.stepSign}>−</Text>
       </Pressable>
       <Text style={[s.stepText, compact && { minWidth: 26 }]}>{label}</Text>
-      <Pressable accessibilityLabel="More" hitSlop={6} style={s.stepBtn} onPress={() => { tap(); onChange(Math.min(max, value + 1)); }}>
+      <Pressable accessibilityLabel={t('More')} hitSlop={6} style={s.stepBtn} onPress={() => { tap(); onChange(Math.min(max, value + 1)); }}>
         <Text style={s.stepSign}>+</Text>
       </Pressable>
     </View>
@@ -82,20 +84,20 @@ export function ChefTip({ text }: { text: string }) {
   if (!text) return null;
   return (
     <View style={s.chefTip}>
-      <Text style={s.chefTipLabel}>Chef’s tip</Text>
+      <Text style={s.chefTipLabel}>{t('Chef’s tip')}</Text>
       <Text style={s.chefTipText}>{text}</Text>
     </View>
   );
 }
 
 export function Tag({ label, alt }: { label: string; alt?: boolean }) {
-  return <Text style={[s.tag, alt && { backgroundColor: '#FFF4D6' }]}>{label}</Text>;
+  return <Text style={[s.tag, alt && { backgroundColor: '#FFF4D6' }]}>{t(label)}</Text>;
 }
 
 export function Photo({ r, style }: { r: Recipe; style: StyleProp<any> }) {
   const src = PHOTOS[r.id];
   if (!src) return <View style={[style, { backgroundColor: r.c || C.leafSoft }]} />;
-  return <Image source={src} style={style} contentFit="cover" transition={150} accessibilityLabel={r.n} />;
+  return <Image source={src} style={style} contentFit="cover" transition={150} accessibilityLabel={rName(r)} />;
 }
 
 /** Favourite toggle used on cards and lists: a heart that fills red. */
@@ -105,7 +107,7 @@ export function Heart({ id, from, size = 20, style, onPhoto }: { id: string; fro
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={on ? 'Remove from favourites' : 'Add to favourites'}
+      accessibilityLabel={t(on ? 'Remove from favourites' : 'Add to favourites')}
       accessibilityState={{ selected: on }}
       hitSlop={8}
       onPress={() => { tap(); track('favourite_toggled', { recipe: id, on: !on, from }); update(actions.toggleFav(id)); }}
@@ -116,19 +118,19 @@ export function Heart({ id, from, size = 20, style, onPhoto }: { id: string; fro
   );
 }
 
-export const servingsLabel = (n: number) => `${n} serving${n === 1 ? '' : 's'}`;
+export const servingsLabel = (n: number) => tn(n, '{n} serving', '{n} servings');
 
 const s = StyleSheet.create({
   chefTip: { backgroundColor: C.leafSoft, borderRadius: 12, padding: 12, gap: 2 },
-  chefTipLabel: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: C.leaf },
+  chefTipLabel: { fontFamily: F.semibold, fontSize: 12, letterSpacing: ls(0.5), textTransform: 'uppercase', color: C.leaf },
   chefTipText: { fontFamily: F.body, fontSize: 15, lineHeight: 21, color: C.ink },
   heartShadow: { textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   body: { fontFamily: F.body, fontSize: 15, lineHeight: 21, color: C.ink },
   muted: { color: C.muted, fontSize: 13, lineHeight: 18 },
-  h1: { fontFamily: F.displayBold, fontSize: 26, color: C.ink, letterSpacing: -0.4 },
+  h1: { fontFamily: F.displayBold, fontSize: 26, color: C.ink, letterSpacing: ls(-0.4) },
   h2: { fontFamily: F.display, fontSize: 20, lineHeight: 25, color: C.ink },
   h3: { fontFamily: F.display, fontSize: 16, lineHeight: 21, color: C.ink },
-  label: { fontFamily: F.semibold, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: C.muted },
+  label: { fontFamily: F.semibold, fontSize: 11, letterSpacing: ls(0.9), textTransform: 'uppercase', color: C.muted },
   btn: { backgroundColor: C.leaf, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   btnGhost: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line },
   btnLink: { backgroundColor: 'transparent', paddingVertical: 8 },

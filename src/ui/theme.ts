@@ -1,3 +1,5 @@
+import { I18nManager } from 'react-native';
+
 // White and fresh green.
 export const C = {
   bg: '#FFFFFF',
@@ -14,13 +16,30 @@ export const C = {
   scrim: 'rgba(10,30,18,0.4)',
 };
 
-export const F = {
-  display: 'BricolageGrotesque_600SemiBold',
-  displayBold: 'BricolageGrotesque_800ExtraBold',
-  body: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-};
+/**
+ * Right to left (Farsi, Arabic) is set before the app starts, so the fonts can follow it:
+ * Vazirmatn has Persian and Arabic letters (and Latin); the usual fonts don't.
+ */
+export const RTL = I18nManager.isRTL;
+
+export const F = RTL
+  ? {
+    display: 'Vazirmatn_600SemiBold',
+    displayBold: 'Vazirmatn_800ExtraBold',
+    body: 'Vazirmatn_400Regular',
+    medium: 'Vazirmatn_500Medium',
+    semibold: 'Vazirmatn_600SemiBold',
+  }
+  : {
+    display: 'BricolageGrotesque_600SemiBold',
+    displayBold: 'BricolageGrotesque_800ExtraBold',
+    body: 'Inter_400Regular',
+    medium: 'Inter_500Medium',
+    semibold: 'Inter_600SemiBold',
+  };
+
+/** Letter spacing pulls Persian and Arabic letters apart, so it's off in those. */
+export const ls = (n: number) => (RTL ? 0 : n);
 
 export const shadow = {
   shadowColor: '#14201A',

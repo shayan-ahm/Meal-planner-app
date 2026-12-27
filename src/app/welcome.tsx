@@ -9,7 +9,8 @@ import { track } from '../lib/analytics';
 import { useStore } from '../lib/store';
 import { Button, tap } from '../ui/kit';
 import Preferences from './preferences';
-import { C, F } from '../ui/theme';
+import { C, F, ls } from '../ui/theme';
+import { t } from '../i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 const STEPS: { icon: IconName; title: string; text: string; hint: string }[] = [
@@ -37,7 +38,7 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { state, update } = useStore();
   const [first] = useState(!state.intro);
-  const steps = STEPS;
+  const steps = STEPS.map((x) => ({ ...x, title: t(x.title), text: t(x.text), hint: t(x.hint) }));
   const [i, setI] = useState(0);
   const st = steps[i];
   const last = i === steps.length - 1;
@@ -54,7 +55,7 @@ export default function Welcome() {
         <View style={[s.top, { paddingHorizontal: 20, paddingBottom: 4 }]}>
           <Text style={s.brand}>Meal<Text style={{ color: C.leaf }}>set</Text></Text>
           <Pressable hitSlop={12} accessibilityRole="button" onPress={() => { tap(); done(); }}>
-            <Text style={s.skipBig}>Skip</Text>
+            <Text style={s.skipBig}>{t('Skip')}</Text>
           </Pressable>
         </View>
         <Preferences welcome={{ onDone: done }} />
@@ -68,13 +69,13 @@ export default function Welcome() {
         <Text style={s.brand}>Meal<Text style={{ color: C.leaf }}>set</Text></Text>
         {!last && (
           <Pressable hitSlop={12} accessibilityRole="button" onPress={done}>
-            <Text style={s.skip}>Skip</Text>
+            <Text style={s.skip}>{t('Skip')}</Text>
           </Pressable>
         )}
       </View>
 
       <View style={s.center}>
-        <Text style={s.kicker}>Step {i + 1} of {steps.length}</Text>
+        <Text style={s.kicker}>{t('Step {n} of {total}', { n: i + 1, total: steps.length })}</Text>
         <View style={s.badge}><Ionicons name={st.icon} size={56} color={C.leaf} /></View>
         <Text style={s.title}>{st.title}</Text>
         <Text style={s.text}>{st.text}</Text>
@@ -84,7 +85,7 @@ export default function Welcome() {
       {/* The full sequence, so it's clear where this step fits. */}
       <View style={s.flow}>
         {steps.map((x, k) => (
-          <Pressable key={x.title} style={s.flowItem} onPress={() => { tap(); setI(k); }} accessibilityLabel={`Step ${k + 1}: ${x.title}`}>
+          <Pressable key={x.title} style={s.flowItem} onPress={() => { tap(); setI(k); }} accessibilityLabel={`${t('Step {n}', { n: k + 1 })}: ${x.title}`}>
             <View style={[s.flowDot, k <= i && s.flowDotOn]}>
               <Text style={[s.flowNum, k <= i && { color: C.leafInk }]}>{k + 1}</Text>
             </View>
@@ -94,8 +95,8 @@ export default function Welcome() {
       </View>
 
       <View style={s.nav}>
-        {i > 0 && <Button title="Back" kind="ghost" big style={{ flex: 1 }} onPress={() => setI(i - 1)} />}
-        <Button title={last ? 'Got it' : 'Next'} big style={{ flex: 2 }} onPress={() => (last ? done() : setI(i + 1))} />
+        {i > 0 && <Button title={t('Back')} kind="ghost" big style={{ flex: 1 }} onPress={() => setI(i - 1)} />}
+        <Button title={t(last ? 'Got it' : 'Next')} big style={{ flex: 2 }} onPress={() => (last ? done() : setI(i + 1))} />
       </View>
     </View>
   );
@@ -104,11 +105,11 @@ export default function Welcome() {
 const s = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 20 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { fontFamily: F.displayBold, fontSize: 28, color: C.ink, letterSpacing: -0.4 },
+  brand: { fontFamily: F.displayBold, fontSize: 28, color: C.ink, letterSpacing: ls(-0.4) },
   skipBig: { fontFamily: F.semibold, fontSize: 17, color: C.leaf },
   skip: { fontFamily: F.semibold, fontSize: 15, color: C.muted },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 8 },
-  kicker: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: C.leaf },
+  kicker: { fontFamily: F.semibold, fontSize: 12, letterSpacing: ls(1), textTransform: 'uppercase', color: C.leaf },
   badge: { width: 120, height: 120, borderRadius: 60, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center', marginVertical: 8 },
   title: { fontFamily: F.displayBold, fontSize: 28, color: C.ink, textAlign: 'center' },
   text: { fontFamily: F.body, fontSize: 17, lineHeight: 25, color: C.ink, textAlign: 'center' },

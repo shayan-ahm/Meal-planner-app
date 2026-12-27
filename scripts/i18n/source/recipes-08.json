@@ -1,0 +1,529 @@
+{
+ "chicken_adobo": {
+  "n": "Chicken adobo",
+  "s": [
+   "Start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water and {1} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Peel and smash the garlic with the flat of a knife. Pat the chicken dry.",
+   "Heat the oil in a deep frying pan on medium-high heat until the oil shimmers, about 1 minute. Brown the chicken 4 minutes per side. Add the garlic for the last minute.",
+   "Add the soy sauce, vinegar, bay leaves, brown sugar, {0} cracked black pepper and {1} water. Let it bubble 2 minutes without stirring so the vinegar mellows, then cover and simmer on low heat 20 minutes, turning the chicken once.",
+   "Uncover, turn the heat to medium and simmer 5 to 8 minutes, until the sauce is glossy and reduced by half. Check the chicken: no pink inside, or 74°C (165°F).",
+   "Slice the green onions. Remove the bay leaves. Serve the chicken over the rice with the sauce spooned over, topped with the green onions."
+  ],
+  "t": [
+   "Start the rice",
+   "Prep garlic and chicken",
+   "Brown the chicken",
+   "Braise in adobo",
+   "Reduce the sauce",
+   "Serve"
+  ],
+  "a": "The Philippines' national dish: chicken braised in soy, vinegar, garlic and bay until tender and glossy. Tangy, savoury and very easy.",
+  "p": "Don't stir for the first 2 minutes after adding the vinegar; this softens its sharp edge."
+ },
+ "jerk_chicken": {
+  "n": "Jerk chicken with rice and peas",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Make the jerk paste: roughly chop half the green onions. Blend them with the peeled garlic and ginger, allspice, half the thyme, chili flakes, soy sauce, brown sugar, oil, the juice of the lime and {0} salt until smooth, about 30 seconds. Rub it all over the chicken and leave 15 minutes (or overnight in the fridge).",
+   "Meanwhile start the rice and peas (about 25 minutes): rinse the rice. Drain and rinse the kidney beans. Put both in a pot with the coconut milk, {0} water, the rest of the thyme and {1} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 18 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Lay the chicken on a lined baking tray and roast 22 to 25 minutes, until charred at the edges with no pink inside, or 74°C (165°F).",
+   "For extra char, broil (grill) 2 to 3 minutes at the end, watching closely.",
+   "Slice the rest of the green onions. Serve the chicken with the rice and peas, sprinkled with the green onions."
+  ],
+  "t": [
+   "Heat the oven",
+   "Make jerk paste",
+   "Start rice and peas",
+   "Roast the chicken",
+   "Char it",
+   "Serve"
+  ],
+  "a": "Jamaica's smoky, spicy, allspice-scented chicken with coconut rice and kidney beans (in Jamaica, the beans are called peas).",
+  "p": "Marinate overnight if you can: the flavour goes much deeper."
+ },
+ "bibimbap": {
+  "n": "Bibimbap (Korean rice bowl with beef and vegetables)",
+  "s": [
+   "Start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water and {1} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Peel and grate the garlic. Mix half the garlic with the soy sauce, brown sugar and {0} of the sesame oil. Set this sauce aside for the meat.",
+   "Cut the carrot and zucchini into thin matchsticks about 5 cm (2 in) long.",
+   "Bring a pot of water to a boil (about 6 minutes). Blanch the bean sprouts 1 minute and the spinach 30 seconds, then drain. Squeeze the spinach dry. Toss the sprouts and spinach each with {0} sesame oil and a pinch of salt.",
+   "Heat the olive oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the carrot 2 minutes, then the zucchini 2 minutes, each with a pinch of salt, and set aside. In the same pan, brown the beef 5 minutes, breaking it up. Add the sauce from step 2 and the rest of the garlic and cook 1 minute until glossy.",
+   "Fry the eggs in the pan 2 to 3 minutes, until the whites are set and the yolks still runny.",
+   "Mix the gochujang, rice vinegar, the rest of the sesame oil and {0} water for the sauce.",
+   "Fill bowls with rice, arrange the vegetables and beef in sections on top and add an egg. Drizzle with sauce and mix everything together at the table."
+  ],
+  "t": [
+   "Start the rice",
+   "Make the beef sauce",
+   "Cut the veg",
+   "Blanch sprouts and spinach",
+   "Cook veg and beef",
+   "Fry the eggs",
+   "Make gochujang sauce",
+   "Build and mix"
+  ],
+  "a": "Korea's famous mixed rice bowl: savoury beef, colourful vegetables and a runny egg, all stirred together with sweet-spicy gochujang sauce.",
+  "p": "Mix it all up before eating; the egg yolk and sauce coat every grain."
+ },
+ "mapo_tofu": {
+  "n": "Mapo tofu",
+  "s": [
+   "Start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water and {1} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Cut the tofu into 2 cm (¾ in) cubes. Peel and finely chop the garlic and ginger. Slice the green onions. Mix the cornstarch with {0} water.",
+   "Bring a pot of water with {0} salt to a gentle simmer (about 6 minutes). Slide in the tofu and keep it just below a boil 3 minutes; this firms it so it doesn't break. Drain gently.",
+   "Heat the oil in a wok or frying pan on medium-high heat until the oil shimmers, about 1 minute. Brown the pork 4 minutes, breaking it up, until crisp.",
+   "Turn the heat to medium. Add the chili bean paste and cook 1 minute until the oil turns red. Add the garlic, ginger and chili flakes and cook 30 seconds.",
+   "Add the broth and soy sauce and bring to a simmer, about 1 minute. Slide in the tofu and simmer 4 minutes, nudging it gently instead of stirring.",
+   "Stir the cornstarch mix, pour it in and simmer 1 minute until glossy. Top with the green onions and serve over the rice."
+  ],
+  "t": [
+   "Start the rice",
+   "Prep tofu and aromatics",
+   "Firm up the tofu",
+   "Crisp the pork",
+   "Fry the chili paste",
+   "Simmer the tofu",
+   "Thicken and serve"
+  ],
+  "a": "Sichuan's famous silky tofu in a fiery, savoury sauce with a little crispy pork. Big flavour, ready in 30 minutes.",
+  "p": "For a vegan version, swap the pork for 4 oz (115 g) chopped mushrooms and use vegetable broth."
+ },
+ "pad_kra_pao": {
+  "n": "Thai basil chicken (pad kra pao) with fried egg",
+  "s": [
+   "Start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water and {1} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Finely chop the chicken into 5 mm (¼ in) pieces (or pulse it briefly in a food processor). Trim the green beans and cut them into 2 cm (¾ in) pieces. Peel and finely chop the garlic. Mix the oyster sauce, soy sauce, fish sauce, brown sugar and {0} water.",
+   "Heat {0} oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Fry the eggs 2 to 3 minutes, spooning hot oil over them, until the edges are crispy and the yolks runny. Move to a plate.",
+   "Add the rest of the oil to the pan on high heat, about 30 seconds. Stir-fry the garlic and chili flakes 20 seconds, then add the chicken and cook 4 minutes, breaking it up, until no pink is left.",
+   "Add the green beans and cook 2 minutes. Pour in the sauce and cook 1 minute until it coats everything.",
+   "Turn off the heat and stir in the basil leaves until just wilted, about 20 seconds. Serve over the rice with a fried egg on top."
+  ],
+  "t": [
+   "Start the rice",
+   "Prep everything",
+   "Fry crispy eggs",
+   "Stir-fry the chicken",
+   "Add beans and sauce",
+   "Add basil and serve"
+  ],
+  "a": "Thailand's favourite street-food lunch: spicy, garlicky minced chicken with basil over rice, crowned with a crispy fried egg.",
+  "p": "Use Thai holy basil if you can find it; regular basil works well too."
+ },
+ "lomo_saltado": {
+  "n": "Lomo saltado (Peruvian steak stir-fry with fries)",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut the potatoes into fries about 1 cm (½ in) thick. Toss with {0} oil and {1} salt and spread on a lined baking tray. Bake 30 to 35 minutes, turning once, until golden and crisp.",
+   "Start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water and {1} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "While they cook, cut the steak into strips 1 cm (½ in) thick and 5 cm (2 in) long and toss with the cumin and {0} salt. Cut the red onion into thick wedges and each tomato into 8 wedges. Peel and chop the garlic. Chop the cilantro.",
+   "When the fries have 5 minutes left, heat {0} oil in a large frying pan or wok on high heat until just smoking, about 2 minutes. Sear the steak in one layer 2 minutes without moving it, turn and cook 1 minute. Move to a plate.",
+   "Add the rest of the oil, the onion and garlic and stir-fry 2 minutes. Add the tomatoes and cook 1 minute, just until they soften at the edges.",
+   "Return the steak, add the soy sauce and vinegar and toss 30 seconds. Turn off the heat and fold in the fries and cilantro. Serve right away with the rice."
+  ],
+  "t": [
+   "Heat the oven",
+   "Bake the fries",
+   "Start the rice",
+   "Prep steak and veg",
+   "Sear the steak",
+   "Stir-fry onion and tomato",
+   "Toss it all together"
+  ],
+  "a": "Peru's beloved steak stir-fry, where Chinese wok cooking meets Andean potatoes: juicy beef, onions and tomatoes in a soy-vinegar sauce with crispy fries and rice.",
+  "p": "Get the pan very hot and don't crowd it, so the steak sears instead of steaming."
+ },
+ "oyakodon": {
+  "n": "Oyakodon (Japanese chicken and egg rice bowl)",
+  "s": [
+   "Start the rice (about 25 minutes): rinse it until the water runs clear, then put it in a pot with {0} water and {1} salt. Bring to a boil (about 5 minutes), cover, turn the heat to low and cook 15 minutes, then leave it off the heat with the lid on 5 minutes.",
+   "Cut the chicken into 2.5 cm (1 in) pieces. Slice the onion thinly. Slice the green onions. Beat the eggs lightly with a fork, about 10 strokes, so streaks of white remain.",
+   "In a frying pan, bring the broth, soy sauce and brown sugar to a simmer on medium heat, about 2 minutes. Add the onion and cook 3 minutes until soft.",
+   "Add the chicken in one layer, cover and simmer 6 to 7 minutes, turning once, until no pink is left inside, or 74°C (165°F).",
+   "Pour the eggs over in a circle. Cover and cook 1 minute on low heat, until just set but still soft and glossy. Turn off the heat.",
+   "Fill bowls with rice and slide the chicken and egg on top with the sauce. Sprinkle with the green onions."
+  ],
+  "t": [
+   "Start the rice",
+   "Prep chicken and egg",
+   "Simmer the onion",
+   "Cook the chicken",
+   "Add the eggs",
+   "Serve on rice"
+  ],
+  "a": "Japanese comfort in a bowl: tender chicken and soft, silky egg simmered in a sweet-savoury sauce over rice.",
+  "p": "Pull it off the heat while the egg still looks a little wet; it should be soft and creamy."
+ },
+ "lamb_tagine": {
+  "n": "Moroccan lamb tagine with apricots",
+  "s": [
+   "Cut the lamb into 3 cm (1¼ in) cubes and season with {0} salt. Chop the onion. Peel and grate the garlic and ginger.",
+   "Heat the oil in a heavy pot on medium-high heat until the oil shimmers, about 1 minute. Brown the lamb in two batches, 4 minutes each, turning, so it browns instead of steaming. Move to a plate.",
+   "Turn the heat to medium. Cook the onion 5 minutes. Add the garlic, ginger, cumin, cinnamon and turmeric and stir 1 minute until fragrant.",
+   "Return the lamb with the canned tomatoes and broth. Bring to a boil (about 3 minutes), then cover, turn the heat to low and simmer 75 minutes.",
+   "Add the apricots and honey and simmer uncovered 20 minutes more, until the lamb is very tender and the sauce has thickened.",
+   "In the last 10 minutes, make the couscous: bring {0} water and {1} salt to a boil (about 3 minutes). Stir in the couscous, cover, turn off the heat and leave 5 minutes. Fluff with a fork.",
+   "Chop the cilantro. Taste the tagine and add salt if needed. Serve over the couscous with the cilantro on top."
+  ],
+  "t": [
+   "Prep lamb and aromatics",
+   "Brown the lamb",
+   "Cook onion and spices",
+   "Slow simmer",
+   "Add the apricots",
+   "Make the couscous",
+   "Serve"
+  ],
+  "a": "Meltingly tender lamb slow-cooked with warm spices, tomatoes and sweet apricots, served over fluffy couscous. A weekend classic.",
+  "p": "Gluten-free? Serve it with rice or quinoa instead of couscous."
+ },
+ "eggplant_parm": {
+  "n": "Eggplant parmesan",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Line a baking tray with parchment and brush it with {0} oil.",
+   "Cut the eggplant into rounds 1 cm (½ in) thick. Set out three plates: the flour mixed with {0} salt, the egg beaten with {1} water, and the breadcrumbs mixed with half the parmesan.",
+   "Dip each round in the flour, then the egg, then the crumbs, pressing so they stick. Lay them on the tray and drizzle with {0} oil.",
+   "Bake 20 minutes, turning once halfway, until golden and soft in the middle. Turn the oven down to 200°C (400°F).",
+   "Spread a third of the marinara in a small baking dish, about 20 x 20 cm (8 x 8 in). Layer half the eggplant, another third of the sauce, half the mozzarella (torn into pieces) and half the basil. Repeat with the rest of the eggplant, sauce and mozzarella, then the rest of the parmesan.",
+   "Bake 15 to 20 minutes until bubbling and the cheese is golden in spots. Rest 5 minutes so it holds together.",
+   "While it rests, tear the romaine and toss it with the rest of the oil, the vinegar and a pinch of salt. Serve the eggplant topped with the rest of the basil, with the salad."
+  ],
+  "t": [
+   "Heat the oven",
+   "Slice and set up",
+   "Crumb the eggplant",
+   "Bake until golden",
+   "Layer it up",
+   "Bake and rest",
+   "Toss salad and serve"
+  ],
+  "a": "The Italian-American favourite: crispy oven-baked eggplant layered with marinara, melting mozzarella and parmesan. No deep frying needed.",
+  "p": "Let it rest 5 minutes before cutting so the layers stay neat."
+ },
+ "chicken_tinga": {
+  "n": "Chicken tinga tacos",
+  "s": [
+   "Put the chicken in a pot, cover it with water by 2 cm (1 in), add {0} salt and bring to a boil (about 6 minutes). Simmer on low heat 12 to 15 minutes until no pink is left inside, or 74°C (165°F). Keep {1} of the cooking water.",
+   "While it cooks, slice the onion thinly. Peel the garlic. Blend the garlic with the canned tomatoes, chipotle, cumin and {0} salt until smooth, about 30 seconds.",
+   "Shred the chicken with two forks.",
+   "Heat the oil in a frying pan on medium heat until the oil shimmers, about 1 minute. Cook the onion 5 minutes until soft. Pour in the sauce and the saved cooking water and simmer 5 minutes. Add the chicken and simmer 5 minutes more, until the sauce clings. Taste and add salt if needed.",
+   "Slice the avocado. Cut the lime in half: squeeze one half over the cabbage and toss, and cut the other half into wedges. Chop the cilantro.",
+   "Warm the tortillas in a dry pan, 30 seconds per side, and keep them wrapped in a clean towel.",
+   "Fill the tortillas with the tinga, cabbage, avocado, a spoonful of sour cream and cilantro. Serve with the lime wedges."
+  ],
+  "t": [
+   "Poach the chicken",
+   "Blend the sauce",
+   "Shred the chicken",
+   "Simmer the tinga",
+   "Prep the toppings",
+   "Warm the tortillas",
+   "Build the tacos"
+  ],
+  "a": "Smoky chipotle-tomato shredded chicken from Puebla, piled into warm corn tortillas with crunchy cabbage, avocado and lime.",
+  "p": "Chipotles are hot: use 1 pepper plus some of its sauce for medium heat, more if you like it spicy."
+ },
+ "nicoise_salad": {
+  "n": "Niçoise salad with tuna and eggs",
+  "s": [
+   "Cut the potatoes into 2.5 cm (1 in) pieces. Put them in a pot of cold water with {0} salt and bring to a boil (about 8 minutes). Cook 10 minutes until a knife slides in.",
+   "Meanwhile trim the green beans. Add them to the potatoes for the last 3 minutes. Lift everything out with a slotted spoon into a bowl of cold water, then drain.",
+   "Lower the eggs into the same boiling water and cook 8 minutes. Cool them in cold water, then peel and cut into quarters.",
+   "Whisk the oil, vinegar, mustard and a pinch of salt and pepper for the dressing. Toss the warm potatoes with {0} of the dressing.",
+   "Thinly slice the red onion. Cut the tomato into wedges. Tear the romaine. Drain the tuna.",
+   "Arrange the romaine, potatoes, green beans, tomato, onion, olives, tuna and eggs on plates. Drizzle with the rest of the dressing."
+  ],
+  "t": [
+   "Boil the potatoes",
+   "Add the green beans",
+   "Boil the eggs",
+   "Make the dressing",
+   "Prep the rest",
+   "Arrange and dress"
+  ],
+  "a": "The classic salad from Nice: tuna, jammy eggs, potatoes, green beans and olives with a sharp mustard dressing. A full meal on a plate.",
+  "p": "Dress the potatoes while they're warm; they soak up the flavour."
+ },
+ "summer_rolls": {
+  "n": "Shrimp summer rolls with peanut sauce",
+  "s": [
+   "Bring a pot of water to a boil (about 6 minutes). Cook the shrimp 2 minutes until pink and curled, then lift them into cold water. In the same water, cook the rice noodles following the package (usually 3 to 4 minutes), drain and rinse under cold water.",
+   "Cut the shrimp in half lengthwise. Cut the carrot and cucumber into thin matchsticks about 8 cm (3 in) long. Tear the romaine into strips. Pick the mint leaves.",
+   "For the sauce, whisk the peanut butter, soy sauce, honey, the juice of the lime and {0} warm water until smooth.",
+   "Fill a wide bowl with warm water. Dip one rice paper 10 to 15 seconds until just soft, and lay it on a damp board.",
+   "Lay 3 shrimp halves, pink side down, in a row across the middle. Top with an eighth of the noodles, romaine, carrot, cucumber and mint. Fold the sides in, then roll up tightly from the bottom. Repeat with the rest of the rice paper.",
+   "Serve right away with the peanut sauce for dipping. Covered with a damp towel, they keep 2 hours."
+  ],
+  "t": [
+   "Cook shrimp and noodles",
+   "Prep the fillings",
+   "Make peanut sauce",
+   "Soften a wrapper",
+   "Fill and roll",
+   "Serve"
+  ],
+  "a": "Fresh Vietnamese-style rolls packed with shrimp, crunchy vegetables, herbs and noodles, dipped in a creamy peanut sauce.",
+  "p": "Don't over-soak the rice paper; it keeps softening on the board."
+ },
+ "fattoush_chicken": {
+  "n": "Fattoush salad with sumac chicken",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Tear the pita into 3 cm (1¼ in) pieces, toss with {0} oil and a pinch of salt and bake 8 to 10 minutes until crisp.",
+   "Season the chicken with {0} of the sumac and {1} salt.",
+   "Heat {0} oil in a frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the chicken 5 to 6 minutes per side until no pink is left inside, or 74°C (165°F). Rest 5 minutes, then slice.",
+   "While it cooks, cut the tomatoes and cucumber into 2 cm (¾ in) pieces, thinly slice the red onion and chop the romaine. Pick the parsley and mint leaves and chop them roughly.",
+   "Whisk the rest of the oil with the juice of the lemon, the rest of the sumac and {0} salt.",
+   "Just before eating, toss the vegetables, herbs and pita chips with the dressing so the pita stays crunchy. Top with the chicken."
+  ],
+  "t": [
+   "Crisp the pita",
+   "Season the chicken",
+   "Cook the chicken",
+   "Chop the salad",
+   "Make the dressing",
+   "Toss and serve"
+  ],
+  "a": "A crunchy Lebanese bread salad with tomatoes, cucumber and herbs in a tangy sumac-lemon dressing, topped with juicy chicken.",
+  "p": "Sumac gives a lemony tang; find it in the spice aisle or a Middle Eastern shop."
+ },
+ "lemongrass_bun": {
+  "n": "Vietnamese lemongrass chicken noodle bowls",
+  "s": [
+   "Trim the lemongrass, peel off the tough outer layer and finely chop the pale bottom 10 cm (4 in). Peel and grate the garlic. Mix them with {0} fish sauce, {1} brown sugar, the oil and a pinch of pepper. Toss the chicken in it and leave 15 minutes (or overnight in the fridge).",
+   "Meanwhile make the dipping sauce: stir the rest of the brown sugar into {0} warm water until dissolved, then add the rest of the fish sauce, the juice of the lime, the rice vinegar and the chili flakes.",
+   "Bring a pot of water to a boil (about 6 minutes) and cook the rice noodles following the package (usually 4 to 5 minutes). Drain and rinse under cold water.",
+   "Cut the carrot and cucumber into thin matchsticks. Shred the romaine. Pick the mint leaves. Roughly chop the peanuts.",
+   "Heat a frying pan or grill pan on medium-high heat until hot, about 2 minutes. Cook the chicken 5 to 6 minutes per side until charred at the edges and no pink inside, or 74°C (165°F). Rest 3 minutes, then slice.",
+   "Fill bowls with the romaine, noodles, carrot, cucumber and mint. Top with the chicken and peanuts and pour the dipping sauce over."
+  ],
+  "t": [
+   "Marinate the chicken",
+   "Make the dipping sauce",
+   "Cook the noodles",
+   "Prep the veg",
+   "Grill the chicken",
+   "Build the bowls"
+  ],
+  "a": "Bún gà nướng: chargrilled lemongrass chicken over cool rice noodles, crunchy vegetables and herbs, with a sweet-sour lime dressing.",
+  "p": "The dressing should taste sweet, sour and salty all at once; adjust with lime or sugar."
+ },
+ "french_toast": {
+  "n": "French toast with berries and maple",
+  "s": [
+   "Whisk the eggs, milk, cinnamon, vanilla and a pinch of salt in a wide, shallow dish.",
+   "Melt {0} butter in a frying pan on medium heat until it foams, about 1 minute.",
+   "Soak 2 slices of bread in the egg mixture 15 seconds per side, so they're soaked through but not falling apart.",
+   "Cook 2 to 3 minutes per side until deep golden. Keep warm on a plate. Repeat with the rest of the butter and bread.",
+   "Serve topped with the berries and maple syrup."
+  ],
+  "t": [
+   "Whisk the custard",
+   "Heat the butter",
+   "Soak the bread",
+   "Fry until golden",
+   "Top and serve"
+  ],
+  "a": "Golden, custardy French toast with cinnamon and vanilla, topped with fresh berries and maple syrup.",
+  "p": "Day-old bread soaks up the egg without going soggy."
+ },
+ "menemen": {
+  "n": "Menemen (Turkish eggs with tomatoes and peppers)",
+  "s": [
+   "Finely chop the onion. Cut the pepper into 1 cm (½ in) pieces. Grate the tomatoes on the large holes of a box grater and throw away the skins (or chop them finely).",
+   "Heat the butter and oil in a frying pan on medium heat until the butter foams, about 1 minute. Cook the onion and pepper 5 minutes until soft.",
+   "Add the tomatoes, chili flakes and {0} salt. Simmer 6 to 8 minutes until thick and most of the liquid has gone.",
+   "Toast the bread while it simmers.",
+   "Crack in the eggs and stir gently 1 to 2 minutes, just until softly set with streaks of yolk. Take the pan off the heat; they keep cooking.",
+   "Crumble the feta on top and serve straight from the pan with the toast."
+  ],
+  "t": [
+   "Prep the veg",
+   "Soften onion and pepper",
+   "Cook the tomatoes",
+   "Toast the bread",
+   "Add the eggs",
+   "Serve"
+  ],
+  "a": "Turkey's favourite breakfast: soft scrambled eggs in a sweet, peppery tomato sauce, scooped up with toast.",
+  "p": "Stop stirring while the eggs are still soft and a little runny; that's how menemen should be."
+ },
+ "chilaquiles": {
+  "n": "Chilaquiles rojos with fried eggs",
+  "s": [
+   "Heat the oven to 200°C (400°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Cut each tortilla into 6 wedges. Toss with {0} oil and {1} salt and spread on a baking tray. Bake 12 to 15 minutes, turning once, until crisp and golden.",
+   "While they bake, thinly slice the red onion, slice the avocado and chop the cilantro.",
+   "Warm the salsa with {0} water in a large frying pan on medium heat until it bubbles, about 3 minutes.",
+   "In another pan, heat the rest of the oil on medium heat until the oil shimmers, about 1 minute. Fry the eggs 3 minutes, until the whites are set.",
+   "Turn off the heat under the salsa and toss in the chips until coated. Serve right away (they soften fast), topped with the eggs, feta, sour cream, onion, avocado and cilantro."
+  ],
+  "t": [
+   "Heat the oven",
+   "Bake the chips",
+   "Prep the toppings",
+   "Warm the salsa",
+   "Fry the eggs",
+   "Toss and serve"
+  ],
+  "a": "Mexico's favourite breakfast: crispy tortilla chips tossed in warm red salsa, topped with fried eggs, cheese, avocado and cream.",
+  "p": "Eat them straight away, while the chips still have a little crunch."
+ },
+ "ham_cheese_omelette": {
+  "n": "Ham and cheese omelette with peppers",
+  "s": [
+   "Cut the ham and pepper into 1 cm (½ in) pieces. Slice the green onions. Beat the eggs with a pinch of salt and pepper.",
+   "Melt {0} butter in a non-stick frying pan on medium heat, about 1 minute. Cook the ham and pepper 3 minutes until the pepper softens. Move to a plate.",
+   "Melt {0} butter in the pan on medium-low heat, about 1 minute. Pour in half the eggs, stir gently 30 seconds, then leave them 1 to 2 minutes until almost set on top.",
+   "Scatter half the filling, half the cheddar and half the green onions over one side. Fold over and cook 30 seconds more. Slide onto a plate.",
+   "Repeat with the rest of the butter, eggs, filling, cheddar and green onions."
+  ],
+  "t": [
+   "Prep and beat eggs",
+   "Cook the filling",
+   "Start the omelette",
+   "Fill and fold",
+   "Make the second one"
+  ],
+  "a": "A fluffy diner-style omelette filled with ham, sweet pepper and melted cheddar. High protein and low carb.",
+  "p": "Medium-low heat keeps the omelette soft and yellow instead of brown and rubbery."
+ },
+ "chicken_congee": {
+  "n": "Chicken and ginger congee (rice porridge)",
+  "s": [
+   "Rinse the rice. Peel the ginger. Cut half of it into 3 thin slices and the other half into fine matchsticks.",
+   "Put the rice, ginger slices, whole chicken thighs, broth, {0} water and {1} salt in a pot. Bring to a boil (about 8 minutes).",
+   "Turn the heat to low, partly cover and simmer 20 minutes. Lift out the chicken (it should have no pink inside, or 74°C / 165°F) and set it aside.",
+   "Keep simmering the rice 25 to 30 minutes more, stirring every 5 minutes so it doesn't stick, until thick and creamy like porridge. Add {0} water if it gets too thick.",
+   "While it simmers, shred the chicken with two forks. Slice the green onions.",
+   "Stir the chicken back in. Taste and add salt if needed. Serve topped with the ginger matchsticks, green onions, soy sauce and sesame oil."
+  ],
+  "t": [
+   "Prep rice and ginger",
+   "Bring it to a boil",
+   "Simmer and lift out chicken",
+   "Cook until creamy",
+   "Shred the chicken",
+   "Top and serve"
+  ],
+  "a": "A soothing Chinese rice porridge, gently cooked with ginger and chicken. Loved for breakfast, and when you need comfort.",
+  "p": "Make a big pot: it keeps 3 days in the fridge. Loosen it with water when reheating."
+ },
+ "baked_oats": {
+  "n": "Blueberry banana baked oats",
+  "s": [
+   "Heat the oven to 190°C (375°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Grease a small baking dish, about 15 x 20 cm (6 x 8 in).",
+   "Mash the banana in a bowl with a fork until smooth. Stir in the almond milk, chia, maple syrup and vanilla and leave 5 minutes so the chia thickens.",
+   "Stir in the oats, cinnamon, baking powder and a pinch of salt. Fold in half the berries, then pour into the dish.",
+   "Scatter the rest of the berries on top. Bake 25 to 30 minutes until golden and set in the middle.",
+   "Cool 5 minutes. Eat warm, or keep it in the fridge up to 4 days and reheat 1 minute in the microwave."
+  ],
+  "t": [
+   "Heat the oven",
+   "Mix the wet",
+   "Mix and pour",
+   "Top and bake",
+   "Cool and serve"
+  ],
+  "a": "A soft, cake-like oat bake with banana and juicy blueberries. Plant-based, naturally sweet and great for meal prep.",
+  "p": "Use frozen blueberries straight from the freezer; no need to thaw."
+ },
+ "sholeh_zard": {
+  "n": "Sholeh zard (Persian saffron rice pudding)",
+  "s": [
+   "Rinse the rice until the water runs clear, then soak it in cold water 20 minutes. Crush the saffron into {0} hot water and let it steep.",
+   "Drain the rice and put it in a pot with {0} water. Bring to a boil (about 6 minutes), then simmer on low heat 25 minutes, stirring now and then, until the grains are very soft and breaking up.",
+   "Stir in the sugar until dissolved. Simmer 10 minutes more, stirring often, until it's thick like loose porridge.",
+   "Stir in the saffron water and rosewater and cook 5 minutes more. It thickens as it cools, so stop while it still pours slowly.",
+   "Chop the pistachios. Pour the pudding into 2 small bowls and leave to cool 10 minutes.",
+   "Decorate with lines of cinnamon and the pistachios. Eat warm, or chill 1 hour."
+  ],
+  "t": [
+   "Soak rice, steep saffron",
+   "Simmer the rice",
+   "Add the sugar",
+   "Add saffron and rosewater",
+   "Pour into bowls",
+   "Decorate and serve"
+  ],
+  "a": "Golden saffron rice pudding scented with rosewater, made for Nowruz, Ramadan and celebrations across Iran. Plant-based too.",
+  "p": "Stir often in the last 10 minutes; the sugar makes it stick easily."
+ },
+ "apple_crumble": {
+  "n": "Apple crumble",
+  "s": [
+   "Heat the oven to 190°C (375°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up.",
+   "Peel and core the apples and cut them into 2 cm (¾ in) pieces. Toss with the juice of the lemon, {0} brown sugar and the cinnamon. Spread in a small baking dish, about 15 x 20 cm (6 x 8 in).",
+   "Cut the cold butter into small cubes. Rub it into the flour with your fingertips until it looks like coarse sand, about 2 minutes. Stir in the oats, the rest of the sugar and a pinch of salt.",
+   "Scatter the crumble over the apples without pressing it down.",
+   "Bake 30 to 35 minutes until golden on top and bubbling at the edges. Cool 5 minutes and serve with the yogurt."
+  ],
+  "t": [
+   "Heat the oven",
+   "Prep the apples",
+   "Rub in the crumble",
+   "Top the apples",
+   "Bake and serve"
+  ],
+  "a": "Soft cinnamon apples under a buttery, crunchy oat crumble. The ultimate cosy dessert, served with creamy yogurt.",
+  "p": "Use firm apples like Granny Smith or Honeycrisp so they hold their shape."
+ },
+ "lava_cakes": {
+  "n": "Molten chocolate lava cakes for two",
+  "s": [
+   "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Grease 2 ramekins (about {0} / {1} each) with {2} of the butter and dust them with the cocoa powder, tapping out the extra.",
+   "Chop the chocolate. Melt it with the rest of the butter in the microwave in 20-second bursts, stirring each time, until smooth (about 1 minute in all).",
+   "Whisk 1 egg plus 1 yolk with the sugar and a pinch of salt 2 minutes until pale and thick. (Keep the spare white for an omelette.)",
+   "Fold the chocolate into the eggs, then fold in the flour until no streaks are left. Divide between the ramekins.",
+   "Bake 12 to 13 minutes, until the edges are set but the middle still wobbles.",
+   "Rest 1 minute, run a knife around the edge and turn out onto plates. Serve right away with the berries."
+  ],
+  "t": [
+   "Heat oven, prep ramekins",
+   "Melt the chocolate",
+   "Whisk eggs and sugar",
+   "Fold together",
+   "Bake",
+   "Turn out and serve"
+  ],
+  "a": "Rich little chocolate cakes with a warm, gooey melted centre. Restaurant-style dessert in 30 minutes.",
+  "p": "Don't overbake: take them out while the centre still wobbles, or you'll lose the molten middle."
+ },
+ "tiramisu": {
+  "n": "Tiramisu cups",
+  "s": [
+   "Dissolve the instant coffee in {0} hot water and let it cool, about 5 minutes.",
+   "Whisk the cream, mascarpone, sugar and vanilla with a whisk or mixer 2 to 3 minutes until thick and holding soft peaks. Don't overbeat or it turns grainy.",
+   "Break the ladyfingers in half. Dip each piece in the coffee for 1 second per side (any longer and they go soggy).",
+   "Put a quarter of the ladyfingers in each of 2 glasses and top each with a quarter of the whipped filling. Repeat with the rest of the ladyfingers and filling.",
+   "Cover and chill at least 4 hours, or overnight, so it sets and the flavours blend.",
+   "Just before serving, dust with the cocoa powder through a small sieve."
+  ],
+  "t": [
+   "Make the coffee",
+   "Whip the cream",
+   "Dip the ladyfingers",
+   "Layer the cups",
+   "Chill",
+   "Dust with cocoa"
+  ],
+  "a": "Italy's famous pick-me-up: coffee-soaked ladyfingers and silky mascarpone cream, dusted with cocoa. Made in glasses, with no raw eggs and no baking.",
+  "p": "Make it the night before; it's even better after a long chill."
+ },
+ "choc_avocado_mousse": {
+  "n": "Chocolate avocado mousse",
+  "s": [
+   "Halve the avocados, remove the pits and scoop the flesh into a blender or food processor.",
+   "Add the cocoa powder, maple syrup, almond milk, vanilla and a pinch of salt. Blend 1 to 2 minutes, scraping down the sides, until completely smooth with no green flecks.",
+   "Spoon into 2 small bowls.",
+   "Eat right away, or chill 30 minutes for a firmer mousse. Top with the berries."
+  ],
+  "t": [
+   "Scoop the avocados",
+   "Blend until silky",
+   "Spoon into bowls",
+   "Chill and top"
+  ],
+  "a": "Rich, silky chocolate mousse made from avocado. Nobody guesses! Plant-based, dairy-free and paleo-friendly.",
+  "p": "Use really ripe avocados (they give when pressed) for the smoothest mousse."
+ }
+}

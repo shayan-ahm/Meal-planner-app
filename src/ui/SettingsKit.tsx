@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tap } from './kit';
-import { C, F, shadow } from './theme';
+import { C, F, shadow, ls } from './theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -49,7 +49,7 @@ const s = StyleSheet.create({
   icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontFamily: F.display, fontSize: 18, lineHeight: 22, color: C.ink },
   hint: { fontFamily: F.body, fontSize: 13, lineHeight: 18, color: C.muted, marginTop: 1 },
-  sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted, marginBottom: -4 },
+  sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: ls(0.6), textTransform: 'uppercase', color: C.muted, marginBottom: -4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   seg: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 10, padding: 2, borderWidth: 1, borderColor: C.line },
   segItem: { flex: 1, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center' },

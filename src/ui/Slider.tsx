@@ -1,15 +1,16 @@
 // A simple drag slider with steps. Uses plain touch handlers, so it needs no native module.
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
-import { C } from './theme';
+import { C, RTL } from './theme';
 
 export function Slider({ value, min, max, step, onChange, disabled, label }: {
   value: number; min: number; max: number; step: number; onChange: (v: number) => void; disabled?: boolean; label: string; // disabled only dims it: touching it still sets a value
 }) {
   const [w, setW] = useState(0);
   const start = useRef({ loc: 0, page: 0 });
+  // Right to left, the slider fills from the right, so touches count from there.
   const toValue = (x: number) => {
-    const f = w ? Math.min(1, Math.max(0, x / w)) : 0;
+    const f = w ? Math.min(1, Math.max(0, (RTL ? w - x : x) / w)) : 0;
     return Math.round((min + f * (max - min)) / step) * step;
   };
   const move = (x: number) => { const v = toValue(x); if (v !== value) onChange(v); };

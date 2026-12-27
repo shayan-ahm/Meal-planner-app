@@ -11,6 +11,7 @@ import { useStore } from '../lib/store';
 import { Button, Chip, tap } from '../ui/kit';
 import { Chips, Segments, Sub, toggle } from '../ui/SettingsKit';
 import { C, F } from '../ui/theme';
+import { t, tn } from '../i18n';
 
 export default function Filter() {
   const { state, update } = useStore();
@@ -23,30 +24,30 @@ export default function Filter() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 100 + insets.bottom }}>
         <View style={s.head}>
-          <Text style={s.title}>Filter</Text>
+          <Text style={s.title}>{t('Filter')}</Text>
           {filterCount(Fl) > 0 && (
             <Pressable hitSlop={10} accessibilityRole="button" onPress={() => { tap(); update((st) => ({ ...st, filter: undefined })); }}>
-              <Text style={s.reset}>Reset</Text>
+              <Text style={s.reset}>{t('Reset')}</Text>
             </Pressable>
           )}
         </View>
         <View style={s.group}>
-          <Sub>Time</Sub>
-          <Segments value={Fl.time} onChange={(time) => set({ time })} options={FILTER_TIMES} />
+          <Sub>{t('Time')}</Sub>
+          <Segments value={Fl.time} onChange={(time) => set({ time })} options={FILTER_TIMES.map(([v, l]) => [v, v ? t('{n} min', { n: v }) : t(l)])} />
         </View>
         {FILTER_GROUPS.map((g) => (
           <View key={g.k} style={s.group}>
-            <Sub>{g.title}</Sub>
-            <Chips>{g.opts.map(([k, e, l]) => <Chip key={k} label={`${e} ${l}`} on={Fl[g.k].includes(k)} onPress={() => set({ [g.k]: toggle(Fl[g.k], k) })} />)}</Chips>
+            <Sub>{t(g.title)}</Sub>
+            <Chips>{g.opts.map(([k, e, l]) => <Chip key={k} label={`${e} ${t(l)}`} on={Fl[g.k].includes(k)} onPress={() => set({ [g.k]: toggle(Fl[g.k], k) })} />)}</Chips>
           </View>
         ))}
         <View style={s.group}>
-          <Sub>Cuisine</Sub>
-          <Chips>{CUISINES.map((c) => <Chip key={c} label={c} on={Fl.cui.includes(c)} onPress={() => set({ cui: toggle(Fl.cui, c) })} />)}</Chips>
+          <Sub>{t('Cuisine')}</Sub>
+          <Chips>{CUISINES.map((c) => <Chip key={c} label={t(c)} on={Fl.cui.includes(c)} onPress={() => set({ cui: toggle(Fl.cui, c) })} />)}</Chips>
         </View>
       </ScrollView>
       <View style={[s.bar, { paddingBottom: 12 + insets.bottom }]}>
-        <Button big title={n ? `Show ${n} ${n === 1 ? 'recipe' : 'recipes'}` : 'No recipes match'} onPress={done} />
+        <Button big title={n ? tn(n, 'Show {n} recipe', 'Show {n} recipes') : t('No recipes match')} onPress={done} />
       </View>
     </View>
   );

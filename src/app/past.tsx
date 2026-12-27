@@ -2,11 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
-import { recipe } from '../lib/logic';
+import { recipe, rName } from '../lib/logic';
 import { FREE_PAST, mealRoom, usePro } from '../lib/premium';
 import { actions, inPlan, useStore } from '../lib/store';
 import { Button, Heart, Muted, Photo, tap } from '../ui/kit';
 import { C, F, shadow } from '../ui/theme';
+import { locale, t, tn } from '../i18n';
 
 /** Earlier sets of meals, newest first. Tap a meal to open it, or + to add it to My meals. */
 export default function PastMeals() {
@@ -18,15 +19,15 @@ export default function PastMeals() {
 
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, gap: 16 }}>
-      {!past.length && <Muted>Nothing here yet. When you start a new set on My meals, your old meals show up here.</Muted>}
+      {!past.length && <Muted>{t('Nothing here yet. When you start a new set on My meals, your old meals show up here.')}</Muted>}
       {past.map((set) => {
         const meals = set.meals.filter((e) => recipe(e.r));
         const cooked = meals.filter((e) => e.cooked).length;
         return (
           <View key={set.at} style={{ gap: 8 }}>
             <Text style={s.date}>
-              {new Date(set.at).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
-              <Text style={s.count}>{`  ·  ${cooked} of ${meals.length} cooked`}</Text>
+              {new Date(set.at).toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' })}
+              <Text style={s.count}>{'  ·  ' + t('{n} of {total} cooked', { n: cooked, total: meals.length })}</Text>
             </Text>
             <View style={s.card}>
               {meals.map((e, k) => {
@@ -34,18 +35,18 @@ export default function PastMeals() {
                 const added = inPlan(state, r.id);
                 return (
                   <View key={r.id} style={[s.row, k > 0 && s.line]}>
-                    <Pressable style={s.open} onPress={() => router.push(`/recipe/${r.id}`)} accessibilityLabel={`Open ${r.n}`}>
+                    <Pressable style={s.open} onPress={() => router.push(`/recipe/${r.id}`)} accessibilityLabel={t('Open {name}', { name: rName(r) })}>
                       <Photo r={r} style={s.thumb} />
                       <View style={{ flex: 1 }}>
-                        <Text style={s.name} numberOfLines={2}>{r.n}</Text>
-                        <Muted>{e.cooked ? '✓ Cooked' : 'Not cooked'}</Muted>
+                        <Text style={s.name} numberOfLines={2}>{rName(r)}</Text>
+                        <Muted>{e.cooked ? '✓ ' + t('Cooked') : t('Not cooked')}</Muted>
                       </View>
                     </Pressable>
                     <Heart id={r.id} from="past_meals" size={22} />
                     <Pressable
                       hitSlop={8}
                       accessibilityRole="button"
-                      accessibilityLabel={added ? `${r.n} is in My meals` : `Add ${r.n} to My meals`}
+                      accessibilityLabel={t(added ? '{name} is in My meals' : 'Add {name} to my meals', { name: rName(r) })}
                       disabled={added}
                       onPress={() => { tap(); if (!mealRoom(state, pro) && !need('meals')) return; track('meal_added', { recipe: r.id, from: 'past_meals' }); update(actions.addMeal(r.id, e.s || state.hh)); }}
                       style={[s.add, added && s.added]}
@@ -61,8 +62,8 @@ export default function PastMeals() {
       })}
       {all.length > past.length && (
         <View style={s.more}>
-          <Muted style={{ textAlign: 'center' }}>{`${all.length - past.length} older ${all.length - past.length === 1 ? 'set' : 'sets'} of meals`}</Muted>
-          <Button title="See them all with Pro" kind="ghost" onPress={() => need('past')} />
+          <Muted style={{ textAlign: 'center' }}>{tn(all.length - past.length, '{n} older set of meals', '{n} older sets of meals')}</Muted>
+          <Button title={t('See them all with Pro')} kind="ghost" onPress={() => need('past')} />
         </View>
       )}
     </ScrollView>

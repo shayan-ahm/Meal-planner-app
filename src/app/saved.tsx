@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { track } from '../lib/analytics';
-import { recipe } from '../lib/logic';
+import { recipe, rName } from '../lib/logic';
 import { FREE_MEALS, usePro } from '../lib/premium';
 import { actions, useStore } from '../lib/store';
 import { Button, H3, Muted, Photo } from '../ui/kit';
 import { C, shadow } from '../ui/theme';
+import { locale, t, tn } from '../i18n';
 
 export default function SavedPlans() {
   const { state, update } = useStore();
@@ -16,21 +17,21 @@ export default function SavedPlans() {
     if (!pro && (state.saved.find((x) => x.id === id)?.plan.length || 0) > FREE_MEALS && !need('meals')) return;
     const go = () => { track('saved_plan_used', { meals: state.saved.find((x) => x.id === id)?.plan.length || 0 }); update(actions.loadSaved(id)); router.back(); };
     if (!state.plan.length) return go();
-    Alert.alert(`Use “${name}”?`, 'This replaces the meals in your current plan.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Use this plan', onPress: go },
+    Alert.alert(t('Use “{name}”?', { name }), t('This replaces the meals in your current plan.'), [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Use this plan'), onPress: go },
     ]);
   };
 
   const remove = (id: string, name: string) =>
-    Alert.alert(`Delete “${name}”?`, undefined, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => update(actions.deleteSaved(id)) },
+    Alert.alert(t('Delete “{name}”?', { name }), undefined, [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Delete'), style: 'destructive', onPress: () => update(actions.deleteSaved(id)) },
     ]);
 
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, gap: 12 }}>
-      {!state.saved.length && <Muted>No saved plans yet. On My meals, tap “Save this plan” to keep a set of meals you like.</Muted>}
+      {!state.saved.length && <Muted>{t('No saved plans yet. On My meals, tap “Save this plan” to keep a set of meals you like.')}</Muted>}
       {state.saved.map((sp) => {
         const rs = sp.plan.map((p) => recipe(p.r)).filter(Boolean);
         return (
@@ -38,15 +39,15 @@ export default function SavedPlans() {
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
                 <H3>{sp.name}</H3>
-                <Muted>{rs.length} meals · saved {new Date(sp.at).toLocaleDateString()}</Muted>
+                <Muted>{tn(rs.length, '{n} meal', '{n} meals')} · {t('saved {date}', { date: new Date(sp.at).toLocaleDateString(locale()) })}</Muted>
               </View>
-              <Pressable hitSlop={10} accessibilityLabel={`Delete ${sp.name}`} onPress={() => remove(sp.id, sp.name)}>
+              <Pressable hitSlop={10} accessibilityLabel={t('Delete {name}', { name: sp.name })} onPress={() => remove(sp.id, sp.name)}>
                 <Text style={{ fontSize: 24, color: C.muted }}>×</Text>
               </Pressable>
             </View>
             <View style={s.thumbs}>{rs.slice(0, 6).map((r) => <Photo key={r!.id} r={r!} style={s.thumb} />)}</View>
-            <Muted numberOfLines={2}>{rs.map((r) => r!.n).join(' · ')}</Muted>
-            <Button title="Use this plan" onPress={() => use(sp.id, sp.name)} />
+            <Muted numberOfLines={2}>{rs.map((r) => rName(r!)).join(' · ')}</Muted>
+            <Button title={t('Use this plan')} onPress={() => use(sp.id, sp.name)} />
           </View>
         );
       })}

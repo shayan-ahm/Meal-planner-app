@@ -14,7 +14,8 @@ import type { Prefs } from '../lib/types';
 import { Button, Chip, Stepper, T, tap } from '../ui/kit';
 import { DietPicker } from '../ui/DietPicker';
 import { Slider } from '../ui/Slider';
-import { C, F, shadow } from '../ui/theme';
+import { C, F, shadow, ls } from '../ui/theme';
+import { LANGS, locale, t, tn, type Lang } from '../i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -119,7 +120,7 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
 
   const covered = COVERED_BY_DIET[P.diet] || [];
   const avoidChip = ([k, l]: [string, string, string]) => (
-    <Chip key={k} label={`${AVOID_ICON[k] || ''} ${l}`.trim()} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />
+    <Chip key={k} label={`${AVOID_ICON[k] || ''} ${t(l)}`.trim()} on={P.avoid.includes(k)} onPress={() => set({ avoid: toggle(P.avoid, k) })} />
   );
 
   return (
@@ -127,50 +128,50 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 110 + insets.bottom }}>
         {welcome ? (
           <View style={{ gap: 4, paddingHorizontal: 4 }}>
-            <Text style={s.welcomeTitle}>Welcome to Mealset</Text>
-            <Text style={s.introText}>Set what you like, or skip. Everything is optional and you can change it any time in Settings.</Text>
+            <Text style={s.welcomeTitle}>{t('Welcome to Mealset')}</Text>
+            <Text style={s.introText}>{t('Set what you like, or skip. Everything is optional and you can change it any time in Settings.')}</Text>
           </View>
         ) : (
           <View style={s.intro}>
-            <Text style={s.introText}>These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.</Text>
+            <Text style={s.introText}>{t('These apply everywhere: the recipes you see, Pick for me and Plan my week. Everything is optional.')}</Text>
             <Pressable hitSlop={10} accessibilityRole="button" onPress={beforeReset ? undoReset : reset}>
-              <Text style={s.reset}>{beforeReset ? 'Undo reset' : 'Reset'}</Text>
+              <Text style={s.reset}>{t(beforeReset ? 'Undo reset' : 'Reset')}</Text>
             </Pressable>
           </View>
         )}
 
         {live && <ProCard />}
 
-        <Card icon="people" title="Cooking for" hint="Recipes are scaled to this many servings.">
+        <Card icon="people" title={t('Cooking for')} hint={t('Recipes are scaled to this many servings.')}>
           <View style={s.row}>
-            <Stepper value={hh} label={`${hh} ${hh === 1 ? 'person' : 'people'}`} onChange={setHh} />
+            <Stepper value={hh} label={tn(hh, '{n} person', '{n} people')} onChange={setHh} />
           </View>
         </Card>
 
-        <Card icon="leaf" title="Diet" hint="Pick one. Keto or Low carb can go with any of them.">
+        <Card icon="leaf" title={t('Diet')} hint={t('Pick one. Keto or Low carb can go with any of them.')}>
           <DietPicker prefs={P} onChange={setP} />
         </Card>
 
-        <Card icon="close-circle" title="Leave out" hint="Allergies and foods you don’t eat. Meals with these are always hidden.">
+        <Card icon="close-circle" title={t('Leave out')} hint={t('Allergies and foods you don’t eat. Meals with these are always hidden.')}>
           <Chips>{LEAVE_OUT.filter((k) => !covered.includes(k)).map((k) => avoidChip(AVOID.find((x) => x[0] === k)!))}</Chips>
         </Card>
 
-        <Card icon="timer" title="Quick and easy">
-          <Sub>Time to cook</Sub>
-          <Segments value={P.maxT} onChange={(v) => set({ maxT: v })} options={[[0, 'Any'], [20, '20 min'], [30, '30 min'], [45, '45 min']]} />
-          <Sub>Ingredients to buy</Sub>
-          <Segments value={P.maxIng} onChange={(v) => set({ maxIng: v })} options={[[0, 'Any'], [5, '5 or fewer'], [7, '7 or fewer']]} />
-          <Sub>My kitchen has</Sub>
-          <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={e} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
+        <Card icon="timer" title={t('Quick and easy')}>
+          <Sub>{t('Time to cook')}</Sub>
+          <Segments value={P.maxT} onChange={(v) => set({ maxT: v })} options={[[0, t('Any')], [20, t('{n} min', { n: 20 })], [30, t('{n} min', { n: 30 })], [45, t('{n} min', { n: 45 })]]} />
+          <Sub>{t('Ingredients to buy')}</Sub>
+          <Segments value={P.maxIng} onChange={(v) => set({ maxIng: v })} options={[[0, t('Any')], [5, t('{n} or fewer', { n: 5 })], [7, t('{n} or fewer', { n: 7 })]]} />
+          <Sub>{t('My kitchen has')}</Sub>
+          <Chips>{EQUIPMENT.map((e) => <Chip key={e} label={t(e)} on={P.eq.includes(e)} onPress={() => set({ eq: toggle(P.eq, e) })} />)}</Chips>
         </Card>
 
-        <Card icon="nutrition" title="Nutrition" hint={pro ? 'Per serving. Slide to set a limit, or tick Any for none.' : 'Set calories, protein, carbs, fat, fiber and sugar per serving.'}>
+        <Card icon="nutrition" title={t('Nutrition')} hint={t(pro ? 'Per serving. Slide to set a limit, or tick Any for none.' : 'Set calories, protein, carbs, fat, fiber and sugar per serving.')}>
           {!pro && (
             <View style={s.row}>
-              <Button title="Unlock with Pro" kind="ghost" style={{ flex: 1 }} onPress={() => need('nutrition')} />
+              <Button title={t('Unlock with Pro')} kind="ghost" style={{ flex: 1 }} onPress={() => need('nutrition')} />
               {/* Limits set while on Pro stay until cleared (keto's and low carb's carb limit belongs to the Diet card). */}
               {NUTRITION_SLIDERS.some((n) => P[n.k] && !(n.k === 'maxCarb' && P.maxCarb <= 35)) && (
-                <Button title="Clear limits" kind="link" onPress={() => set(Object.fromEntries(NUTRITION_SLIDERS.filter((n) => !(n.k === 'maxCarb' && P.maxCarb <= 35)).map((n) => [n.k, 0])))} />
+                <Button title={t('Clear limits')} kind="link" onPress={() => set(Object.fromEntries(NUTRITION_SLIDERS.filter((n) => !(n.k === 'maxCarb' && P.maxCarb <= 35)).map((n) => [n.k, 0])))} />
               )}
             </View>
           )}
@@ -180,48 +181,50 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
             return (
               <View key={n.k} style={s.nutRow}>
                 <View style={s.levelHead}>
-                  <Text style={s.nutName}>{n.name}</Text>
-                  {any ? <Text style={s.nutOff}>No limit</Text> : (
-                    <Text style={s.nutVal}><Text style={s.nutWord}>{nutWord(n, v)}</Text>  {nutText(n, v)}</Text>
+                  <Text style={s.nutName}>{t(n.name)}</Text>
+                  {any ? <Text style={s.nutOff}>{t('No limit')}</Text> : (
+                    <Text style={s.nutVal}><Text style={s.nutWord}>{t(nutWord(n, v))}</Text>  {nutText(n, v)}</Text>
                   )}
                   <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: any }} hitSlop={8} style={s.anyBox}
                     onPress={() => { tap(); set({ [n.k]: any ? nutSet(n, n.start) : 0 }); }}>
                     <Ionicons name={any ? 'checkbox' : 'square-outline'} size={20} color={any ? C.leaf : C.muted} />
-                    <Text style={s.anyText}>Any</Text>
+                    <Text style={s.anyText}>{t('Any')}</Text>
                   </Pressable>
                 </View>
-                <Slider label={n.name} value={v} min={n.min} max={n.max} step={n.step} disabled={any}
+                <Slider label={t(n.name)} value={v} min={n.min} max={n.max} step={n.step} disabled={any}
                   onChange={(x) => set({ [n.k]: nutSet(n, x) })} />
               </View>
             );
           })}
         </Card>
 
-        <Card icon="earth" title="Favourite cuisines" hint="Shown first. You still see the rest.">
-          <Chips>{CUISINES.map((c) => <Chip key={c} label={c} on={P.cui.includes(c)} onPress={() => set({ cui: toggle(P.cui, c) })} />)}</Chips>
+        <Card icon="earth" title={t('Favourite cuisines')} hint={t('Shown first. You still see the rest.')}>
+          <Chips>{CUISINES.map((c) => <Chip key={c} label={t(c)} on={P.cui.includes(c)} onPress={() => set({ cui: toggle(P.cui, c) })} />)}</Chips>
         </Card>
 
-        <Card icon="calendar" title="Plan my week" hint={week.on ? 'Meals you haven’t cooked stay. We add new ones up to this number and remind you to shop.' : 'We pick new meals for you every Sunday and remind you to shop.'}>
+        <Card icon="calendar" title={t('Plan my week')} hint={t(week.on ? 'Meals you haven’t cooked stay. We add new ones up to this number and remind you to shop.' : 'We pick new meals for you every Sunday and remind you to shop.')}>
           <View style={s.row}>
             <Switch value={week.on} onValueChange={(on) => setWeek(on)} trackColor={{ true: C.leaf, false: C.line }} />
-            <T style={{ flex: 1, fontSize: 14 }}>New meals every Sunday</T>
+            <T style={{ flex: 1, fontSize: 14 }}>{t('New meals every Sunday')}</T>
           </View>
           {week.on && (
             <View style={s.row}>
-              <Stepper value={week.n} min={1} max={10} label={`${week.n} meals a week`} onChange={(n) => setWeek(true, n)} />
+              <Stepper value={week.n} min={1} max={10} label={tn(week.n, '{n} meal a week', '{n} meals a week')} onChange={(n) => setWeek(true, n)} />
             </View>
           )}
-          {week.on && !pro && <Text style={s.note}>Plan my week is part of Mealset Pro, so it’s paused for now.</Text>}
-          {week.on && noReminder && <Text style={s.note}>Reminders are off for Mealset in your iPhone Settings, so we’ll just plan your meals.</Text>}
+          {week.on && !pro && <Text style={s.note}>{t('Plan my week is part of Mealset Pro, so it’s paused for now.')}</Text>}
+          {week.on && noReminder && <Text style={s.note}>{t('Reminders are off for Mealset in your iPhone Settings, so we’ll just plan your meals.')}</Text>}
         </Card>
 
-        <Card icon="scale" title="Units" hint="For meat, fish and produce weights.">
-          <Segments value={P.units} onChange={(v) => set({ units: v })} options={[['metric', 'Metric (kg, g)'], ['imperial', 'Imperial (lb, oz)']]} />
+        <Card icon="scale" title={t('Units')} hint={t('For meat, fish and produce weights.')}>
+          <Segments value={P.units} onChange={(v) => set({ units: v })} options={[['metric', t('Metric (kg, g)')], ['imperial', t('Imperial (lb, oz)')]]} />
         </Card>
+
+        {!welcome && <LanguageCard />}
 
         {/* Shown only once usage stats are set up, so the app never offers a switch for something it does not do. */}
         {analyticsConfigured && (
-          <Card icon="lock-closed" title="Privacy" hint="Things like “cooked Chicken curry” or “opened the grocery list”, so we know what to improve. Never your name, email, notes or location.">
+          <Card icon="lock-closed" title={t('Privacy')} hint={t('Things like “cooked Chicken curry” or “opened the grocery list”, so we know what to improve. Never your name, email, notes or location.')}>
             <View style={s.row}>
               <Switch
                 value={stats}
@@ -232,7 +235,7 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
                 }}
                 trackColor={{ true: C.leaf, false: C.line }}
               />
-              <T style={{ flex: 1, fontSize: 14 }}>Share anonymous usage stats</T>
+              <T style={{ flex: 1, fontSize: 14 }}>{t('Share anonymous usage stats')}</T>
             </View>
           </Card>
         )}
@@ -240,33 +243,48 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
 
       <View style={[s.bar, { paddingBottom: 12 + insets.bottom }]}>
         <Text style={[s.count, fitCount === 0 && { color: C.warn }]}>
-          {fitCount === 0 ? 'No recipes fit. Try removing something.' : `${fitCount} of ${meals.length} recipes fit you`}
+          {fitCount === 0 ? t('No recipes fit. Try removing something.') : t('{n} of {total} recipes fit you', { n: fitCount, total: meals.length })}
         </Text>
-        <Button title={welcome ? 'Start' : 'Done'} big onPress={() => { tap(); if (welcome) { commit(); welcome.onDone(); } else router.back(); }} />
-        <Text style={s.saved}>Changes are saved as you go.</Text>
+        <Button title={t(welcome ? 'Start' : 'Done')} big onPress={() => { tap(); if (welcome) { commit(); welcome.onDone(); } else router.back(); }} />
+        <Text style={s.saved}>{t('Changes are saved as you go.')}</Text>
       </View>
     </View>
+  );
+}
+
+/** Language: the phone's own by default, or any one picked here. Saved right away. */
+function LanguageCard() {
+  const { state, update } = useStore();
+  const pick = (l: Lang | undefined) => { track('language_set', { lang: l || 'phone' }); update((st) => ({ ...st, lang: l })); };
+  return (
+    <Card icon="language" title={t('Language')} hint={t('Recipes, steps and the grocery list follow it too.')}>
+      <Chips>
+        <Chip label={t('Same as my phone')} on={!state.lang} onPress={() => pick(undefined)} />
+        {LANGS.map(([k, name]) => <Chip key={k} label={name} on={state.lang === k} onPress={() => pick(k)} />)}
+      </Chips>
+      <Text style={s.hint}>{t('Farsi and Arabic read right to left, so Mealset restarts once to switch.')}</Text>
+    </Card>
   );
 }
 
 /** Top of Settings once Pro is for sale: get Pro, or see your plan, manage it and restore. */
 function ProCard() {
   const { subscribed, until, willRenew, need, restore } = usePro();
-  const date = until ? new Date(until).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+  const date = until ? new Date(until).toLocaleDateString(locale(), { month: 'long', day: 'numeric', year: 'numeric' }) : '';
   const doRestore = () => {
     tap();
     restore()
-      .then((found) => Alert.alert(found ? 'Pro restored' : 'No Pro plan found', found ? 'Welcome back!' : 'We couldn’t find Mealset Pro on this Apple ID.'))
-      .catch(() => Alert.alert('Couldn’t restore', 'Please check your connection and try again.'));
+      .then((found) => Alert.alert(t(found ? 'Pro restored' : 'No Pro plan found'), t(found ? 'Welcome back!' : 'We couldn’t find Mealset Pro on this Apple ID.')))
+      .catch(() => Alert.alert(t('Couldn’t restore'), t('Please check your connection and try again.')));
   };
   return (
-    <Card icon="sparkles" title="Mealset Pro" hint={subscribed ? (date ? `You have Pro. ${willRenew ? 'Renews' : 'Ends'} ${date}.` : 'You have Pro. Thank you!') : 'More meals at a time, Plan my week, nutrition targets and more.'}>
+    <Card icon="sparkles" title="Mealset Pro" hint={subscribed ? (date ? t(willRenew ? 'You have Pro. Renews {date}.' : 'You have Pro. Ends {date}.', { date }) : t('You have Pro. Thank you!')) : t('More meals at a time, Plan my week, nutrition targets and more.')}>
       {subscribed ? (
-        <Button title="Manage subscription" kind="ghost" onPress={() => Linking.openURL('https://apps.apple.com/account/subscriptions')} />
+        <Button title={t('Manage subscription')} kind="ghost" onPress={() => Linking.openURL('https://apps.apple.com/account/subscriptions')} />
       ) : (
-        <Button title="See Pro" onPress={() => need('settings')} />
+        <Button title={t('See Pro')} onPress={() => need('settings')} />
       )}
-      {!subscribed && <Button title="Restore purchases" kind="link" onPress={doRestore} />}
+      {!subscribed && <Button title={t('Restore purchases')} kind="link" onPress={doRestore} />}
     </Card>
   );
 }
@@ -281,7 +299,7 @@ const s = StyleSheet.create({
   icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.leafSoft, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontFamily: F.display, fontSize: 18, lineHeight: 22, color: C.ink },
   hint: { fontFamily: F.body, fontSize: 13, lineHeight: 18, color: C.muted, marginTop: 1 },
-  sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted, marginBottom: -4 },
+  sub: { fontFamily: F.semibold, fontSize: 12, letterSpacing: ls(0.6), textTransform: 'uppercase', color: C.muted, marginBottom: -4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   seg: { flexDirection: 'row', backgroundColor: C.surface, borderRadius: 10, padding: 2, borderWidth: 1, borderColor: C.line },

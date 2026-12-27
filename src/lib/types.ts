@@ -93,5 +93,7 @@ export type AppState = {
   cooks?: number;
   /** answer to the "which extra would you use?" card: an idea key, or 'no' */
   premiumAsk?: string;
+  /** App language picked in Settings; not set = the phone's language. */
+  lang?: import('../i18n').Lang;
   prefs: Prefs;
 };

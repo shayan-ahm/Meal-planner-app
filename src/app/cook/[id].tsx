@@ -6,12 +6,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { STEP_TITLES } from '../../data/steps';
 import { track } from '../../lib/analytics';
-import { info, ingredientLine, recipe, scaleStep, stepIngredients, stepMinutes } from '../../lib/logic';
+import { ingredientLine, recipe, rName, stepIngredients, stepMinutes, stepText, stepTitle, tipOf } from '../../lib/logic';
 import { actions, useStore } from '../../lib/store';
 import { Button, ChefTip, H3, Muted, T, tap } from '../../ui/kit';
-import { C, F } from '../../ui/theme';
+import { C, F, ls, RTL } from '../../ui/theme';
+import { t, tn } from '../../i18n';
 
 const clock = () => Date.now();
 const beep = require('../../../assets/sounds/timer.wav');
@@ -49,8 +49,7 @@ export default function Cook() {
     }
   }, [left, timerEnd, player]);
 
-  if (!r) return <View style={{ padding: 24 }}><T>Recipe not found.</T></View>;
-  const f = info(r);
+  if (!r) return <View style={{ padding: 24 }}><T>{t('Recipe not found.')}</T></View>;
   const total = r.s.length + 1; // step 0 is "gather your ingredients"
   const rating = i === total; // the screen after the last step
   const stars = state.reviews[r.id]?.stars || 0;
@@ -77,9 +76,9 @@ export default function Cook() {
   if (i === 0) {
     body = (
       <>
-        <Text style={s.stepNo}>Get ready · {serv} serving{serv > 1 ? 's' : ''}</Text>
-        <Text style={[s.stepText, { fontSize: 24 }]}>Gather your ingredients</Text>
-        <ChefTip text={f.tip} />
+        <Text style={s.stepNo}>{t('Get ready')} · {tn(serv, '{n} serving', '{n} servings')}</Text>
+        <Text style={[s.stepText, { fontSize: 24 }]}>{t('Gather your ingredients')}</Text>
+        <ChefTip text={tipOf(r)} />
         <View>
           {r.i.map(([iid, q], k) => (
             <Pressable key={iid} accessibilityRole="checkbox" accessibilityState={{ checked: !!got[k] }} onPress={() => { tap(); setGot({ ...got, [k]: !got[k] }); }} style={s.ing}>
@@ -93,22 +92,22 @@ export default function Cook() {
   } else if (rating) {
     body = (
       <>
-        <Text style={s.stepNo}>Done</Text>
-        <Text style={s.stepText}>Enjoy your meal! How was it?</Text>
+        <Text style={s.stepNo}>{t('Done')}</Text>
+        <Text style={s.stepText}>{t('Enjoy your meal! How was it?')}</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} hitSlop={4} accessibilityLabel={`${n} stars`} onPress={() => { tap(); track('recipe_rated', { recipe: r.id, stars: n, from: 'cook' }); update(actions.rate(r.id, n)); }}>
+            <Pressable key={n} hitSlop={4} accessibilityLabel={tn(n, '{n} star', '{n} stars')} onPress={() => { tap(); track('recipe_rated', { recipe: r.id, stars: n, from: 'cook' }); update(actions.rate(r.id, n)); }}>
               <Text style={[s.star, n <= stars && { color: C.star }]}>★</Text>
             </Pressable>
           ))}
         </View>
         <Button
-          title={state.favs.includes(r.id) ? '♥  In your favourites' : '♡  Add to favourites'}
+          title={state.favs.includes(r.id) ? '♥  ' + t('In your favourites') : '♡  ' + t('Add to favourites')}
           kind="ghost"
           onPress={() => { track('favourite_toggled', { recipe: r.id, on: !state.favs.includes(r.id), from: 'cook' }); update(actions.toggleFav(r.id)); }}
         />
-        <Muted>Favourites are easy to find again under Favourites in Recipes.</Muted>
-        {entry && <Muted>Marked as cooked, so it’s off your grocery list.</Muted>}
+        <Muted>{t('Favourites are easy to find again under Favourites in Recipes.')}</Muted>
+        {entry && <Muted>{t('Marked as cooked, so it’s off your grocery list.')}</Muted>}
       </>
     );
   } else {
@@ -117,11 +116,11 @@ export default function Cook() {
     const mins = stepMinutes(st);
     body = (
       <>
-        <Text style={s.stepNo}>Step {i} of {r.s.length}{STEP_TITLES[r.id]?.[i - 1] ? ` · ${STEP_TITLES[r.id][i - 1]}` : ''}</Text>
-        <Text style={s.stepText}>{scaleStep(st, serv)}</Text>
+        <Text style={s.stepNo}>{t('Step {n} of {total}', { n: i, total: r.s.length })}{stepTitle(r, i - 1) ? ` · ${stepTitle(r, i - 1)}` : ''}</Text>
+        <Text style={s.stepText}>{stepText(r, i - 1, serv)}</Text>
         {used.length > 0 && <View style={s.chips}>{used.map((u) => <Text key={u} style={s.chip}>{u}</Text>)}</View>}
-        {mins > 0 && <Pressable style={s.timerBtn} onPress={() => startTimer(mins)}><Text style={s.timerBtnText}>⏱  Start {mins} min timer</Text></Pressable>}
-        <Pressable onPress={() => setShowAll(!showAll)}><Muted>{showAll ? '▾' : '▸'} All ingredients</Muted></Pressable>
+        {mins > 0 && <Pressable style={s.timerBtn} onPress={() => startTimer(mins)}><Text style={s.timerBtnText}>⏱  {t('Start {n} min timer', { n: mins })}</Text></Pressable>}
+        <Pressable onPress={() => setShowAll(!showAll)}><Muted>{showAll ? '▾' : RTL ? '◂' : '▸'} {t('All ingredients')}</Muted></Pressable>
         {showAll && r.i.map(([iid, q]) => <Muted key={iid}>• {ingredientLine(iid, q, serv, units)}</Muted>)}
       </>
     );
@@ -131,30 +130,30 @@ export default function Cook() {
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
       <View style={s.bar}>
         <View style={{ flex: 1 }}>
-          <Muted>Cooking</Muted>
-          <H3 numberOfLines={1}>{r.n}</H3>
+          <Muted>{t('Cooking')}</Muted>
+          <H3 numberOfLines={1}>{rName(r)}</H3>
         </View>
         {timerEnd !== null && (
-          <Pressable accessibilityLabel="Stop timer" onPress={() => { setTimerEnd(null); player.pause(); }} style={[s.timer, left === 0 && { backgroundColor: C.warn }]}>
+          <Pressable accessibilityLabel={t('Stop timer')} onPress={() => { setTimerEnd(null); player.pause(); }} style={[s.timer, left === 0 && { backgroundColor: C.warn }]}>
             <Text style={[s.timerText, left === 0 && { color: '#fff' }]}>
-              {left ? `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : "⏱ Time's up"}
+              {left ? `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏱ ' + t('Time’s up')}
             </Text>
           </Pressable>
         )}
-        <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel="Exit cooking" onPress={exit} style={s.exit}>
-          <Text style={s.exitText}>✕  Exit</Text>
+        <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Exit cooking')} onPress={exit} style={s.exit}>
+          <Text style={s.exitText}>✕  {t('Exit')}</Text>
         </Pressable>
       </View>
       <View style={s.prog}>{Array.from({ length: total }, (_, k) => <View key={k} style={[s.progBar, k <= i && { backgroundColor: C.leaf }]} />)}</View>
       <ScrollView contentContainerStyle={s.body}>{body}</ScrollView>
       <View style={[s.nav, { paddingBottom: 12 + insets.bottom }]}>
         {rating ? (
-          <Button title="Close" big style={{ flex: 1 }} onPress={exit} />
+          <Button title={t('Close')} big style={{ flex: 1 }} onPress={exit} />
         ) : (
           <>
-            {i > 0 && <Button title="Back" kind="ghost" big style={{ flex: 1 }} onPress={() => setI(i - 1)} />}
+            {i > 0 && <Button title={t('Back')} kind="ghost" big style={{ flex: 1 }} onPress={() => setI(i - 1)} />}
             <Button
-              title={i === 0 ? 'Start cooking' : i === total - 1 ? 'Done, enjoy!' : 'Next step'}
+              title={t(i === 0 ? 'Start cooking' : i === total - 1 ? 'Done, enjoy!' : 'Next step')}
               big
               style={{ flex: 1 }}
               onPress={() => (i === total - 1 ? finish() : setI(i + 1))}
@@ -175,7 +174,7 @@ const s = StyleSheet.create({
   prog: { flexDirection: 'row', gap: 4, paddingHorizontal: 16, paddingTop: 10 },
   progBar: { flex: 1, height: 4, borderRadius: 9, backgroundColor: C.line },
   body: { padding: 16, paddingTop: 24, gap: 16 },
-  stepNo: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: C.leaf },
+  stepNo: { fontFamily: F.semibold, fontSize: 12, letterSpacing: ls(1), textTransform: 'uppercase', color: C.leaf },
   stepText: { fontFamily: F.display, fontSize: 26, lineHeight: 34, color: C.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { fontFamily: F.body, fontSize: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 99, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', color: C.ink },

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { listModel } from '../../lib/logic';
 import { useStore } from '../../lib/store';
 import { C, F } from '../../ui/theme';
+import { t } from '../../i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -38,7 +39,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'My meals',
+          title: t('My meals'),
           // Shows how many chosen meals are still to cook, like the grocery count.
           tabBarBadge: toCook || undefined,
           tabBarBadgeStyle: { backgroundColor: C.leaf, color: C.leafInk, fontSize: 11 },
@@ -47,12 +48,12 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="recipes"
-        options={{ title: 'Recipes', tabBarIcon: ({ focused, color }) => <TabIcon focused={focused} color={color as string} on="book" off="book-outline" /> }}
+        options={{ title: t('Recipes'), tabBarIcon: ({ focused, color }) => <TabIcon focused={focused} color={color as string} on="book" off="book-outline" /> }}
       />
       <Tabs.Screen
         name="list"
         options={{
-          title: 'Grocery list',
+          title: t('Grocery list'),
           tabBarBadge: toGet || undefined,
           tabBarBadgeStyle: { backgroundColor: C.warn, fontSize: 11 },
           tabBarIcon: ({ focused, color }) => <TabIcon focused={focused} color={color as string} on="cart" off="cart-outline" />,
