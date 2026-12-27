@@ -77,7 +77,7 @@ export type PrepRun = {
 
 export type AppState = {
   v: 1;
-  /** people in the household, the default number of servings */
+  /** the default number of servings for each meal */
   hh: number;
   plan: PlanEntry[];
   /** grocery items ticked off */
@@ -91,6 +91,8 @@ export type AppState = {
   past?: PastSet[];
   /** every meal finished in cook mode, newest first; feeds the stats and Pick for me */
   log?: Cooked[];
+  /** meals that were on My meals lately, newest first, so "Pick for me" brings something else */
+  recent?: string[];
   /** "Use what I have": ingredient ids the person has at home. */
   fridge?: string[];
   /** "Plan my week": on, how many meals to have, and when it last ran (ms). */

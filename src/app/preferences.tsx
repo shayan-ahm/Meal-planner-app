@@ -11,7 +11,7 @@ import { usePro } from '../lib/premium';
 import { useStore } from '../lib/store';
 import { setWeeklyReminder } from '../lib/weekly';
 import type { Prefs } from '../lib/types';
-import { Button, Chip, Stepper, T, tap } from '../ui/kit';
+import { Button, Chip, Stepper, servingsLabel, T, tap } from '../ui/kit';
 import { DietPicker } from '../ui/DietPicker';
 import { Slider } from '../ui/Slider';
 import { C, F, shadow, ls } from '../ui/theme';
@@ -76,7 +76,7 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
   const latest = useRef({ P, hh });
   const commit = () => {
     const { P: p, hh: n } = latest.current;
-    // Meals that were set for the old number of people follow the new number; ones changed by hand stay.
+    // Meals that were set for the old number of servings follow the new number; ones changed by hand stay.
     update((st) => ({ ...st, prefs: p, hh: n, plan: n !== st.hh ? st.plan.map((e) => (e.s === st.hh ? { ...e, s: n } : e)) : st.plan }));
   };
   const first = useRef(true);
@@ -142,9 +142,9 @@ export default function Preferences({ welcome }: { welcome?: { onDone: () => voi
 
         {live && <ProCard />}
 
-        <Card icon="people" title={t('Cooking for')} hint={t('Recipes are scaled to this many servings.')}>
+        <Card icon="restaurant" title={t('Servings')} hint={t('How many servings to make of each meal. Recipes and your grocery list follow it.')}>
           <View style={s.row}>
-            <Stepper value={hh} label={tn(hh, '{n} person', '{n} people')} onChange={setHh} />
+            <Stepper value={hh} label={servingsLabel(hh)} onChange={setHh} />
           </View>
         </Card>
 

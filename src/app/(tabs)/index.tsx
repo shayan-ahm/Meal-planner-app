@@ -9,7 +9,7 @@ import { FREE_MEALS, mealRoom, PREMIUM_IDEAS, shouldAskPremium, usePro } from '.
 import { actions, useStore } from '../../lib/store';
 import { reshuffleRecipes } from '../../lib/shuffle';
 import { weekDue } from '../../lib/weekly';
-import { Button, H2, Heart, Muted, Photo, Stepper, tap } from '../../ui/kit';
+import { Button, H2, Heart, Muted, Photo, Stepper, servingsLabel, tap } from '../../ui/kit';
 import { PrepLink } from '../../ui/PrepKit';
 import { TopBar } from '../../ui/Screen';
 import { C, F, RTL, shadow } from '../../ui/theme';
@@ -29,6 +29,9 @@ export default function MyMeals() {
   const [noteFor, setNoteFor] = useState<{ t: string; prefs: typeof state.prefs } | null>(null);
   const note = noteFor && noteFor.prefs === state.prefs ? noteFor.t : '';
   const setNote = (t: string) => setNoteFor(t ? { t, prefs: state.prefs } : null);
+  // "Pick for me" with meals already there: first shows how many it will add.
+  const [pickOpen, setPickOpen] = useState(false);
+  const pickCount = Math.min(state.pickN, mealRoom(state, pro));
   const pick = () => {
     tap();
     // Free plan: only as many as still fit (3 meals at a time). Full? Show what Pro adds.
@@ -61,10 +64,10 @@ export default function MyMeals() {
     setNote('');
     update(actions.setPlan(next));
   };
-  // Small note: how many people the meals are for (servings can differ per meal).
+  // Small note: how many servings each meal makes (can differ per meal).
   const serv = plan.map((e) => e.s);
   const lo = Math.min(...serv), hi = Math.max(...serv);
-  const forPeople = lo === hi ? tn(lo, 'For {n} person', 'For {n} people') : t('For {lo}–{hi} people', { lo, hi });
+  const servings = lo === hi ? t('{s} per meal', { s: servingsLabel(lo) }) : t('{lo}–{hi} servings per meal', { lo, hi });
   const avg = (k: 'kcal' | 'prot') => Math.round(macros.reduce((a, m) => a + m[k], 0) / Math.max(1, macros.length));
 
   const savePlan = () => {
@@ -158,7 +161,7 @@ export default function MyMeals() {
             {plan.length > 0 && (
               // Tap for what the meals add up to. Looks like plain text on purpose: no score, no nudge to change anything.
               <Pressable hitSlop={8} accessibilityRole="button" accessibilityHint={t('At a glance')} onPress={() => { tap(); router.push('/glance'); }} style={({ pressed }) => [s.glance, pressed && { opacity: 0.6 }]}>
-                <Text style={[s.forPeople, { flexShrink: 1 }]}>{forPeople}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>
+                <Text style={[s.forPeople, { flexShrink: 1 }]}>{servings}{macros.length ? ' · ' + t('about {kcal} kcal, {prot}g protein each', { kcal: avg('kcal'), prot: avg('prot') }) : ''}</Text>
                 <Ionicons name={RTL ? 'chevron-back' : 'chevron-forward'} size={14} color={C.leaf} />
               </Pressable>
             )}
@@ -178,9 +181,20 @@ export default function MyMeals() {
         {plan.length > 0 && !showRenew && (
           <View style={s.tools}>
             <Tool icon="add" label={t('Add')} onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) router.navigate('/recipes?cat=all'); }} />
-            <Tool icon="shuffle" label={t('Pick for me')} onPress={pick} />
-            <Tool icon="refresh" label={t('New set')} onPress={() => { tap(); setUndo(null); setRenewOpen(true); }} />
+            <Tool icon="shuffle" label={t('Pick for me')} on={pickOpen} onPress={() => { tap(); if (mealRoom(state, pro) > 0 || need('meals')) setPickOpen(!pickOpen); }} />
+            <Tool icon="refresh" label={t('New set')} onPress={() => { tap(); setUndo(null); setPickOpen(false); setRenewOpen(true); }} />
             <Tool icon="trash-outline" label={t('Clear all')} onPress={() => renew('clear')} muted />
+          </View>
+        )}
+
+        {/* Same count and button as when there are no meals yet, so it's clear how many are added. */}
+        {plan.length > 0 && !showRenew && pickOpen && (
+          <View style={s.renew}>
+            <Text style={s.emptyTitle}>How many more meals?</Text>
+            <View style={s.pickRow}>
+              <Button title={`Pick ${pickCount} more for me`} style={{ flex: 1 }} onPress={() => { setPickOpen(false); pick(); }} />
+              <PickCount />
+            </View>
           </View>
         )}
 
@@ -206,7 +220,7 @@ export default function MyMeals() {
             <Muted>{t('Add a few meals and we’ll make one grocery list for all of them.')}</Muted>
             <Button title={t('Add meals')} big onPress={() => router.navigate('/recipes?cat=all')} />
             <View style={s.pickRow}>
-              <Button title={t('Pick {n} for me', { n: Math.min(state.pickN, mealRoom(state, pro)) })} kind="ghost" style={{ flex: 1 }} onPress={pick} />
+              <Button title={t('Pick {n} for me', { n: pickCount })} kind="ghost" style={{ flex: 1 }} onPress={pick} />
               <PickCount />
             </View>
           </View>
@@ -281,9 +295,9 @@ export default function MyMeals() {
 }
 
 /** One of the four equal buttons above the meals. */
-function Tool({ icon, label, onPress, muted }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; muted?: boolean }) {
+function Tool({ icon, label, onPress, muted, on }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; muted?: boolean; on?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [s.tool, pressed && { opacity: 0.7 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [s.tool, on && { backgroundColor: C.leafSoft }, pressed && { opacity: 0.7 }]}>
       <Ionicons name={icon} size={20} color={muted ? C.muted : C.leaf} />
       <Text style={s.toolText}>{label}</Text>
     </Pressable>
@@ -408,5 +422,6 @@ const s = StyleSheet.create({
   swapText: { fontFamily: F.semibold, fontSize: 14, color: C.leaf },
   glance: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   forPeople: { fontFamily: F.body, fontSize: 13, color: C.muted },
+  sub: { fontFamily: F.body, fontSize: 13, color: C.muted },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
 });

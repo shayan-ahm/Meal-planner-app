@@ -36,6 +36,7 @@ function normalize(raw: unknown): AppState {
     saved: Array.isArray(s.saved) ? s.saved : [],
     past: Array.isArray(s.past) ? s.past : [],
     log: Array.isArray(s.log) ? s.log : logFromPast(s),
+    recent: Array.isArray(s.recent) ? s.recent : [],
     fridge: Array.isArray(s.fridge) ? s.fridge : [],
     week: s.week && typeof s.week.on === 'boolean' ? s.week : { on: false, n: 4, last: 0 },
     checks: s.checks || {},
@@ -168,12 +169,12 @@ export const actions = {
     const again = log.some((x) => x.r === id && now - x.at < SAME_COOK);
     return { ...s, cooks: (s.cooks || 0) + 1, log: again ? log : [{ r: id, at: now }, ...log].slice(0, MAX_LOG) };
   },
-  setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan }),
+  setPlan: (plan: PlanEntry[]) => (s: AppState): AppState => ({ ...s, plan, recent: remember(s, plan) }),
   /** Empties the plan and the ticks on the list, ready for next week. */
   clearPlan: () => (s: AppState): AppState => actions.newSet([])(s),
   /** Starts a fresh set of meals: the old set goes into Past meals, and the list starts over. */
   newSet: (plan: PlanEntry[]) => (s: AppState): AppState => ({
-    ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s),
+    ...s, plan, checks: {}, extras: s.extras.filter((x) => !x.done), past: archive(s), recent: remember(s, plan),
   }),
   setRun: (run: PrepRun | undefined) => (s: AppState): AppState => ({ ...s, prepRun: run }),
   /** The session is done: its meals count as cooked. */
@@ -188,7 +189,7 @@ export const actions = {
     const past = cooked.length ? [{ at: Date.now(), meals: cooked.map((p) => ({ r: p.r, s: p.s, cooked: true })) }, ...(s.past || [])].slice(0, 30) : s.past;
     const changed = plan.length !== s.plan.length || cooked.length > 0;
     return {
-      ...s, plan, past, week: { on: true, n: s.week?.n || 4, last: Date.now() },
+      ...s, plan, past, recent: remember(s, plan), week: { on: true, n: s.week?.n || 4, last: Date.now() },
       ...(changed ? { checks: {}, extras: s.extras.filter((x) => !x.done) } : {}),
     };
   },
@@ -226,6 +227,9 @@ export const actions = {
   },
   deleteSaved: (id: string) => (s: AppState): AppState => ({ ...s, saved: s.saved.filter((x) => x.id !== id) }),
 };
+
+/** Meals seen lately: the new plan, the one it replaces, then earlier ones (40 kept). */
+const remember = (s: AppState, plan: PlanEntry[]) => [...new Set([...plan, ...s.plan].map((e) => e.r).concat(s.recent || []))].slice(0, 40);
 
 /** Past sets, with the current one added on top (most recent 30 kept). */
 function archive(s: AppState): PastSet[] {
