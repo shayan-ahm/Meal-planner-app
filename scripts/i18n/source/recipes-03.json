@@ -5,7 +5,7 @@
    "Peel the bananas and put them in a blender with the oats, eggs and milk.",
    "Blend until smooth. Let the batter rest 5 minutes to thicken.",
    "Heat a non-stick frying pan on medium heat for 1 to 2 minutes. Add about {0} of the butter and swirl it around.",
-   "Pour in {0} of batter per pancake. Don't crowd the pan. It makes about 8 pancakes.",
+   "Pour in {0} of batter per pancake. Don't crowd the pan. It makes about [8] pancakes.",
    "Cook 2 minutes until bubbles appear on top and the edges look dry.",
    "Flip with a thin spatula and cook 1 to 2 minutes more until golden.",
    "Repeat with the rest of the batter, adding a little more of the butter each time. Serve with berries."
@@ -298,7 +298,7 @@
    "Heat the oil in a large frying pan on medium heat until the oil shimmers, about 1 minute. Add the onion and cook 5 minutes until soft and golden at the edges.",
    "Turn the heat up to medium-high. Add the beef and break it up with a spoon. Cook 6 minutes until browned with no pink left.",
    "Add the garlic, ginger, garam masala and cumin. Stir 1 minute until fragrant.",
-   "Pour in half the can of tomatoes (save the rest in the fridge) with {0} salt and {1} water. Simmer 5 minutes, stirring now and then.",
+   "Pour in {0} of tomatoes (keep any left over in the fridge) with {1} salt and {2} water. Simmer 5 minutes, stirring now and then.",
    "Stir in the frozen peas and cook 3 minutes until hot.",
    "Chop the cilantro. Serve the keema over rice with cilantro on top."
   ],
@@ -366,11 +366,11 @@
  "beef_kofta": {
   "n": "Beef kofta pitas with yogurt sauce",
   "s": [
-   "Grate the half onion and 1 garlic clove into a bowl. Add the beef, cumin, paprika, {0} salt and a pinch of pepper.",
-   "Mix with your hands, then shape into 6 small sausage shapes about 10 cm (4 in) long. Wash your hands.",
+   "Grate the onion and half the garlic into a bowl. Add the beef, cumin, paprika, {0} salt and a pinch of pepper.",
+   "Mix with your hands, then shape into [6] small sausage shapes about 10 cm (4 in) long. Wash your hands.",
    "Heat the oil in a large frying pan on medium-high heat until the oil shimmers, about 1 minute. Cook the kofta 8 to 10 minutes, turning every couple of minutes, until browned all over.",
    "Check one: cut it open, no pink inside, or 71°C (160°F).",
-   "Meanwhile, grate the cucumber and squeeze out the water. Mix it with the yogurt, the other garlic clove (grated), the lemon juice and a pinch of salt.",
+   "Meanwhile, grate the cucumber and squeeze out the water. Mix it with the yogurt, the rest of the garlic (grated), the lemon juice and a pinch of salt.",
    "Slice the tomato into thin rounds (about ½ cm / ¼ in). Warm the pitas in a dry pan, about 30 seconds per side.",
    "Fill the pitas with kofta, tomato and a big spoon of yogurt sauce."
   ],

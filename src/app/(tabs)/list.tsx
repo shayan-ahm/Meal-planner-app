@@ -56,7 +56,7 @@ export default function GroceryList() {
 
   const item = (r: ListRow) => {
     const done = !!state.checks[r.id] || state.have[r.id] === true;
-    const sub = !done ? subsFor(r.id, state.prefs.avoid) : '';
+    const sub = !done ? subsFor(r.id, state.prefs) : '';
     return (
       <Pressable
         key={r.id}

@@ -80,10 +80,10 @@
    "Heat the oven to 220°C (425°F) first. It takes about 10 to 15 minutes to heat, so do the prep while it warms up. Cut the potatoes into 1 cm (½ in) thick fries. Toss with {0} of the oil, the paprika and {1} salt on a lined tray and spread them out. Bake 30 to 35 minutes, flipping halfway, until crisp.",
    "Make the burger sauce: mix the mayo, ketchup and mustard with {0} chopped pickles.",
    "Slice the tomato and onion thinly. Tear the romaine into palm-size pieces.",
-   "Divide the beef into 4 loose balls. Don't pack them tight.",
+   "Divide the beef into [4] loose balls. Don't pack them tight.",
    "When the fries have 10 minutes left, heat a large frying pan or cast-iron pan with the rest of the oil on high heat for 2 minutes. Toast the cut sides of the buns 1 minute, then set aside.",
    "Put 2 beef balls in the pan and right away press each one flat with a sturdy spatula, about 0.5 cm (¼ in) thick. Season with salt and pepper.",
-   "Cook 2 minutes without moving, until the edges are deep brown and crispy. Scrape under, flip, put a cheddar slice on one of them and cook 1 minute more. Repeat with the other 2.",
+   "Cook 2 minutes without moving, until the edges are deep brown and crispy. Scrape under, flip, put a cheddar slice on one of them and cook 1 minute more. Repeat with the rest.",
    "Build: sauce on both bun halves, romaine, the two patties stacked with the cheesy one on top, tomato, onion and pickles. Serve with the fries."
   ],
   "t": [
@@ -175,7 +175,7 @@
   "s": [
    "Bring a large pot of water to a boil with {0} salt (less than usual: the bacon and cheese are salty). It takes about 10 minutes, so start the next steps while it heats.",
    "Cut the bacon into 1 cm (½ in) strips. Peel the garlic clove and crush it with the flat of a knife.",
-   "In a bowl, whisk 2 of the eggs plus the yolk of the third with the parmesan and {0} black pepper. Save the extra white for another day.",
+   "In a bowl, whisk [2 whole egg|whole eggs] plus just the yolk of the rest with the parmesan and {0} black pepper. Save the extra white for another day.",
    "Cook the spaghetti (pasta) for the time on the package (usually 8 to 11 minutes).",
    "Meanwhile, cook the bacon and garlic in a large frying pan on medium heat 6 to 8 minutes until crisp. Take out the garlic and turn off the heat.",
    "Save a mug of the pasta water, then drain. Add the spaghetti to the bacon pan, still off the heat, and toss in the fat. Wait 1 minute so it's not scorching hot.",
@@ -250,7 +250,7 @@
   "s": [
    "Cut the potatoes into 1 cm (½ in) thick chips. Rinse, then pat them really dry and toss with {0} of the oil and {1} salt.",
    "Air fry the chips at 200°C (400°F) for 18 to 20 minutes, shaking twice, until golden. Tip them into a bowl.",
-   "While the chips cook, pat the cod dry, cut it into 4 pieces and season with a pinch of salt.",
+   "While the chips cook, pat the cod dry, cut it into [4] pieces and season with a pinch of salt.",
    "Set up 3 plates: the flour, the egg beaten with a fork, and the breadcrumbs mixed with the paprika. Coat each piece of fish in flour, then egg, then press it firmly into the breadcrumbs.",
    "Brush the basket and the fish with the rest of the oil. Air fry at 200°C (400°F) for 10 to 12 minutes, flipping halfway, until golden and the fish flakes easily. Add the chips back for the last 2 minutes to crisp up again.",
    "Meanwhile, cook the peas 3 minutes in a small pot of boiling water, drain and mash roughly with a fork, with a pinch of salt and pepper.",

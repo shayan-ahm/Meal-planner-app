@@ -10,7 +10,7 @@ export function Facts({ items }: { items: [string, string][] }) {
     <View style={s.facts}>
       {items.map(([value, label]) => (
         <View key={label} style={s.fact} accessible accessibilityLabel={`${label}: ${value}`}>
-          <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+          <Text style={[s.value, items.length > 4 && { fontSize: 17 }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
           <Text style={s.label}>{label}</Text>
         </View>
       ))}

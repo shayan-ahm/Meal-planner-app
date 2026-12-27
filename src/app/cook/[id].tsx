@@ -28,33 +28,38 @@ export default function Cook() {
   const [i, setI] = useState(0);
   const [got, setGot] = useState<Record<number, boolean>>({});
   const [showAll, setShowAll] = useState(false);
-  const [timerEnd, setTimerEnd] = useState<number | null>(null);
+  // One timer per step, so the rice keeps counting while something else is timed: step -> when it ends.
+  const [timers, setTimers] = useState<Record<number, number>>({});
   const [now, setNow] = useState(0);
-  const rang = useRef(false);
+  const rang = useRef(new Set<number>());
   const player = useAudioPlayer(beep);
 
   useEffect(() => { setAudioModeAsync({ playsInSilentMode: true }).catch(() => {}); }, []);
   useEffect(() => {
-    if (!timerEnd) return;
+    if (!Object.keys(timers).length) return;
     const t = setInterval(() => setNow(clock()), 500);
     return () => clearInterval(t);
-  }, [timerEnd]);
-  const left = timerEnd ? Math.max(0, Math.round((timerEnd - now) / 1000)) : 0;
+  }, [timers]);
+  const left = (end: number) => Math.max(0, Math.round((end - now) / 1000));
+  // The end times of timers that are up; each one rings once.
+  const up = Object.values(timers).filter((end) => !left(end)).join();
   useEffect(() => {
-    if (timerEnd && left === 0 && !rang.current) {
-      rang.current = true;
+    const fresh = up ? up.split(',').map(Number).filter((end) => !rang.current.has(end)) : [];
+    if (fresh.length) {
+      fresh.forEach((end) => rang.current.add(end));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       Vibration.vibrate([0, 300, 150, 300]);
       try { player.seekTo(0); player.play(); } catch {}
     }
-  }, [left, timerEnd, player]);
+  }, [up, player]);
 
   if (!r) return <View style={{ padding: 24 }}><T>{t('Recipe not found.')}</T></View>;
   const total = r.s.length + 1; // step 0 is "gather your ingredients"
   const rating = i === total; // the screen after the last step
   const stars = state.reviews[r.id]?.stars || 0;
 
-  const startTimer = (mins: number) => { tap(); track('timer_started', { recipe: r.id, minutes: mins }); rang.current = false; const t = clock(); setNow(t); setTimerEnd(t + mins * 60000); };
+  const startTimer = (mins: number) => { tap(); track('timer_started', { recipe: r.id, minutes: mins }); const t = clock(); setNow(t); setTimers((x) => ({ ...x, [i]: t + mins * 60000 })); };
+  const stopTimer = (step: number) => { tap(); if (!left(timers[step])) player.pause(); setTimers(({ [step]: _, ...x }) => x); };
   const finish = () => {
     if (entry) update(actions.markCooked(r.id));
     update(actions.countCook(r.id));
@@ -66,7 +71,7 @@ export default function Cook() {
   const exit = () => {
     tap();
     if (!rating) track('cook_exited_early', { recipe: r.id, step: i, of: r.s.length });
-    setTimerEnd(null);
+    setTimers({});
     try { player.pause(); } catch {}
     if (router.canGoBack()) router.back();
     else router.replace('/');
@@ -119,7 +124,7 @@ export default function Cook() {
         <Text style={s.stepNo}>{t('Step {n} of {total}', { n: i, total: r.s.length })}{stepTitle(r, i - 1) ? ` · ${stepTitle(r, i - 1)}` : ''}</Text>
         <Text style={s.stepText}>{stepText(r, i - 1, serv)}</Text>
         {used.length > 0 && <View style={s.chips}>{used.map((u) => <Text key={u} style={s.chip}>{u}</Text>)}</View>}
-        {mins > 0 && <Pressable style={s.timerBtn} onPress={() => startTimer(mins)}><Text style={s.timerBtnText}>⏱  {t('Start {n} min timer', { n: mins })}</Text></Pressable>}
+        {mins > 0 && !left(timers[i] || 0) && <Pressable style={s.timerBtn} onPress={() => startTimer(mins)}><Text style={s.timerBtnText}>⏱  {t('Start {n} min timer', { n: mins })}</Text></Pressable>}
         <Pressable onPress={() => setShowAll(!showAll)}><Muted>{showAll ? '▾' : RTL ? '◂' : '▸'} {t('All ingredients')}</Muted></Pressable>
         {showAll && r.i.map(([iid, q]) => <Muted key={iid}>• {ingredientLine(iid, q, serv, units)}</Muted>)}
       </>
@@ -133,18 +138,25 @@ export default function Cook() {
           <Muted>{t('Cooking')}</Muted>
           <H3 numberOfLines={1}>{rName(r)}</H3>
         </View>
-        {timerEnd !== null && (
-          <Pressable accessibilityLabel={t('Stop timer')} onPress={() => { setTimerEnd(null); player.pause(); }} style={[s.timer, left === 0 && { backgroundColor: C.warn }]}>
-            <Text style={[s.timerText, left === 0 && { color: '#fff' }]}>
-              {left ? `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏱ ' + t('Time’s up')}
-            </Text>
-          </Pressable>
-        )}
         <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Exit cooking')} onPress={exit} style={s.exit}>
           <Text style={s.exitText}>✕  {t('Exit')}</Text>
         </Pressable>
       </View>
       <View style={s.prog}>{Array.from({ length: total }, (_, k) => <View key={k} style={[s.progBar, k <= i && { backgroundColor: C.leaf }]} />)}</View>
+      {/* Running timers, named after their step. Tap one to stop it. */}
+      {Object.keys(timers).length > 0 && (
+        <View style={s.timers}>
+          {Object.entries(timers).sort((a, b) => a[1] - b[1]).map(([k, end]) => {
+            const n = left(end), name = stepTitle(r, +k - 1) || t('Step {n} of {total}', { n: +k, total: r.s.length });
+            return (
+              <Pressable key={k} accessibilityRole="button" accessibilityLabel={`${t('Stop timer')}: ${name}`} onPress={() => stopTimer(+k)} style={[s.timer, !n && { backgroundColor: C.warn }]}>
+                <Text style={[s.timerName, !n && { color: '#fff' }]} numberOfLines={1}>⏱ {name}</Text>
+                <Text style={[s.timerText, !n && { color: '#fff' }]}>{n ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : t('Time’s up')}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
       <ScrollView contentContainerStyle={s.body}>{body}</ScrollView>
       <View style={[s.nav, { paddingBottom: 12 + insets.bottom }]}>
         {rating ? (
@@ -169,7 +181,9 @@ const s = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line },
   exit: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 99, paddingVertical: 8, paddingHorizontal: 14 },
   exitText: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
-  timer: { backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 12 },
+  timers: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingTop: 12 },
+  timer: { flexDirection: 'row', gap: 8, maxWidth: '100%', backgroundColor: C.leafSoft, borderRadius: 99, paddingVertical: 8, paddingHorizontal: 14 },
+  timerName: { flexShrink: 1, fontFamily: F.medium, color: C.ink },
   timerText: { fontFamily: F.semibold, color: C.leaf, fontVariant: ['tabular-nums'] },
   prog: { flexDirection: 'row', gap: 4, paddingHorizontal: 16, paddingTop: 10 },
   progBar: { flex: 1, height: 4, borderRadius: 9, backgroundColor: C.line },
